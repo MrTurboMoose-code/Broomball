@@ -68,6 +68,13 @@
 
   "_pull_left": "A computer team that is behind late in the game swaps its goalie for an extra player with this many seconds left on the game clock",
   "pull_left": 120,
+  "_delay_pull_from": "A penalty on its way: the other team's goalie leaves for an extra attacker by itself once the ball is this far up the ice (metres from the red line, minus = own half)",
+  "delay_pull_from": -14.0,
+  "_icing_reach": "The arm only goes up for an icing if nobody can get to the ball first: how far they reach (metres) and how fast they run (metres a second)",
+  "icing_reach": 1.3,
+  "icing_speed": 5.2,
+  "_last_real": "This many last seconds of a half go by in real time, so there's time to count them down",
+  "last_real": 10.0,
   "_change_flying": "Computer teams change lines during play when their legs are below this and the ball is far from their net",
   "change_flying": 0.75,
 

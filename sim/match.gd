@@ -5,7 +5,7 @@ extends RefCounted
 enum Ph { DRAW, PLAY, STOP, BREAK, OVER }
 
 const STATE := {"phase": "i", "clock": "F", "half": "i", "spot": "p", "drop_t": "f", "since_drop": "f", "ice": "i", "why": "k",
-	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
+	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
 const SPOT_X := 21.0
 const SPOT_Z := 6.6
 const NEUTRAL_X := 7.35
@@ -41,6 +41,9 @@ var ice := -1                              # team whose ball is on its way to an
 var why := ""                              # reason for the last whistle, for the screen
 var next := ""                             # what happens after this stoppage
 var hurt_by := -1                          # who hit the one who's hurt, or -1
+var ice_up := -1                           # an icing that will really happen, as far as anybody can tell: whose, or -1. The ref's arm is up
+var had := -1                              # who last had the ball in their hands, so to speak: a ball that only bounces off somebody still counts as theirs
+var auto_off: Array[bool] = [false, false] # goalie off by itself because of a penalty on the way (playtest, R39)
 var off_up := -1                           # a delayed offside: which team it's on, or -1. The ref's arm is up
 var foul_who := -1                         # delayed penalty
 var foul_kind := ""
@@ -578,8 +581,9 @@ func after(w: Sim) -> void:
 		return
 	_changes(w)
 	_coach(w)
+	_sixth_on_delay(w)
 	_cool_off(w)
-	var tick := Sim.DT * clock_rate
+	var tick := Sim.DT * (clock_rate if clock > float(r.last_real) else minf(clock_rate, 1.0))       # the last seconds go by for real: time to count them down
 	if half < 3 or r.ot_minutes > 0.0:
 		clock = maxf(clock - tick, 0.0)
 	for team in 2:
@@ -597,6 +601,10 @@ func after(w: Sim) -> void:
 		_offside(w)
 	if w.dead_t <= 0.0:
 		_icing(w)
+	if ice < 0 or w.dead_t > 0.0:
+		ice_up = -1
+	elif w.tick % 6 == 0:
+		ice_up = ice if _will_ice(w) else -1
 	if clock <= 0.0 and w.dead_t <= 0.0 and phase == Ph.PLAY:
 		_period_over(w)
 
@@ -654,7 +662,8 @@ func _watch_line(w: Sim) -> void:
 	for team in 2:
 		var a := att[team]
 		if _zone == a and was != a:                  # the ball has just gone into this team's attacking half
-			if w.last_team == team and not (w.last_touch == "body" and was == 0.0):
+			var bounced: bool = w.last_team == 1 - team and had == team and w.last_touch in ["body", "hand", "kick"]      # off somebody of theirs on the way in
+			if bounced or w.last_team == team and not (w.last_touch == "body" and was == 0.0):
 				var most: Runner = null                 # whoever is furthest past it
 				for p: Runner in w.runners:
 					if p.team == team and not p.out and p.idx != w.carrier and p.idx != w.last_by and p.pos.x * a > 0.35 and (most == null or p.pos.x * a > most.pos.x * a):
@@ -708,6 +717,41 @@ func _icing(w: Sim) -> void:
 		_whistle(w, "icing", Vector2(-att[team] * SPOT_X, _near_z(w.bpos.z)))
 
 
+## Will the ball get over the goal line before anybody gets to it? Only then does the arm go up.
+func _will_ice(w: Sim) -> bool:
+	var a := att[ice]
+	var p := w.bpos
+	var v := w.bvel
+	var t := 0.0
+	if w.carrier >= 0 or p.x * a < 0.5 or v.x * a < 1.0:
+		return false
+	while t < 9.0:
+		v -= v * v.length() * w.n("ball_drag") * 0.05
+		if p.y > 0.2 or v.y > 0.3:
+			v.y -= w.n("gravity") * 0.05
+		else:
+			var f := Vector2(v.x, v.z).move_toward(Vector2.ZERO, w.n("roll_slow") * 0.05)
+			v = Vector3(f.x, 0, f.y)
+		p += v * 0.05
+		if p.y < 0.08:
+			p.y = 0.08
+			v.y = absf(v.y) * 0.4
+		if absf(p.z) > Rink.HALF_WID - 0.1:
+			p.z = signf(p.z) * (Rink.HALF_WID - 0.1)
+			v.z *= -0.6
+		t += 0.05
+		if p.x * a > Rink.GOAL_X:
+			return true
+		if absf(v.x) < 0.5:
+			return false
+		if p.y < 1.9:
+			var at := Vector2(p.x, p.z)
+			for q: Runner in w.runners:
+				if not q.out and q.pos.distance_to(at) < float(r.icing_reach) + float(r.icing_speed) * maxf(t - 0.3, 0.0):
+					return false
+	return false
+
+
 func _out_of_crease(w: Sim, team: int) -> bool:
 	for g: Goalie in w.goalies:
 		if g.team == team:
@@ -719,6 +763,8 @@ func _out_of_crease(w: Sim, team: int) -> bool:
 func on_touch(w: Sim, p: Runner, how: String) -> void:
 	if phase != Ph.PLAY or w.dead_t > 0.0:
 		return
+	if how == "broom" or w.carrier == p.idx:
+		had = p.team
 	if ps >= 0:
 		if w.last_touch == "goalie":            # one shot, no rebounds
 			ps_t = r.shot_seconds
@@ -1498,6 +1544,22 @@ func pull(w: Sim, team: int) -> void:
 				w.swap_to_ball(h)
 
 
+## A penalty is on its way: as soon as the guilty team has the ball it's blown, so the goalie isn't needed. Off for an extra attacker, by itself, for people too.
+func _sixth_on_delay(w: Sim) -> void:
+	if quiet:
+		return
+	for team in 2:
+		var g := w.goalies[team]
+		var mine := foul_who >= 0 and _team_of(foul_who) != team and foul_kind != "ref_hit"
+		if mine and not auto_off[team] and g.off == Goalie.IN and g.flat_t <= 0.0 and g.st != Goalie.DIVE and w.last_team == team and w.bpos.x * att[team] > float(r.delay_pull_from):
+			pull(w, team)
+			auto_off[team] = g.off == Goalie.LEAVING
+		elif not mine and auto_off[team]:
+			auto_off[team] = false
+			if g.off in [Goalie.LEAVING, Goalie.OFF]:
+				pull(w, team)
+
+
 func extra_on(w: Sim, team: int) -> void:
 	var p := w.runners[10 + team]
 	p.who = _sixth(w, team)
@@ -1513,6 +1575,9 @@ func extra_on(w: Sim, team: int) -> void:
 ## At a whistle everybody has time to get where they're going.
 func _goalies_settle(w: Sim) -> void:
 	for g: Goalie in w.goalies:
+		if auto_off[g.team]:                       # that was only until the whistle
+			auto_off[g.team] = false
+			g.off = Goalie.IN
 		if g.off == Goalie.LEAVING:
 			g.off = Goalie.OFF
 		elif g.off != Goalie.OFF:
@@ -1539,7 +1604,7 @@ func _coach(w: Sim) -> void:
 		var g := w.goalies[team]
 		if g.off == Goalie.IN and half == 2 and (down == 1 or down == 2) and clock < float(r.pull_left) * down and x > 0.0 and w.last_team == team and foul_who < 0:
 			pull(w, team)
-		elif g.off in [Goalie.LEAVING, Goalie.OFF] and down <= 0:
+		elif g.off in [Goalie.LEAVING, Goalie.OFF] and down <= 0 and not auto_off[team]:
 			pull(w, team)
 		if x > 9.0 and w.last_team == team:
 			var sum := 0.0

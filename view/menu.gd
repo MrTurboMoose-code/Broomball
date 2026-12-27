@@ -575,11 +575,31 @@ func _kept() -> void:
 		var no := _sure(t_delete(), t_sure(), func() -> void:
 			main.best.forget(k.file)
 			open("kept"), row)
-		for b: Button in [go, no]:
+		var these: Array[Button] = [go, no]
+		if Filming.can():
+			var v := _button("", _video.bind(k), row)
+			row.move_child(v, no.get_index())
+			these.insert(1, v)
+			_video_word(v, k.file)
+			main.film.changed.connect(_video_word.bind(v, k.file))
+		for b: Button in these:
 			b.add_theme_font_size_override("font_size", 19)
-			b.custom_minimum_size = Vector2(105, 42)
+			b.custom_minimum_size = Vector2(105 if b == go or b == no else 150, 42)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(t.back, open.bind("home"))
+
+
+func _video(k: Dictionary) -> void:
+	if str(main.film.done.get(k.file, "")) != "":
+		main.film.show(k.file)
+	else:
+		main.film.start(k)
+
+
+func _video_word(b: Button, file: String) -> void:
+	var w: Dictionary = main.text.best
+	b.text = w.video_busy if main.film.busy == file else (w.video if not main.film.done.has(file) else (w.video_show if main.film.done[file] != "" else w.video_bad))
+	b.disabled = main.film.busy != ""
 
 
 func t_delete() -> String:

@@ -22,6 +22,7 @@ It's free, with no ads and no accounts. To update, download the new file. Your s
 - Two players on one PC.
 - Your own players and teams: faces (also from a photo), jerseys, logos.
 - Body checks, penalties and a penalty box, face-offs, line changes, pulled goalies, and fights if you want them. Hitting can be turned off.
+- Keep your best plays, and on a PC save them as videos to share.
 - Three rinks: a big arena, an old small-town rink, and one outside on a lake.
 
 | | |

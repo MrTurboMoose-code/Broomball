@@ -1,5 +1,20 @@
 # Patch notes
 
+## 0.39.0 (2026-12-27)
+- Computer players play more like a real broomball game: more along the boards, and more people in front of the net.
+- Fresh players go hard at whoever has the ball. Tired ones give more room. So watch your line changes.
+- Full shots look like the real thing: hands up beside the head, and a high finish.
+- Hands stay at the end of the broom through a big swing.
+- Scoops lift the ball from underneath, with one hand half way down the broom.
+- With nobody near, players run with one hand on the broom.
+- Delayed penalty: the goalie leaves for an extra attacker automatically, and is back at the whistle.
+- Delayed Icing only shows when the ball is really going to get there first.
+- Delayed Offside shows every time, also during a line change or when the ball goes in off a defender.
+- The crowd counts down the last five seconds.
+- On a PC: Save Video turns a kept highlight into an MP4 to share. It's in Highlights on the main menu, and the video goes to Videos, Broomball.
+- Kept highlights have sound.
+- Everybody in an online game needs this version.
+
 ## 0.37.0 (2026-12-27)
 - An announcer calls the game: who has the ball, shots, saves, lobs, shots round the boards, hits, penalties and goals, with the scorer's name and the score.
 - Over 600 different lines, and he doesn't repeat himself.

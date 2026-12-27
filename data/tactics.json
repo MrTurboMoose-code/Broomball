@@ -37,6 +37,18 @@
  "_own_net": "The computer never passes, scoops or carries the ball closer to its own net than this (m)",
   "own_net": 2.0,
 
+  "_calm": "Like the filmed game (R40), but lighter: fun goes first. Computer players further than far from the ball, with nothing urgent to do, take it easy: pace = how fast at most (1 = a jog), and once in place they stand until it's more than leave metres off. near = in place (close by, and at the other end of the rink; leave the same). cuts = only somebody this close to the ball keeps cutting to new places, the others stay in one stay times as long",
+  "calm": {"far": 8.0, "pace": 0.6, "near": [0.9, 2.6], "leave": [2.4, 5.0], "cuts": 13.0, "stay": 2.5},
+
+  "_wall": "Playing along the boards (R40). wide = how far from the middle the wings are when they bring it out, over = crossing centre, low = the one at the boards in their end. carry = how often a carrier who's already out wide (more than from metres from the middle) stays there, and along where",
+  "wall": {"wide": 10.4, "over": 8.8, "low": 10.0, "carry": 0.7, "from": 5.0, "along": 10.2, "until": 17.0},
+
+  "_room": "Room for the one with the ball (R40, playtest): fresh legs go after it, tired ones stand off between the ball and the net, and now and then the other way round. go = how often they go, dead tired and fully fresh. give = how many metres they stand off, tired and fresh. again = seconds before they think again. tired, fresh = what counts as that. Always at the ball within net metres of our net",
+  "room": {"go": [0.15, 0.87], "give": [3.6, 1.6], "again": [1.4, 3.0], "tired": 0.45, "fresh": 0.95, "net": 9.0},
+
+  "_front": "People in front of the net (R40). slot = from where to where the second forward waits (metres up the ice, the goal line is at 27). from = our end is this deep when the second defender comes back to the net, out and side = where, busy = not if somebody of theirs is closer to our net than this: then they go to that one. drive = the one for the front of the net runs flat out to get there once the ball is this far in, reach = how far the second one strays from the slot, and second = when that one starts running. stay = when they get it back this deep, the first one stays there, waits metres up the ice. safe = nearer the middle than this they only run in with the ball going that way",
+  "front": {"slot": [18.6, 21.4], "safe": 12.0, "drive": 3.0, "second": 8.0, "stay": 18.0, "waits": 21.5, "reach": 1.8, "from": -11.0, "out": 3.2, "side": 1.7, "busy": 9.0},
+
   "_house": "The house: a square in front of our own net. low and high = how far out from the goal line its near and far corners are, and how wide. shift = how much it slides across with the ball. chase = the one on the ball doesn't go further from the net than this. hold = somebody this close to a corner gets picked up, pull = how far they step toward them",
   "house": {"low": [3.4, 2.7], "high": [9.6, 4.3], "shift": 0.22, "chase": 12.5, "hold": 3.6, "pull": 0.6, "from": -4.0}
 }

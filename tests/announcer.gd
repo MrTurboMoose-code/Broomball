@@ -24,7 +24,7 @@ func _go() -> void:
 	seed(sd); main.save_settings = false; main.opt.announcer = how; a.set_how(how); a.logging = true; main.opt.replay = false; main.opt.league = league
 	if how == "every": _every(); return
 	if how == "all" and sd == 1: _files()
-	var r: Dictionary = main.rules.duplicate(); r.real_minutes_per_half = float(arg("minutes", "2")); r.league = league; r.contact = "big"
+	var r: Dictionary = main.rules.duplicate(); r.real_minutes_per_half = float(arg("minutes", "2")); r.league = league; r.contact = "big"; r.ot_can_tie = true      # with halves this short, overtime is seconds long and could go on forever
 	main.begin(r, Teams.of_kind(main.teams[sd % 8], league), Teams.of_kind(main.teams[(sd + 3) % 8], league), [], "medium", sd)
 	main.set_physics_process(false); main.set_process(false); a.set_process(false)
 	var n := 0

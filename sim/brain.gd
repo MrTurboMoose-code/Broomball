@@ -34,7 +34,15 @@ var _fore: Array[Dictionary] = [{"one": -1, "two": -1, "on": false, "had": -1}, 
 var _set: Array[bool] = [false, false]   # that team is set up in the other end: it's been in deep, and they still have it
 
 
+var _mood: Array = []                  # going at the one with the ball or giving room, one for everybody: {on, till, go}
+var _wall_who := -1
+var _wall_t := 0
+var _wall_yes := false
+
+
 func _init(home: Dictionary, away: Dictionary, seed_value := 1) -> void:
+	for n in 12:
+		_mood.append({"on": -1, "till": 0, "go": true})
 	skill = [home, away]
 	rng.seed = seed_value
 
@@ -417,7 +425,7 @@ func _place(w: Sim, p: Runner, plan: Dictionary) -> void:
 			else:
 				plan.sprint = ahead < 0.5 and (coming > 3.0 or gap > 5.0) or gap > 9.0
 			plan.must = plan.sprint and ahead < 0.8 and coming > 3.0        # they're past us
-			var gap_more := float(skill[t].gap) * clampf(float(ways.person.gap_stays) - _stood, 0.0, 1.0)                             # easy ones give you room
+			var gap_more := maxf(float(skill[t].gap), _room(w, p, c)) * clampf(float(ways.person.gap_stays) - _stood, 0.0, 1.0)                             # easy ones give you room
 			if gap_more > 0.0 and gap < 6.0:
 				plan.to = c.pos + c.vel * 0.4 + home * (0.7 + gap_more)
 			elif _stood > float(ways.person.gap_stays):                     # they've had their time: right at the ball
@@ -438,6 +446,7 @@ func _place(w: Sim, p: Runner, plan: Dictionary) -> void:
 		want.x = minf(want.x * a, -0.9) * a
 	plan.to = want
 	var far := p.pos.distance_to(want)
+	var leaving := bx < float(ways.front.safe) and (w.runners[w.carrier].vel.x if w.carrier >= 0 else w.bvel.x) * a < 1.0      # it may be coming back out, and then they'd be offside
 	# run back hard when they're going the other way and we're caught up ice; join a rush now and then; otherwise jog
 	var behind := (b.x - p.pos.x) * a                      # + means the ball is further up the ice than we are
 	if not mine:
@@ -448,6 +457,11 @@ func _place(w: Sim, p: Runner, plan: Dictionary) -> void:
 		plan.must = plan.sprint and (bx < float(h.all_out) or theirs and w.runners[w.carrier].vel.x * a < -2.0)
 		if past and not home and px > bx + 2.0:                         # back through the middle, not down the boards behind them
 			plan.to = Vector2(want.x, want.y * float(h.middle))
+	elif p.idx == _net[t] and bx > float(ways.front.drive) and far > 4.0 and not leaving:      # driving to the net
+		plan.sprint = p.stamina > 0.25
+		plan.must = plan.sprint
+	elif job < 3 and bx > float(ways.front.second) and not leaving and want.x * a > float(ways.front.slot[0]) - 1.0 and absf(want.y) < 5.0 and far > 4.0:      # and the second one after them
+		plan.sprint = p.stamina > 0.45
 	elif w.carrier >= 0 and w.runners[w.carrier].vel.x * a > 4.0:
 		plan.sprint = job < 3 and far > 7.0 and p.stamina > 0.7
 	elif job in [3, 4] and bx > float(ways.zone.up_from[0]) and want.x * a > px + float(ways.zone.late):      # the defence comes up behind the play, it doesn't stroll in
@@ -521,7 +535,7 @@ func _attack_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float) 
 		match job:
 			0: at = Vector2(bx + 5.5, -near * 1.5)
 			5: at = Vector2(minf(bx + 9.0, -0.8), near * 3.0)
-			1, 2: at = Vector2(minf(bx + 11.0, -0.8), my_side * 8.5)
+			1, 2: at = Vector2(minf(bx + 11.0, -0.8), my_side * float(ways.wall.wide))
 			_: at = Vector2(maxf(bx - 2.5, -24.0), my_side * 4.5) if signf(my_side) != near or bx < -20.0 else Vector2(bx + 2.0, my_side * 6.0)
 	elif job == 5 and bx >= BLUE:                        # the extra player waits on the far side, by the post
 		at = Vector2(clampf(bx + 1.0, 18.0, 23.0), -near * 4.2)
@@ -541,7 +555,7 @@ func _attack_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float) 
 		room = 0.9
 	elif bx < BLUE:                                      # over centre: one goes ahead of the ball, the other stays level with it as somebody to pass across to
 		var ahead := my_side != near if job > 0 else true
-		at = Vector2(bx + (float(ways.zone.ahead) if ahead else float(ways.zone.level)), my_side * 6.5 if job > 0 else -near * 3.5)
+		at = Vector2(bx + (float(ways.zone.ahead) if ahead else float(ways.zone.level)), my_side * float(ways.wall.over) if job > 0 else -near * 3.5)
 	else:                                                # two forwards work the ball: one close by, one in the slot
 		var c: Runner = w.runners[w.carrier] if w.carrier >= 0 else null
 		var other := -1
@@ -549,8 +563,8 @@ func _attack_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float) 
 			var q := p.team * 5 + k
 			if _as[q] < 3 and q != p.idx and q != _net[p.team] and not w.runners[q].out:
 				other = q
-		var slot := Vector2(clampf(bx - 1.0, 17.5, 20.5), -near * 2.6)
-		var wall := Vector2(clampf(bx + (-4.5 if bx > 20.0 else 6.5), 14.0, 24.0), near * 7.8)
+		var slot := Vector2(clampf(bx, float(ways.front.slot[0]), float(ways.front.slot[1])), -near * 2.6)
+		var wall := Vector2(clampf(bx + (-4.5 if bx > 20.0 else 6.5), 14.0, 24.0), near * float(ways.wall.low))
 		if c and c.idx == other or other < 0 or p.pos.distance_to(Vector2(slot.x * a, slot.y)) < w.runners[other].pos.distance_to(Vector2(slot.x * a, slot.y)):
 			at = slot
 		else:
@@ -574,6 +588,9 @@ func _free_ice(w: Sim, p: Runner, plan: Dictionary, home: Vector2, b: Vector2, b
 	var at_net := p.idx == _net[p.team] and bx >= 0.0
 	var back := _as[p.idx] in [3, 4]
 	var reach: float = o.reach[2 if at_net else (1 if back else 0)]
+	if not back and not at_net and bx > 15.0 and home.x * a >= float(ways.front.slot[0]) and absf(home.y) < 4.0:      # the second one in front
+		reach = float(ways.front.reach)
+	var busy := at_net or p.pos.distance_to(b) < float(ways.calm.cuts)
 	var alone := back and _join[p.team] >= 0 and p.idx != _join[p.team]      # the other one has gone in: this one stays behind
 	if not at_net and not alone and _had_t > float(o.help_after) and p.idx == _helper(w, p.team):
 		var off := home - b
@@ -586,7 +603,7 @@ func _free_ice(w: Sim, p: Runner, plan: Dictionary, home: Vector2, b: Vector2, b
 	var now: Vector2 = home + plan.off
 	var there := p.pos.distance_to(now) < 1.0
 	if w.tick < plan.until and not (there and w.tick > plan.until - 40) and (at_net or _pass_room(w, p, b, now) > -0.2):
-		plan.brisk = true
+		plan.brisk = busy
 		now.x = maxf(now.x * a, line) * a
 		return now
 	var best := -99.0
@@ -614,8 +631,8 @@ func _free_ice(w: Sim, p: Runner, plan: Dictionary, home: Vector2, b: Vector2, b
 			best = good
 			pick = off
 	plan.off = pick
-	plan.until = w.tick + int(rng.randf_range(o.stay[0], o.stay[1]) * 60.0)
-	plan.brisk = true
+	plan.until = w.tick + int(rng.randf_range(o.stay[0], o.stay[1]) * 60.0 * (1.0 if busy else float(ways.calm.stay)))
+	plan.brisk = busy
 	return home + pick
 
 
@@ -838,6 +855,8 @@ func _defend_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float, 
 	if p.idx == _step[p.team].cover:                     # a teammate has stepped up: behind them, in the middle
 		var u: Vector2 = _step[p.team].at
 		return Vector2((u.x * a - float(ways.line.cover)) * a, u.y * 0.35)
+	if bx > float(ways.front.stay) and p.idx == _net[p.team] and not _careful(w, p.team):      # they're digging it out behind their net: he stays in front, in case it comes loose
+		return Vector2(float(ways.front.waits) * a, b.y * 0.25)
 	if bx > 2.0:                                         # they have it deep in their own end: fall back in layers
 		match job:
 			0, 5: return Vector2(clampf(bx - 5.0, 1.0, 17.0) * a, b.y * 0.4)
@@ -866,6 +885,9 @@ func _defend_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float, 
 	for q: Runner in w.runners:
 		if q.team != p.team and not q.out and q.idx != w.carrier:
 			threats.append(q)
+	var f: Dictionary = ways.front                       # a second one right in front of the net when it's deep, unless somebody there needs covering
+	if bx < float(f.from) and guards.size() > 1 and guards[1] == p and not threats.any(func(q: Runner) -> bool: return q.pos.distance_to(goal) < float(f.busy)):
+		return Vector2((-GOAL + float(f.out)) * a, -signf(b.y) * float(f.side))
 	threats.sort_custom(func(x: Runner, y: Runner) -> bool: return x.pos.distance_squared_to(goal) < y.pos.distance_squared_to(goal))
 	var taken := {}
 	for k in range(1, guards.size()):                    # nearest free guard takes each one, most dangerous first
@@ -1148,7 +1170,10 @@ func _press(w: Sim, p: Runner, plan: Dictionary, c: Runner, a: float, first: boo
 	var gap := p.pos.distance_to(c.pos)
 	var lead := c.pos + c.vel * clampf(gap / 8.5, 0.0, float(e.lead))
 	var home := (Vector2(-GOAL * a, 0) - lead).normalized()
-	if first:
+	var room := _room(w, p, c) if first else 0.0
+	if room > 0.0 and gap < 7.0:                         # keeps them in front, and doesn't go in
+		plan.to = c.pos + c.vel * 0.4 + home * room
+	elif first:
 		plan.to = lead + home * minf(gap * 0.12, 0.6)
 	else:
 		var out := Vector2(-a, -signf(lead.y) * 0.6 if absf(lead.y) > 2.0 else 0.0).normalized()      # up the ice and to the middle
@@ -1156,6 +1181,20 @@ func _press(w: Sim, p: Runner, plan: Dictionary, c: Runner, a: float, first: boo
 	plan.sprint = p.pos.distance_to(plan.to) > float(e.sprint)
 	plan.must = plan.sprint
 	plan.wait = mini(int(plan.wait), int(e.look))
+
+
+## How much room this one gives whoever has the ball: 0 = goes right at it. By how tired they are, and nobody knows for sure (playtest, R40).
+func _room(w: Sim, p: Runner, c: Runner) -> float:
+	var e: Dictionary = ways.room
+	var m: Dictionary = _mood[p.idx]
+	var legs := smoothstep(float(e.tired), float(e.fresh), p.energy * 0.65 + p.stamina * 0.35)
+	if m.on != c.idx or w.tick >= int(m.till):
+		m.on = c.idx
+		m.till = w.tick + int(rng.randf_range(e.again[0], e.again[1]) * 60.0)
+		m.go = rng.randf() < lerpf(e.go[0], e.go[1], legs) + (float(skill[p.team].press) - 0.7) * 0.4
+	if m.go or c.pos.distance_to(Vector2(-GOAL * p.att, 0)) < float(e.net):
+		return 0.0
+	return lerpf(e.give[0], e.give[1], legs)
 
 
 ## Somebody waiting for rebounds in front of our net, and who goes and does something about it (playtest, R30).
@@ -1437,12 +1476,23 @@ func _worth(at: Vector2, a: float) -> float:
 	return v
 
 
+## Does this one take it along the boards this time? The same answer for as long as they have it.
+func _hugs(w: Sim, p: Runner) -> bool:
+	if _wall_who != p.idx or w.tick - _wall_t > 30:
+		_wall_yes = rng.randf() < float(ways.wall.carry)
+	_wall_who = p.idx
+	_wall_t = w.tick
+	return _wall_yes
+
+
 func _carry(w: Sim, p: Runner, plan: Dictionary, a: float, bx: float, open: float) -> void:
 	var goal := Vector2((23.5 if bx < 22.0 else 25.0) * a, 0)
 	if bx > 21.5 and absf(p.pos.y) > 4.0:                # deep in the corner: come back out for an angle
 		goal = Vector2(18.0 * a, signf(p.pos.y) * 2.5)
 	elif _set[p.team] and p.back() and bx < float(ways.zone.pinch) + 2.0:      # defence at the top: along the line to the middle, looking for a shot or a pass
 		goal = Vector2(float(ways.zone.walk) * a, 0)
+	elif not p.back() and bx < float(ways.wall.until) and absf(p.pos.y) > float(ways.wall.from) and _hugs(w, p):      # out wide already: up along the boards
+		goal = Vector2(minf(p.pos.x * a + 9.0, 23.5) * a, signf(p.pos.y) * float(ways.wall.along))
 	var best := -99.0
 	var pick := Vector2(a, 0)
 	for k in 12:
@@ -1563,6 +1613,14 @@ func _go(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		hurry = true
 		plan.sprint = plan.sprint or p.stamina > 0.6 and star.pos.distance_to(p.pos) < float(ways.person.elbow)
 	var mv := go.normalized() * clampf(d / (1.2 if hurry else (1.8 if plan.brisk else 3.4)), 0.0, 1.0) if d > 0.25 else Vector2.ZERO
+	var calm: Dictionary = ways.calm                     # far from the play and nothing to hurry for: walk there, and stand once they're there
+	if not hurry and not plan.sprint and not plan.brisk and not w.m.offs[p.team] and w.ball2().distance_to(p.pos) > float(calm.far):
+		var off := clampf((w.ball2().distance_to(p.pos) - float(calm.far)) / 12.0, 0.0, 1.0)      # the further away, the less it matters where exactly
+		var ok: Array = calm.leave if plan.get("stands", false) else calm.near
+		plan.stands = d < lerpf(ok[0], ok[1], off)
+		mv = Vector2.ZERO if plan.stands else mv.limit_length(float(calm.pace) if d < 6.0 else 1.0)
+	else:
+		plan.stands = false
 	if star != null and star.team == p.team and star != p and mv.length() > 0.2:      # on the way past the one with the ball: round them, not through
 		var ahead := mv.normalized()
 		var off := star.pos + star.vel * 0.3 - p.pos

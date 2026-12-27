@@ -22,7 +22,7 @@ func _go() -> void:
 	var wall := Shapes.add(fl, Shapes.box(Vector3(60, 1.1, 0.1)), Shapes.mat(Color(0.9, 0.75, 0.3), 0.6), Vector3(0, 0.55, -12.55))      # the inside of the boards is at 12.5
 	wall.visible = what == "slam"
 	var c := Camera3D.new(); root.add_child(c); c.make_current(); c.fov = 32
-	var at: Array = {"knees": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 50], "slam": [0, 3, 6, 9, 12, 16, 20, 25, 30, 36, 45, 60, 90]}.get(what, [-20, -8, -2, 0, 2, 4, 5, 6, 7, 9, 12, 18, 28])
+	var at: Array = {"knees": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 50], "slam": [0, 3, 6, 9, 12, 16, 20, 25, 30, 36, 45, 60, 90]}.get(what, [-20, -8, -2, 0, 2, 4, 5, 7, 10, 14, 20, 27, 36])
 	var o := Image.create_empty(W * at.size(), H * 3, false, Image.FORMAT_RGB8)
 	for view in 3:
 		var g := Sim.new(Sim.load_balance(), 3); g.rpos = Vector2(4, 0); g.bpos = Vector3(4.8, 0.073, 0.3 * (-1.0 if left else 1.0)); g.golf_style = what == "golf"
@@ -46,6 +46,7 @@ func _go() -> void:
 				"knees": i.knee = n >= 0 and n < 36
 				"wrist": i.wrist = n == 0
 				"pass": i.pass_power = 0.5 if n == 0 else -1.0
+				"flip": i.flip_power = 0.7 if n == 0 else -1.0
 				"half", "full", "golf": i.windup = n < 0 and n >= -int(hold[what]); i.release_shot = n == 0
 			a.remember(p)
 			if b: b.remember(hitter)

@@ -41,6 +41,7 @@ var people: Dictionary = {}
 var ids: Array[String] = []
 var scripted: Callable                  # tests put a function here to play instead of a person
 var save_settings := true
+var film: Filming                      # makes a video file of a kept highlight
 var scene: Cutscene                     # before the first face-off or after the last buzzer, or null
 var _scene_wait := 0.0                  # seconds until the one after the game starts
 var _keep_night := false
@@ -206,7 +207,21 @@ func _ready() -> void:
 		sounds.own_music(folder() + "/music")
 		sounds.own_sounds(folder() + "/sounds")
 		announcer.own_names(folder() + "/announcer")
+	film = Filming.new()
+	film.main = self
+	add_child(film)
 	show_menu()
+	if Filming.filming() != "":                    # a second copy, off the screen, that only films one highlight
+		save_settings = false
+		opt.auto = false
+		sounds.set_volume(100, 70)                 # whatever the settings are: whoever gets the video has their own volume
+		set_quality("high")
+		get_window().set_flag(Window.FLAG_NO_FOCUS, true)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		watch_kept(Filming.filming())
+		if mode != "kept":
+			get_tree().quit(1)
 
 
 # ---------------------------------------------------------------- starting things
@@ -1155,6 +1170,7 @@ func after_step(events: Array) -> void:
 	for e: Dictionary in events:
 		_react(e.type, e.power, e.who)
 	announcer.watch(dt)
+	_count_down()
 	_record()
 	if hats.t >= 0.0:
 		var feet: Array[Vector2] = []
@@ -1626,7 +1642,7 @@ func _process(dt: float) -> void:
 		sounds.hush()
 	sounds.duck(announcer.talking(), dt)
 	sounds.house = {"game": 0.6, "semi": 0.8, "final": 1.0}[_night] if arena.place != "lake" else 0.45
-	sounds.crowd(clampf((absf(sim.bpos.x) - 12.0) / 12.0, 0.0, 1.0), mode == "game", dt)
+	sounds.crowd(1.0 if mode == "kept" else clampf((absf(sim.bpos.x) - 12.0) / 12.0, 0.0, 1.0), mode in ["game", "kept"], dt)
 	hats.visible = hats.t >= 0.0 and _replay < 0.0
 	if get_tree().paused:
 		return
@@ -2008,6 +2024,20 @@ func _under_roof(at: Vector3) -> Vector3:
 
 
 ## Everyone on the scoring side puts their broom up.
+var _counted := 0                      # the last second of this half the crowd has shouted
+
+func _count_down() -> void:
+	var g := sim.m
+	if g == null or mode != "game" or g.phase != Match.Ph.PLAY or sim.dead_t > 0.0 or g.ps >= 0 or g.quiet:
+		return
+	var left := ceili(g.clock)
+	if left > 5 or left < 1:
+		_counted = 0
+	elif left != _counted:
+		_counted = left
+		sounds.chant(left)
+
+
 func _cheer(team: int, who := -1) -> void:
 	if sim.m == null or team < 0:
 		return
@@ -2055,9 +2085,11 @@ const TAPE := 330                       # ticks kept: five and a half seconds
 const GOAL_TAIL := 72                   # ticks kept after a goal
 
 func _record() -> void:
+	var heard := sounds.heard
+	sounds.heard = []
 	if mode != "game" or sim.m.phase == Match.Ph.DRAW:
 		return
-	var f := {"b": sim.bpos, "a": [], "g": [], "k": broken.where(), "n": arena.goals_now(), "o": loose.where()}
+	var f := {"b": sim.bpos, "a": [], "g": [], "k": broken.where(), "n": arena.goals_now(), "o": loose.where(), "s": heard}
 	for p: Runner in sim.runners:                          # exactly as they are at this step, not as they were last drawn: that's never at even moments, and in slow motion it shows
 		f.a.append(actors[p.idx].picture(sim, p, sim.bpos, 1.0) if not p.out else {})
 	for k in keepers.size():
@@ -2080,6 +2112,8 @@ func _record() -> void:
 	if _tape.size() > TAPE:
 		_tape.pop_front()
 
+
+var _replay_heard := -1                 # the last moment of the tape whose sounds were played
 
 func _start_replay(from: float, view: int) -> void:
 	_replay = from
@@ -2178,6 +2212,11 @@ func _show_replay(dt: float) -> void:
 	var k := int(_replay)
 	var a := _replay - k
 	var f: Dictionary = _tape[k]
+	if mode == "kept":                                                    # with the sounds it had
+		for past in range(_replay_heard + 1 if _replay_heard < k and k - _replay_heard < 12 else k, k + 1) if _replay_heard != k else []:
+			for s: Array in _tape[past].get("s", []):
+				sounds.play(s[0], s[1])
+		_replay_heard = k
 	var nx: Dictionary = _tape[mini(k + 1, _tape.size() - 1)]
 	var bp: Vector3 = (f.b as Vector3).lerp(nx.b, a)
 	_neighbours()
@@ -2426,6 +2465,9 @@ func _reel_over() -> void:
 		"one":
 			hud.back_to_end()
 		"kept":
+			if Filming.filming() != "":
+				get_tree().quit()
+				return
 			show_menu()
 			menu.open("kept")
 

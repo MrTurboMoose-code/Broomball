@@ -47,6 +47,11 @@ You hear these most, and made-up ones sound the most fake.
 | `pat` | A pat on the back or helmet, or a glove tap |
 | `crack` | The ball breaking |
 | `ooh` | The crowd at a near miss |
+| `chant5` | The crowd shouting "Five!", under a second |
+| `chant4` | The crowd shouting "Four!", under a second |
+| `chant3` | The crowd shouting "Three!", under a second |
+| `chant2` | The crowd shouting "Two!", under a second |
+| `chant1` | The crowd shouting "One!", under a second |
 | `groan` | The crowd when the other team scores |
 | `clap` | The crowd clapping |
 | `horn` | The goal horn, 3 to 5 seconds |

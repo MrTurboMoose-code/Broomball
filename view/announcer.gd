@@ -571,6 +571,11 @@ func _process(dt: float) -> void:
 
 ## Of all that came up at once, the most important. It may cut in, wait, or be dropped.
 func _choose() -> void:
+	var last_five: bool = main.sim.m.clock < 5.6 and main.sim.m.phase == Match.Ph.PLAY      # the crowd counts down: only what really matters
+	if last_five:
+		_heard = _heard.filter(func(h: Dictionary) -> bool: return int(h.pri) >= 5)
+		if _heard.is_empty():
+			return
 	var it: Dictionary = _heard[0]
 	for h in _heard:
 		if int(h.pri) > int(it.pri):

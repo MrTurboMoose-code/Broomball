@@ -75,7 +75,7 @@ static func waiting(sim: Sim) -> String:
 		return "penalty"
 	if g.off_up >= 0:
 		return "offside"
-	if g.ice >= 0 and sim.bpos.x * g.att[g.ice] > 1.0:
+	if g.ice_up >= 0:
 		return "icing"
 	return ""
 

@@ -89,7 +89,11 @@ for k in 1 2 3 4; do slot; timeout 115 "$G" --headless --fixed-fps 60 --path . -
 slot; timeout 75 "$G" --headless --path . -s tests/reach.gd > "$O/reach" 2>&1 & pids+=($!); names+=("reach")
 for k in loose shots out size; do slot; timeout 100 "$G" --headless --path . -s tests/goalie_moves.gd -- part=$k > "$O/goalie_moves_$k" 2>&1 & pids+=($!); names+=("goalie_moves_$k"); done
 for k in 0 1 2 3; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/box_two.gd -- --no-settings order=$k > "$O/box_two_$k" 2>&1 & pids+=($!); names+=("box_two_$k"); done
-for t in arm_text seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+slot; timeout 60 "$G" --headless --path . -s tests/grip.gd > "$O/grip" 2>&1 & pids+=($!); names+=("grip")
+slot; timeout 60 "$G" --headless --path . -s tests/legs.gd > "$O/legs" 2>&1 & pids+=($!); names+=("legs")
+for k in offside icing penalty; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/arm_text.gd -- --no-settings part=$k > "$O/arm_$k" 2>&1 & pids+=($!); names+=("arm_text $k"); done
+for t in seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for k in ice0 ice1 ice2 off0 off1 off2 pen0 pen1 count; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/late_calls.gd -- --no-settings part=$k > "$O/late_$k" 2>&1 & pids+=($!); names+=("late_calls $k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/hurt_where.gd > "$O/hurt_where" 2>&1 & pids+=($!); names+=("hurt_where")
 for k in "how=all seed=1" "how=big seed=2" "how=off seed=4 minutes=1" "how=all seed=4 league=women" "how=every"; do slot; timeout 130 "$G" --headless --path . -s tests/announcer.gd -- --no-settings $k > "$O/announcer_${k// /_}" 2>&1 & pids+=($!); names+=("announcer $k"); done
 # last, when it is quieter: it checks how many presses come in on time

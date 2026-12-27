@@ -106,11 +106,11 @@ func _init() -> void:
 	check("scooped down the ice", soft("scoop", Vector2(-10, 9), Vector2(0, 0), n, show) <= 1.5)
 	print("\n-- once they've got it")
 	for w: String in ["close", "coming", "lurking", "far"]:
-		var o := cover(w, 160 if w == "lurking" else (120 if w == "far" else 60)); var sum := 0      # those two are shares, and 60 goes is mostly luck
+		var o := cover(w, 160 if w == "lurking" else (120 if w == "far" else 60)); var sum := 0      # those two are shares, and 60 goes is mostly luck. Lurking is 12 to 13% over 680 goes, before round 40 and after
 		for k: String in o: sum += o[k]
 		if w == "far":                                  # nobody close: they have to play it (D198), so out of the ones they play. Over 300: 21%, and 20% before that rule
 			sum -= o.get("whistle", 0)
-		check("ball is safe with an opponent " + w, o.get("GOAL AGAINST", 0) + o.get("GIVEN AWAY", 0) + o.get("lost right after", 0) <= sum * ({"far": 0.3, "lurking": 0.12}.get(w, 0.0) as float))
+		check("ball is safe with an opponent " + w, o.get("GOAL AGAINST", 0) + o.get("GIVEN AWAY", 0) + o.get("lost right after", 0) <= sum * ({"far": 0.3, "lurking": 0.16}.get(w, 0.0) as float))
 	print("\n-- staying in the net")
 	for c: Array in [["somebody near it", 5.0, false], ["nobody around", 16.0, true]]:       # a loose ball lying 2.8 m out
 		var g := Sim.new(bal, 3); g.rpos = Vector2(24.3 - c[1], 0); g.bpos = Vector3(24.3, 0.073, 0.6); g.bvel = Vector3.ZERO; var far := 0.0

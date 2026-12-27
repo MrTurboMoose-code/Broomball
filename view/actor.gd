@@ -58,6 +58,15 @@ func remember(p: Runner) -> void:
 ## After each game tick: keep track of where the swing is up to.
 var ache_t := 0.0                      # hurt: seconds since they went down
 
+## Nobody of theirs near: they run with one hand on the broom, like in the filmed game (R40).
+func _alone(w: Sim, p: Runner) -> bool:
+	var room: float = Teams.gear().broom.alone
+	for q: Runner in w.runners:
+		if q.team != p.team and not q.out and q.pos.distance_to(p.pos) < room:
+			return false
+	return true
+
+
 func tick(w: Sim, p: Runner, dt: float) -> void:
 	ache_t = ache_t + dt if w.m and w.m.hurt_who == p.idx and p.lying() else 0.0
 	age += dt
@@ -75,7 +84,7 @@ func tick(w: Sim, p: Runner, dt: float) -> void:
 			age = minf(age, delay - 0.002)
 		else:
 			age = maxf(age, delay)
-	if p.swing_kind == "" and age > 0.38:
+	if p.swing_kind == "" and age > (0.38 if p.has_ball or not swing in ["full", "golf"] else 0.60):      # a full one goes all the way round (the filmed game, R40)
 		swing = ""
 	if p.st == Sim.St.KNEES and p.knee_struck and swing == "":
 		age = p.st_t
@@ -145,6 +154,7 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		"hop": p.hop_y(), "hit": p.hit_t > 0.0, "nudge": clampf((p.nudge_t - w.n("nudge_every") + w.n("nudge_show")) / w.n("nudge_show") * 2.0, 0.0, 1.0), "high": high,
 		"look": local, "cheer": cheer, "skid": p.skid, "meets": meets and ball != null, "jab": p.poke_t > 0.0 and ball != null,
 		"tumble": tumble if p.st == Sim.St.DOWN and not p.dived else "", "trips": tumble if p.st == Sim.St.STUMBLE else "", "trip_k": clampf(1.0 - (p.st_t - a * Sim.DT) / _st_len, 0.0, 1.0), "spin": spin,
+		"alone": ball != null and p.has_ball and _alone(w, p),
 		"rise": p.getting_up(w) > 0.0 or p.st == Sim.St.KNEES and p.knee_struck, "up": p.getting_up(w)}
 	if over.has("vault"):
 		d.vault = over.vault

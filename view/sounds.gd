@@ -5,7 +5,7 @@ extends Node
 
 const NAMES: Array[String] = ["tap", "strike", "kick", "bounce", "board", "glass", "post", "net", "whistle", "buzzer",
 	"step", "squeak", "fall", "whiff", "save", "hand", "body", "hit", "tip", "cheer", "crack",
-	"ooh", "groan", "clap", "horn", "rap", "pat", "slide"]
+	"ooh", "groan", "clap", "horn", "rap", "pat", "slide", "chant5", "chant4", "chant3", "chant2", "chant1"]
 
 var _streams := {}                      # name -> every take of it
 var _took := {}                         # which take was last
@@ -13,6 +13,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _last := {}
 var count := {}                         # for the tests
+var heard: Array = []                   # [name, power] since the tape last took them: a kept highlight has its sounds too
 var _hum: AudioStreamPlayer
 var _crowd: AudioStreamPlayer
 var _crowd_level := 0.5
@@ -192,20 +193,29 @@ func stands(what: String, size: float) -> void:
 		play(what, clampf(size * _crowd_level * house, 0.0, 1.0), 1800)
 
 
+## Everybody counts down the last five seconds.
+func chant(n: int) -> void:
+	if _crowd_level > 0.0:
+		play("chant%d" % n, clampf(1.1 * _crowd_level * house, 0.0, 1.0))
+
+
 ## The goal horn.
 func horn(loud: float) -> void:
 	count["horn"] = count.get("horn", 0) + 1
+	heard.append(["horn", loud])
 	_horn.stream = (_streams.horn as Array).pick_random()
 	_horn.volume_db = linear_to_db(maxf(loud, 0.0001))
 	_horn.play()
 
 
 func play(nm: String, power := 1.0, gap := 40) -> void:
-	var now := Time.get_ticks_msec()
+	var now := Time.get_ticks_msec() if Filming.filming() == "" else Engine.get_process_frames() * 1000 / 60      # a film isn't made at the speed it's shown
 	if now - int(_last.get(nm, -1000)) < gap:
 		return
 	_last[nm] = now
 	count[nm] = count.get(nm, 0) + 1
+	if heard.size() < 24:
+		heard.append([nm, power])
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
 	var takes: Array = _streams[nm]
@@ -216,5 +226,5 @@ func play(nm: String, power := 1.0, gap := 40) -> void:
 	p.stream = takes[n]
 	p.volume_db = lerpf(-24.0, -3.0, sqrt(clampf(power, 0.0, 1.0)))
 	p.pitch_scale = randf_range(0.94, 1.06)
-	p.bus = &"Stands" if nm in ["cheer", "ooh", "groan", "clap"] else &"Master"
+	p.bus = &"Stands" if nm in ["cheer", "ooh", "groan", "clap"] or nm.begins_with("chant") else &"Master"
 	p.play()

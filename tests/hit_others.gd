@@ -41,8 +41,9 @@ func _go() -> void:
 	check("a goalie without the ball goes down", w.goalies[1].flat_t > 0.0 and "hit" in said, str(said))
 	check("  and it's on its way to being a penalty", w.m.foul_who == 0 and w.m.foul_kind == "goalie_hit" and w.m.phase == Match.Ph.PLAY)
 	var gx := w.goalies[1].pos
-	for k in 200: go(w, w.runners[0].pos, 1)
-	check("  they get up again", w.goalies[1].flat_t == 0.0 and w.goalies[1].st != Goalie.DIVE and gx.distance_to(net) < 2.0)
+	var left_flat := false
+	for k in 200: go(w, w.runners[0].pos, 1); left_flat = left_flat or w.goalies[1].flat_t > 0.0 and w.goalies[1].off != Goalie.IN
+	check("  they get up again, and only then leave for the extra attacker (D212)", w.goalies[1].flat_t == 0.0 and w.goalies[1].st != Goalie.DIVE and gx.distance_to(net) < 2.0 and not left_flat)
 	w.free_ball(null); w.touch(w.runners[1], "broom"); w.step([SimInput.new()], blank(w))
 	w.m.foul_who = 0; if w.m.phase == Match.Ph.PLAY: w.m._whistle(w, "goalie_hit", Vector2.ZERO)
 	for k in 200: w.step([SimInput.new()], blank(w))

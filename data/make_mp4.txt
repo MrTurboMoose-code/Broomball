@@ -1,0 +1,23 @@
+# Turns the film the game made of a highlight into an .mp4, with what is already in Windows. view/filming.gd runs this with two paths: the film, and the new file.
+param([string]$from, [string]$to)
+$ErrorActionPreference = 'Stop'
+try {
+	Add-Type -AssemblyName System.Runtime.WindowsRuntime
+	$null = [Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
+	$null = [Windows.Media.Transcoding.MediaTranscoder, Windows.Media, ContentType = WindowsRuntime]
+	$null = [Windows.Media.MediaProperties.MediaEncodingProfile, Windows.Media, ContentType = WindowsRuntime]
+	$all = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 }
+	$one = ($all | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+	$prog = ($all | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncActionWithProgress`1' })[0]
+	function Wait-For($job, $kind) { $t = $one.MakeGenericMethod($kind).Invoke($null, @($job)); $t.Wait(); $t.Result }
+	$a = Wait-For ([Windows.Storage.StorageFile]::GetFileFromPathAsync($from.Replace('/', '\'))) ([Windows.Storage.StorageFile])
+	$dir = Wait-For ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync((Split-Path $to.Replace('/', '\')))) ([Windows.Storage.StorageFolder])
+	$b = Wait-For ($dir.CreateFileAsync((Split-Path $to -Leaf), [Windows.Storage.CreationCollisionOption]::ReplaceExisting)) ([Windows.Storage.StorageFile])
+	$p = [Windows.Media.MediaProperties.MediaEncodingProfile]::CreateMp4([Windows.Media.MediaProperties.VideoEncodingQuality]::HD720p)
+	$p.Video.Bitrate = 9000000; $p.Video.FrameRate.Numerator = 60; $p.Video.FrameRate.Denominator = 1
+	$m = New-Object Windows.Media.Transcoding.MediaTranscoder
+	$r = Wait-For ($m.PrepareFileTranscodeAsync($a, $b, $p)) ([Windows.Media.Transcoding.PrepareTranscodeResult])
+	if (-not $r.CanTranscode) { throw $r.FailureReason }
+	$prog.MakeGenericMethod([double]).Invoke($null, @($r.TranscodeAsync())).Wait()
+	exit 0
+} catch { Write-Output "$_"; exit 1 }

@@ -226,8 +226,8 @@ func _penalty(g: Sim) -> void:
 		main.net._tell(Net.Msg.EVENTS, [g.tick, said, [], []])
 		for k in 25: g.last_team = 0; await physics_frame
 		if g.m.live(): g.m._whistle(g, "tripping", Vector2(7, 6))
-	var t := await until(func() -> bool: return main._replay >= 0.0, 1500)
-	check("a penalty gets a replay of who did it", t >= 0 and main._replay_cam == 3 and main._foul_at == 7, "foul at %d of %d" % [main._mark, main._tape.size()])
+	var t := await until(func() -> bool: return main._replay >= 0.0 and main._replay_cam == 3, 1500)      # not one of an offside that came just before it
+	check("a penalty gets a replay of who did it", t >= 0 and main._replay_cam == 3 and main._foul_at == 7, "foul at %d of %d, by %d, camera %d, after %d ticks, %s" % [main._mark, main._tape.size(), main._foul_at, main._replay_cam, t, g.m.why])
 	await ticks(70); await snap("penalty")
 	await until(func() -> bool: return main._replay < 0.0 and not main.net.watching)
 

@@ -106,8 +106,8 @@ func _calls() -> void:
 			for p in o.people: flat = flat or (p.last.hands[0] as Vector3).z < -0.5 and (p.last.hands[1] as Vector3).z > 0.5
 		check("everyone out: it's waved off", flat and Officials.waiting(g) != "offside")
 	await live(); g.free_ball(null); g.touch(g.runners[0], "broom"); g.m.ice = 0; g.bpos = Vector3(8.0 * a, 0.1, 9.0); g.bvel = Vector3(14.0 * a, 0, 0); up = 0
-	for n in 12: await physics_frame; await process_frame; up += int(o.people.any(func(p: Actor) -> bool: return (p.last.hands[1] as Vector3).y > 2.0))
-	check("maybe icing: arm up", up >= 9, "%d of 12" % up)
+	for n in 18: await physics_frame; await process_frame; up += int(o.people.any(func(p: Actor) -> bool: return (p.last.hands[1] as Vector3).y > 2.0))
+	check("maybe icing: arm up", up >= 9, "%d of 18" % up)
 func _hurts() -> void:
 	# --- hurt, nobody's fault
 	var g := await live(); var k := 0; g.m.ice = -1; g.m.foul_who = -1; g.events.clear(); hurt(g, 3, 8); told(g); check("somebody's down", g.m.hurt_who == 3)

@@ -711,7 +711,7 @@ func update(_from: Node3D, dt: float) -> void:
 	_hint.text = text.hint_pad if pad else text.hint_keys
 	_hint.visible = practice and not touch.on
 	_lab_line.text = main.lab.showing.capitalize()
-	_skip.visible = main.replay_on() and not main.scene and not main.menu.visible and not pause.visible
+	_skip.visible = main.replay_on() and Filming.filming() == "" and not main.scene and not main.menu.visible and not pause.visible
 	if _skip.visible:
 		_skip.size = Vector2(150, touch.set_up.row_height) if touch.on or main.phone else Vector2(130, 46)
 		_skip.position = Vector2(get_viewport().get_visible_rect().size.x - _skip.size.x - 28.0 - touch.inset.z, 24.0 + touch.inset.y)
@@ -729,11 +729,17 @@ func update(_from: Node3D, dt: float) -> void:
 			_plate2.position = Vector2(all.x - 20.0 - _plate2.wide(), all.y - 170.0)
 			_lines2.show_lines(sim, sim.human_team[1], text, main.second.using_pad)
 			_edges.show_edges(main)
-		_board.show_game(sim, text, main.net, main.shirts(sim.m.teams[0], sim.m.teams[1]), _tag if _tag_t > 0.0 else _arm_up(sim, dt))
+		_board.show_game(sim, text, main.net, main.shirts(sim.m.teams[0], sim.m.teams[1]), _under_score(sim, dt))
 		_map.show_game(main)
 	_tag_t -= dt
 	if panel.visible:
 		_fps.text = "%d frames a second" % Engine.get_frames_per_second()
+
+
+## A call on its way matters more than which line came on.
+func _under_score(sim: Sim, dt: float) -> String:
+	var arm := _arm_up(sim, dt)
+	return arm if arm != "" and (_tag_t <= 0.0 or Officials.waiting(sim) != "") else (_tag if _tag_t > 0.0 else "")
 
 
 ## What the referee has their arm up for. It stays a moment, or a short one would only be a flash.
