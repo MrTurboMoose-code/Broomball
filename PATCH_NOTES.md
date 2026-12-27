@@ -1,5 +1,12 @@
 # Patch notes
 
+## 0.37.0 (2026-12-27)
+- An announcer calls the game: who has the ball, shots, saves, lobs, shots round the boards, hits, penalties and goals, with the scorer's name and the score.
+- Over 600 different lines, and he doesn't repeat himself.
+- Settings: Announcer can be Play-by-Play, Big Moments or Off.
+- He knows the names of everybody on the teams, and about 200 common last names for players you make. Anybody else is called by their number.
+- Everybody in an online game needs the same version.
+
 ## 0.36.0 (2026-12-27)
 - Goalies use their brooms: they swing at low shots, sweep loose balls away and poke at a ball carried past them.
 - Goalies don't sit on the ball any more. With nobody close they play it within two seconds.

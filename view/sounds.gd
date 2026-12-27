@@ -52,8 +52,14 @@ func _ready() -> void:
 	add_child(hum)
 	hum.play()
 	_song = AudioStreamPlayer.new()
+	for nm: String in ["Music", "Stands"]:                # Stands: the crowd and the horn
+		if AudioServer.get_bus_index(nm) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, nm)
+	_song.bus = "Music"
 	add_child(_song)
 	_horn = AudioStreamPlayer.new()
+	_horn.bus = "Stands"
 	add_child(_horn)
 	for kind: String in MUSIC:
 		for k in int(MUSIC[kind]):
@@ -64,6 +70,7 @@ func _ready() -> void:
 	c.loop_end = int(c.get_length() * c.mix_rate)
 	_crowd.stream = c
 	_crowd.volume_db = -80.0
+	_crowd.bus = "Stands"
 	add_child(_crowd)
 	_crowd.play()
 
@@ -122,6 +129,14 @@ func set_music(level: int) -> void:
 		_song.volume_db = _song_db()
 	if level <= 0:
 		hush(0.1)
+
+
+## The music, the crowd and the horn go down while the announcer talks.
+func duck(on: bool, dt: float) -> void:
+	for nm: String in ["Music", "Stands"]:
+		var at := AudioServer.get_bus_index(nm)
+		var to := float(Announcer.book.timing["duck" if nm == "Music" else "duck_stands"]) if on else 0.0
+		AudioServer.set_bus_volume_db(at, move_toward(AudioServer.get_bus_volume_db(at), to, dt * (90.0 if on else 25.0)))
 
 
 func _song_db() -> float:
@@ -201,4 +216,5 @@ func play(nm: String, power := 1.0, gap := 40) -> void:
 	p.stream = takes[n]
 	p.volume_db = lerpf(-24.0, -3.0, sqrt(clampf(power, 0.0, 1.0)))
 	p.pitch_scale = randf_range(0.94, 1.06)
+	p.bus = &"Stands" if nm in ["cheer", "ooh", "groan", "clap"] else &"Master"
 	p.play()

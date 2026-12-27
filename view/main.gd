@@ -8,6 +8,7 @@ var controls := Controls.new()
 var hud: Hud
 var menu: Menu
 var sounds: Sounds
+var announcer: Announcer
 var cam: Camera3D
 var env: Environment
 var arena: Arena
@@ -55,7 +56,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -189,6 +190,10 @@ func _ready() -> void:
 	add_child(menu)
 	sounds = Sounds.new()
 	add_child(sounds)
+	announcer = Announcer.new()
+	announcer.main = self
+	announcer.how = opt.announcer
+	add_child(announcer)
 	controls.using_pad = not Input.get_connected_joypads().is_empty()
 	if controls.using_pad:
 		controls.pad = Input.get_connected_joypads()[0]
@@ -200,12 +205,14 @@ func _ready() -> void:
 	if save_settings:
 		sounds.own_music(folder() + "/music")
 		sounds.own_sounds(folder() + "/sounds")
+		announcer.own_names(folder() + "/announcer")
 	show_menu()
 
 
 # ---------------------------------------------------------------- starting things
 func show_menu() -> void:
 	lab.stop()
+	announcer.stop()
 	if net:
 		net.close()
 		net = null
@@ -233,6 +240,7 @@ func _start_demo() -> void:             # the computer plays itself behind the m
 
 func start_practice() -> void:
 	lab.stop()
+	announcer.stop()
 	mode = "practice"
 	second = null
 	controls.only = ""
@@ -497,6 +505,7 @@ func open_scene(kind: String, call := {}) -> void:
 	add_child(scene)
 	hud.scene(true)
 	scene.open(self, kind, _event, _for_cup, call)
+	announcer.scene(kind)
 
 
 func drop_scene() -> void:
@@ -596,6 +605,7 @@ func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, ski
 		sim.m.set_defence(k, opt.defence if k == human_side(humans) else sim.m.teams[k].get("defence", "mixed"))
 	brain = Brain.new(mates if 0 in humans else skills[skill], mates if 1 in humans else skills[skill], seed_value)
 	tally = Tally.new()
+	announcer.start()
 	playing = ""
 	_event = _with_place(text.scenes.online if net else text.scenes.quick[r.get("league", "")])
 	_for_cup = false
@@ -1144,6 +1154,7 @@ func after_step(events: Array) -> void:
 		tally.watch(sim, events)
 	for e: Dictionary in events:
 		_react(e.type, e.power, e.who)
+	announcer.watch(dt)
 	_record()
 	if hats.t >= 0.0:
 		var feet: Array[Vector2] = []
@@ -1274,6 +1285,7 @@ func _far(who: int) -> float:           # quieter when it's away from the action
 
 
 func _react(type: String, power: float, who: int) -> void:
+	announcer.hear(type, power, who)
 	var hand := _hand_of(who)
 	var mine := hand != null
 	var loud := _far(who) * (0.35 if mode == "demo" else 1.0)
@@ -1612,6 +1624,7 @@ func _process(dt: float) -> void:
 	_find_quality(dt)
 	if sounds.playing != "" and (mode != "game" or sim.m == null or (sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0)):      # the ball has dropped
 		sounds.hush()
+	sounds.duck(announcer.talking(), dt)
 	sounds.house = {"game": 0.6, "semi": 0.8, "final": 1.0}[_night] if arena.place != "lake" else 0.45
 	sounds.crowd(clampf((absf(sim.bpos.x) - 12.0) / 12.0, 0.0, 1.0), mode == "game", dt)
 	hats.visible = hats.t >= 0.0 and _replay < 0.0
@@ -2092,6 +2105,8 @@ func _start_replay(from: float, view: int) -> void:
 	broken.held = true
 	arena.held = true
 	hud.replay(true)
+	if _reel.is_empty():
+		announcer.replay(view)
 	if net and _reel.is_empty():
 		net.replay_on([view, _replay_side, _save_way if view == 8 else _foul_at, _foul_on])
 
@@ -2336,6 +2351,8 @@ func play_reel(kind: String, which: Array[Dictionary]) -> bool:
 	_reel_kind = kind
 	_reel_n = -1
 	_reel_t = 0.0
+	if kind in ["half", "game"]:
+		announcer.best_plays()
 	return _next_play()
 
 
@@ -2494,6 +2511,7 @@ func _load_options() -> void:
 		opt.quality = start
 	opt.fair = true
 	opt.bright = clampi(opt.bright, 60, 150)
+	if not opt.announcer in ["all", "big", "off"]: opt.announcer = "all"
 	if not opt.league in Teams.KINDS: opt.league = "men"
 	if not opt.contact in ["big", "book", "none"]: opt.contact = "big"
 	if not opt.defence in Match.DEFENCES: opt.defence = "mixed"

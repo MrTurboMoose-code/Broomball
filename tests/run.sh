@@ -91,9 +91,11 @@ for k in loose shots out size; do slot; timeout 100 "$G" --headless --path . -s 
 for k in 0 1 2 3; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/box_two.gd -- --no-settings order=$k > "$O/box_two_$k" 2>&1 & pids+=($!); names+=("box_two_$k"); done
 for t in arm_text seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 slot; timeout 75 "$G" --headless --path . -s tests/hurt_where.gd > "$O/hurt_where" 2>&1 & pids+=($!); names+=("hurt_where")
+for k in "how=all seed=1" "how=big seed=2" "how=off seed=4 minutes=1" "how=all seed=4 league=women" "how=every"; do slot; timeout 130 "$G" --headless --path . -s tests/announcer.gd -- --no-settings $k > "$O/announcer_${k// /_}" 2>&1 & pids+=($!); names+=("announcer $k"); done
 # last, when it is quieter: it checks how many presses come in on time
 while [ "$(jobs -rp | wc -l)" -gt 3 ]; do sleep 0.3; done
 for n in 0 1; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24852 to=127.0.0.1:24852 --lag=60 --loss=2 busy people=2 n=$n > "$O/two$n" 2>&1 & pids+=($!); names+=("two$n"); done
-bad=0; for i in "${!pids[@]}"; do wait "${pids[$i]}"; c=$?; [ $c = 0 ] || { bad=1; echo "FAILED PART: ${names[$i]} (exit $c, 124 = ran out of time)"; }; done
+bad=0; for i in "${!pids[@]}"; do wait "${pids[$i]}"; c=$?; [ $c = 0 ] || { bad=1; lost+="FAILED PART: ${names[$i]} (exit $c, 124 = ran out of time)"$'\n'; }; done
 cat "$O"/* 2>/dev/null | grep -v -E "^Godot Engine|^$|leaked at exit|at: |still in use"; grep -q -E "SCRIPT ERROR|Parse Error" "$O"/* 2>/dev/null && bad=1
-echo "$((SECONDS-T0)) seconds"; rm -r "$O"; [ $bad = 0 ] && echo "== EVERYTHING PASSED" || echo "== SOMETHING FAILED"; exit $bad
+echo "$((SECONDS-T0)) seconds"; echo -n "$lost"; (cd "$O"; grep -E "^FAIL|SCRIPT ERROR|Parse Error" * | cut -c1-300 | head -40)   # what went wrong comes last
+rm -r "$O"; [ $bad = 0 ] && echo "== EVERYTHING PASSED" || echo "== SOMETHING FAILED"; exit $bad

@@ -57,7 +57,8 @@ func one(kind: String, row: int) -> void:
 		t += 1; await process_frame
 		if main._replay < 0.0: break
 		all += 1
-		if main._replay > main._mark - 40.0 and not main.cam.is_position_in_frustum(main.actors[main._foul_at].fig.position + Vector3(0, 1, 0)) and (view == 10 or main._replay < main._mark + 10): out += 1
+		# from 28 ticks before: at 40 this test puts the player down 13 m from where they were, and the camera needs a moment
+		if main._replay > main._mark - 28.0 and not main.cam.is_position_in_frustum(main.actors[main._foul_at].fig.position + Vector3(0, 1, 0)) and (view == 10 or main._replay < main._mark + 10): out += 1
 		if show and n < 6 and main._replay >= from + span * [0.1, 0.35, 0.5, 0.62, 0.8, 0.95][n]:
 			await RenderingServer.frame_post_draw
 			var i := root.get_texture().get_image(); i.convert(Image.FORMAT_RGB8); i.resize(384, 216, Image.INTERPOLATE_LANCZOS); sheet.blit_rect(i, Rect2i(0, 0, 384, 216), Vector2i(n * 384, row * 216)); n += 1

@@ -9,6 +9,7 @@ Everything here is free to use in a game, including a sold one. Made for this ga
 | Barlow Condensed font | Jeremy Tribby | SIL Open Font License (`assets/fonts/OFL_Barlow.txt`) |
 | Graduate font (numbers, logo letters) | Eduardo Tunni | SIL Open Font License (`assets/fonts/OFL_Graduate.txt`) |
 | Lobster font (signs) | Impallari Type | SIL Open Font License (`assets/fonts/OFL_Lobster.txt`) |
+| Announcer's voice | Made for this game on this PC with Qwen3-TTS (Alibaba Qwen team). A computer voice, made from a description: nobody's real voice | Apache 2.0 |
 | Arena music | Made for this game on this PC with Stable Audio 3 small-music (Stability AI) | Stability AI Community License: what you make is yours. Free under US$1M a year, but register at stability.ai/community-license before ever selling the game |
 
 Jerseys, helmets, cages, brooms, the ball, nets, the rink building, signs, banners, team crests and sounds are original, made by the scripts in `tools/`.

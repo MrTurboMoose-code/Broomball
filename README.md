@@ -51,6 +51,8 @@ Your lines are above your player's name. When the bar goes orange, press **L**.
 
 **Your own sounds:** the same way, in a folder called `sounds`. `SOUNDS.md` lists the names.
 
+**Announcer:** Settings has Play-by-Play, Big Moments and Off. It's a computer voice. He knows the clubs' players and about 200 common last names; anybody else is the number on their shirt.
+
 **Your own music:** make a folder called `music` in `%LOCALAPPDATA%\BroomballGame` and put .mp3, .ogg or .wav files in it. They play at whistles. Start a file's name with `goal` or `break` to use it for goals or half time. Volume is in Settings.
 
 In practice, **G** switches the power shot (drive or golf swing), **H** switches the shot tendency (saved in `settings.json` in the same folder as the sliders).
@@ -94,6 +96,7 @@ If the code doesn't work: turn off any VPN, or both use Tailscale and type the a
 - Tests: `tests/run.sh` (Git Bash, about a minute). Pictures: see the top of `tests/capture.gd` and `tests/moves.gd`.
 - Build: `.\build.ps1` makes the exe and both APKs. `.\build.ps1 -Install` also puts the normal APK on a phone connected by USB.
 - `python tools/gen_arena_art.py` (ice, signs), `python tools/gen_look.py` (textures) and `python tools/gen_sounds.py` remake those files. Bodies, gear and the building: `tools/blender/README.md`.
+- Announcer: what he says is in `data/announcer.json`, `python tools/gen_voice.py` makes the sounds (what it needs is at the top of that file).
 - Music: `tools/gen_music.py` makes takes (needs the StableAudio project), `tools/finish_music.py` trims and levels the chosen ones.
 - After changing the player models, run `tools/smooth_backs.gd` again (see the top of the file), or names and numbers wrinkle.
 - Who made what: `CREDITS.md`.

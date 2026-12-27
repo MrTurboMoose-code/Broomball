@@ -1,0 +1,11868 @@
+{
+"arm_offside_0": {
+"of": "0309e09faf",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 2.23,
+"heard": "The arm is up offside if they touch it."
+},
+"arm_offside_1": {
+"of": "48f0c6c526",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.57,
+"heard": "That's offside, they have to clear out."
+},
+"arm_offside_2": {
+"of": "68984310b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.43,
+"heard": "Delayed offside here."
+},
+"arm_offside_3": {
+"of": "0ce8f3740d",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 2.38,
+"heard": "They went in too early, they have to get back."
+},
+"arm_offside_4": {
+"of": "bb0dd17929",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.91,
+"heard": "They're offside, leave it alone!"
+},
+"arm_penalty_0": {
+"of": "5afe863c32",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.38,
+"heard": "The arm is up, there's a penalty coming."
+},
+"arm_penalty_1": {
+"of": "f6f54d343c",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.2,
+"heard": "We're going to have a penalty."
+},
+"arm_penalty_2": {
+"of": "0840c898b7",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.51,
+"heard": "Penalty coming up here."
+},
+"arm_penalty_3": {
+"of": "844438df13",
+"alt": 0,
+"right": 0.98,
+"same": 0.56,
+"secs": 1.55,
+"heard": "The referees saw that one."
+},
+"arm_penalty_4": {
+"of": "9bbfae368f",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.28,
+"heard": "That's going to be a penalty."
+},
+"arm_penalty_5": {
+"of": "07b95e62cd",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.55,
+"heard": "there's going to be a call on that"
+},
+"attack_0": {
+"of": "d69eddcf38",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.46,
+"heard": "Into the other end now."
+},
+"attack_1": {
+"of": "a56a60b2a0",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.73,
+"heard": "working it around the outside."
+},
+"attack_10": {
+"of": "4ab5794552",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.25,
+"heard": "trying to get to the net."
+},
+"attack_11": {
+"of": "628f779947",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.78,
+"heard": "Pressure now."
+},
+"attack_12": {
+"of": "daf555019e",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.22,
+"heard": "Back out to the point."
+},
+"attack_13": {
+"of": "e5ce567467",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.37,
+"heard": "Somebody's open in front."
+},
+"attack_2": {
+"of": "ca9a0ddf7d",
+"alt": 0,
+"right": 1.0,
+"same": 0.69,
+"secs": 1.48,
+"heard": "looking for somebody in front."
+},
+"attack_3": {
+"of": "534a6c92f2",
+"alt": 0,
+"right": 0.95,
+"same": 0.57,
+"secs": 1.4,
+"heard": "holding onto it, waiting."
+},
+"attack_4": {
+"of": "ccccd29d62",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.9,
+"heard": "in deep now."
+},
+"attack_5": {
+"of": "38783b1410",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.41,
+"heard": "They've got some room here!"
+},
+"attack_6": {
+"of": "c7a1e48734",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.83,
+"heard": "Into the corner."
+},
+"attack_7": {
+"of": "a29ed4dda8",
+"alt": 0,
+"right": 0.97,
+"same": 0.67,
+"secs": 1.1,
+"heard": "Lookin' for a shot."
+},
+"attack_8": {
+"of": "a8572b3eb9",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.31,
+"heard": "moving it around nicely."
+},
+"attack_9": {
+"of": "a09deaf00f",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.02,
+"heard": "Working it low."
+},
+"backhand_0": {
+"of": "9c7e98f9af",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.95,
+"heard": "On the backhand."
+},
+"backhand_1": {
+"of": "13cdfb82e0",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.9,
+"heard": "A backhander."
+},
+"backhand_2": {
+"of": "451aa59310",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.14,
+"heard": "Tries the backhand."
+},
+"backhand_3": {
+"of": "8ebd89fac5",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.34,
+"heard": "goes to the backhand."
+},
+"ball_broke_0": {
+"of": "98449cdb65",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.87,
+"heard": "The ball broke."
+},
+"ball_broke_1_f": {
+"of": "088d9f02ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.63,
+"heard": "She broke the ball.  It's in pieces."
+},
+"ball_broke_1_m": {
+"of": "0616ebabe4",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.21,
+"heard": "He broke the ball. It's in pieces."
+},
+"ball_broke_2": {
+"of": "4cdfb4c36f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.93,
+"heard": "Well, you don't see that every day, the ball just split."
+},
+"ball_broke_3": {
+"of": "5384f0e9cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.44,
+"heard": "We're going to need a new ball."
+},
+"ball_broke_4": {
+"of": "ff0ffd3157",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.28,
+"heard": "Hit so hard, the ball came apart."
+},
+"best_plays_0": {
+"of": "a1279275d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.08,
+"heard": "Let's look back at some of the best plays."
+},
+"best_plays_1": {
+"of": "7cc7c5fa3e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.19,
+"heard": "Here are the best plays."
+},
+"best_plays_2": {
+"of": "f8392af7c3",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.49,
+"heard": "Let's see those highlights again."
+},
+"best_plays_3": {
+"of": "41e737d83e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.43,
+"heard": "Time for the best of the night."
+},
+"best_plays_4": {
+"of": "117d189faf",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.53,
+"heard": "There was plenty to see tonight.  Here's some of it."
+},
+"big_save_0": {
+"of": "51203d50e5",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.39,
+"heard": "Oh, what a save!"
+},
+"big_save_10_f": {
+"of": "5d28cd2f0e",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.67,
+"heard": "Absolutely robbed her!"
+},
+"big_save_10_m": {
+"of": "bc7fc4188b",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.88,
+"heard": "absolutely robbed him!"
+},
+"big_save_11": {
+"of": "cc1dbca561",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.36,
+"heard": "Unbelievable stop."
+},
+"big_save_12": {
+"of": "e7142cd412",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 1.02,
+"heard": "THAT WAS GOING IN?!"
+},
+"big_save_13": {
+"of": "cb2df5ced0",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.28,
+"heard": "The goalie says no!"
+},
+"big_save_14": {
+"of": "6cad6abbf9",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.48,
+"heard": "Fantastic save, right on the line!"
+},
+"big_save_15": {
+"of": "ded352baff",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.78,
+"heard": "What can you say about this goalie?"
+},
+"big_save_1_f": {
+"of": "18266c07f4",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.77,
+"heard": "Robbed her!"
+},
+"big_save_1_m": {
+"of": "881cee8a9e",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.76,
+"heard": "ROBBED HIM!"
+},
+"big_save_2": {
+"of": "cf1963d5f1",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.93,
+"heard": "What a stop!"
+},
+"big_save_3": {
+"of": "cf01fce5b2",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.87,
+"heard": "How did the goalie stop that one?"
+},
+"big_save_4": {
+"of": "3c98142ee5",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.16,
+"heard": "Oh my! What a save!"
+},
+"big_save_5": {
+"of": "8c39fa6a33",
+"alt": 0,
+"right": 0.96,
+"same": 0.6,
+"secs": 1.22,
+"heard": "I just got a piece of it!"
+},
+"big_save_6_f": {
+"of": "3895513e99",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.29,
+"heard": "STOPPED HER COLD!"
+},
+"big_save_6_m": {
+"of": "b7954ad1e4",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.19,
+"heard": "Stopped him cold!"
+},
+"big_save_7": {
+"of": "ca92d0c795",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.68,
+"heard": "You have got to be kidding me! What a save!"
+},
+"big_save_8": {
+"of": "e5094a8f18",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.78,
+"heard": "out of nowhere to stop that one."
+},
+"big_save_9_f": {
+"of": "60b78fca3e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.97,
+"heard": "Oh, she had an open net!"
+},
+"big_save_9_m": {
+"of": "47b1027ea8",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.0,
+"heard": "Oh, he had an open net!"
+},
+"blocked_0": {
+"of": "09059ffc76",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.58,
+"heard": "Blocked."
+},
+"blocked_1": {
+"of": "50d6473c26",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.73,
+"heard": "Great block."
+},
+"blocked_2": {
+"of": "462419487d",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.9,
+"heard": "gets in front of it."
+},
+"blocked_3": {
+"of": "dc978daca7",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.18,
+"heard": "blocked in front."
+},
+"blocked_4": {
+"of": "30633b1f56",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.25,
+"heard": "That's going to leave a mark."
+},
+"blocked_5": {
+"of": "a8e7901809",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.37,
+"heard": "takes one for the team."
+},
+"blocked_6": {
+"of": "840716a3b4",
+"alt": 0,
+"right": 0.98,
+"same": 0.65,
+"secs": 1.41,
+"heard": "It hits somebody in front."
+},
+"blocked_7": {
+"of": "5fac155fea",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.02,
+"heard": "couldn't get it through."
+},
+"blowout_0": {
+"of": "1ca195d331",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.39,
+"heard": "This one's getting away from them."
+},
+"blowout_1": {
+"of": "823a1da191",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.52,
+"heard": "It's all one team tonight."
+},
+"blowout_2": {
+"of": "3ef8993800",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.12,
+"heard": "They're running away with it."
+},
+"blowout_3": {
+"of": "aee7aab32b",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.98,
+"heard": "somebody might want to check on that goalie."
+},
+"blowout_4": {
+"of": "5ef240cf65",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.52,
+"heard": "It's turning into a long night on the other bench."
+},
+"boards_0": {
+"of": "8b1c3e03ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.78,
+"heard": "fires it hard around the boards."
+},
+"boards_1": {
+"of": "3e8e185446",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.51,
+"heard": "Around the boards it goes."
+},
+"boards_10": {
+"of": "1b3d3c9189",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.4,
+"heard": "Banks it out along the wall."
+},
+"boards_11": {
+"of": "4562bdde99",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.53,
+"heard": "wraps it around the boards."
+},
+"boards_2": {
+"of": "d8c3a57ce6",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.98,
+"heard": "rims it around"
+},
+"boards_3": {
+"of": "f69790d777",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.29,
+"heard": "along the boards and out."
+},
+"boards_4": {
+"of": "6e36a8919e",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.58,
+"heard": "uses the boards to get it out."
+},
+"boards_5": {
+"of": "bedc1f1410",
+"alt": 0,
+"right": 0.98,
+"same": 0.57,
+"secs": 1.3,
+"heard": "Rips it around the board."
+},
+"boards_6": {
+"of": "b7c257d1a8",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.48,
+"heard": "sends it all the way around."
+},
+"boards_7": {
+"of": "6560173fba",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.41,
+"heard": "up the boards and away!"
+},
+"boards_8": {
+"of": "55b6a344b1",
+"alt": 0,
+"right": 0.98,
+"same": 0.6,
+"secs": 1.37,
+"heard": "hammers it along the board."
+},
+"boards_9": {
+"of": "85338c0885",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.82,
+"heard": "around the corner, along the boards."
+},
+"boards_hit_0": {
+"of": "da55634f2f",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.06,
+"heard": "Into the boards!"
+},
+"boards_hit_1": {
+"of": "4dcb5e6de7",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.24,
+"heard": "Hard into the boards."
+},
+"boards_hit_2": {
+"of": "5b05842686",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.57,
+"heard": "smashed into the boards."
+},
+"boards_hit_3": {
+"of": "f6e5d19eed",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.28,
+"heard": "Rattles the glass!"
+},
+"boards_hit_4_f": {
+"of": "e55da43a6f",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.55,
+"heard": "Oh, into the boards, she goes."
+},
+"boards_hit_4_m": {
+"of": "07ad059429",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.05,
+"heard": "Oh, into the boards, he goes."
+},
+"boards_hit_5": {
+"of": "6a4d1a78fb",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.63,
+"heard": "The boards are still shaking."
+},
+"boards_hit_6": {
+"of": "984a537032",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.5,
+"heard": "pinned up against the boards"
+},
+"boards_hit_7": {
+"of": "fabce42520",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.72,
+"heard": "right through the boards almost."
+},
+"breakaway_0": {
+"of": "99780c5b67",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.05,
+"heard": "ALL ALONE!"
+},
+"breakaway_1": {
+"of": "f0ff2cb405",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.18,
+"heard": "In all alone!"
+},
+"breakaway_2": {
+"of": "10b80c55f8",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.08,
+"heard": "It's a breakaway!"
+},
+"breakaway_3": {
+"of": "a7c16608ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.06,
+"heard": "Nobody back! Nobody back!"
+},
+"breakaway_4_f": {
+"of": "a1b7ee391c",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.12,
+"heard": "She's in the clear!"
+},
+"breakaway_4_m": {
+"of": "c437a18e03",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.02,
+"heard": "He's in the clear!"
+},
+"breakaway_5": {
+"of": "b069f13d51",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.48,
+"heard": "Only the goalie to beat?"
+},
+"breakaway_6": {
+"of": "494a56ffcc",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.13,
+"heard": "behind everybody?"
+},
+"breakaway_7": {
+"of": "2bc2f3191e",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.92,
+"heard": "Here's a chance, all alone."
+},
+"chat_0": {
+"of": "81bcccc089",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.6,
+"heard": "This has been a good one so far."
+},
+"chat_1": {
+"of": "abf78dde76",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.02,
+"heard": "Both teams are working hard out there."
+},
+"chat_10": {
+"of": "1d83948a79",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.39,
+"heard": "It's cold in here, but nobody seems to mind."
+},
+"chat_11": {
+"of": "a59e078e8b",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.26,
+"heard": "They can all use a breather."
+},
+"chat_12": {
+"of": "79f46dba70",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 2.04,
+"heard": "The coaches will want to talk about that one."
+},
+"chat_13": {
+"of": "eea24606da",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.35,
+"heard": "A lot of game left to play."
+},
+"chat_2": {
+"of": "035390491e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.71,
+"heard": "You can hear the brooms from up here."
+},
+"chat_3": {
+"of": "9682edbb4d",
+"alt": 0,
+"right": 0.99,
+"same": 0.54,
+"secs": 3.69,
+"heard": "Broomball, running shoes, a ball and a whole lot of nerves."
+},
+"chat_4": {
+"of": "8b10564b28",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.88,
+"heard": "No skates out there folks, just rubber shoes and good balance."
+},
+"chat_5": {
+"of": "4b6a404e94",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.79,
+"heard": "The goalies have been busy tonight."
+},
+"chat_6": {
+"of": "faaa97cdf2",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.26,
+"heard": "A good crowd here tonight."
+},
+"chat_7": {
+"of": "fe088c4763",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 3.04,
+"heard": "I had a hot dog before the game, no regrets."
+},
+"chat_8": {
+"of": "9989b312ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.98,
+"heard": "It's the best sport you can play in shoes."
+},
+"chat_9": {
+"of": "d454a5c88e",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.66,
+"heard": "You've got to have good legs for this game."
+},
+"close_gap_0": {
+"of": "f36c307568",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.54,
+"heard": "and it's a one goal game again."
+},
+"close_gap_1": {
+"of": "903b059297",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.15,
+"heard": "They're right back in this."
+},
+"close_gap_2": {
+"of": "dbbd001a75",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.21,
+"heard": "Don't count them out yet."
+},
+"close_gap_3": {
+"of": "6368759de6",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.51,
+"heard": "Just one goal between them now."
+},
+"close_gap_4": {
+"of": "f246b28aff",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.94,
+"heard": "They're coming back."
+},
+"club_ball_blizzard": {
+"of": "10659a7986",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.03,
+"heard": "Here come the blizzard!"
+},
+"club_ball_gophers": {
+"of": "ec3068582a",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.21,
+"heard": "Here come the Gophers!"
+},
+"club_ball_ironworks": {
+"of": "39db8d470a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.69,
+"heard": "Here come the ironworks!"
+},
+"club_ball_northernlights": {
+"of": "8637cd072d",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.44,
+"heard": "Here come the Northern Lights!"
+},
+"club_ball_paddlers": {
+"of": "1b10edc871",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.34,
+"heard": "Here come the paddlers!"
+},
+"club_ball_rattlers": {
+"of": "7a70ba25c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.16,
+"heard": "Here come the Rattlers!"
+},
+"club_ball_stampede": {
+"of": "20542bf322",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.17,
+"heard": "Here come the stampede."
+},
+"club_ball_threshers": {
+"of": "81f5c19f66",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.33,
+"heard": "Here come the Threshers!"
+},
+"club_goal_blizzard": {
+"of": "f5f656a7e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.38,
+"heard": "the Blizzard score!"
+},
+"club_goal_gophers": {
+"of": "1bd74a01f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.57,
+"heard": "The Gophers score!"
+},
+"club_goal_ironworks": {
+"of": "98be342ff9",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.69,
+"heard": "The Ironworks score."
+},
+"club_goal_northernlights": {
+"of": "ef46dfc96c",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.71,
+"heard": "The Northern Lights score."
+},
+"club_goal_paddlers": {
+"of": "b643dd8b5c",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.2,
+"heard": "The paddlers score!"
+},
+"club_goal_rattlers": {
+"of": "f9c255ed65",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.37,
+"heard": "The Rattlers score!"
+},
+"club_goal_stampede": {
+"of": "ebcc7279c3",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.61,
+"heard": "The Stampede score!"
+},
+"club_goal_threshers": {
+"of": "77415b45e3",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.55,
+"heard": "The Threshers score."
+},
+"club_lead_blizzard": {
+"of": "3b984f22ab",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.54,
+"heard": "The Blizzard take the lead!"
+},
+"club_lead_gophers": {
+"of": "4da755e223",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.44,
+"heard": "The Gophers take the lead!"
+},
+"club_lead_ironworks": {
+"of": "2982ba084f",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.79,
+"heard": "The Ironworks take the lead."
+},
+"club_lead_northernlights": {
+"of": "883339dcdd",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.98,
+"heard": "The Northern Lights take the lead!"
+},
+"club_lead_paddlers": {
+"of": "72360f502d",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.69,
+"heard": "The paddlers take the lead!"
+},
+"club_lead_rattlers": {
+"of": "ee362d98a4",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.44,
+"heard": "The Rattlers take the lead."
+},
+"club_lead_stampede": {
+"of": "b4dfa79074",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.81,
+"heard": "The Stampede, take the lead!"
+},
+"club_lead_threshers": {
+"of": "51fddd4f1f",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.53,
+"heard": "The Threshers take the lead."
+},
+"club_power_play_blizzard": {
+"of": "742db173fd",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.44,
+"heard": "Power Play for the Blizzard."
+},
+"club_power_play_gophers": {
+"of": "c93204ea41",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.46,
+"heard": "Power Play for the Gophers."
+},
+"club_power_play_ironworks": {
+"of": "f45b71ee6b",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.64,
+"heard": "Power Play for the Ironworks."
+},
+"club_power_play_northernlights": {
+"of": "d74ddc3f75",
+"alt": 0,
+"right": 0.99,
+"same": 0.49,
+"secs": 1.71,
+"heard": "Powerplay for the Northern Lights"
+},
+"club_power_play_paddlers": {
+"of": "784465e744",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.6,
+"heard": "Power play for the paddlers."
+},
+"club_power_play_rattlers": {
+"of": "99742cc2d7",
+"alt": 0,
+"right": 0.98,
+"same": 0.52,
+"secs": 1.65,
+"heard": "Powerplay for the Rattlers."
+},
+"club_power_play_stampede": {
+"of": "4668735d4e",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.58,
+"heard": "Power Play for the Stampede."
+},
+"club_power_play_threshers": {
+"of": "b1fb8bfbc9",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.49,
+"heard": "Power Play for the Threshers."
+},
+"club_tie_it_blizzard": {
+"of": "8f086fee36",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.42,
+"heard": "The blizzard have tied it up!"
+},
+"club_tie_it_gophers": {
+"of": "f9d14e35a6",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.38,
+"heard": "The gophers have tied it up!"
+},
+"club_tie_it_ironworks": {
+"of": "250280ec7a",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.62,
+"heard": "The Ironworks have tied it up."
+},
+"club_tie_it_northernlights": {
+"of": "a15c2bc71b",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.63,
+"heard": "The Northern Lights have tied it up."
+},
+"club_tie_it_paddlers": {
+"of": "54d8496df9",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.51,
+"heard": "The paddlers have tied it up."
+},
+"club_tie_it_rattlers": {
+"of": "d6fed6fae5",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.66,
+"heard": "The Rattlers have tied it up!"
+},
+"club_tie_it_stampede": {
+"of": "6c433121f9",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.71,
+"heard": "The stampede have tied it up!"
+},
+"club_tie_it_threshers": {
+"of": "c0d0dfb29c",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.36,
+"heard": "The threshers have tied it up."
+},
+"club_win_blizzard": {
+"of": "770d9979d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.11,
+"heard": "The Blizzard win it!"
+},
+"club_win_gophers": {
+"of": "736de47319",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.08,
+"heard": "The Gophers win it!"
+},
+"club_win_ironworks": {
+"of": "c6631980d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.38,
+"heard": "The Ironworks win it!"
+},
+"club_win_northernlights": {
+"of": "c120b14494",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.41,
+"heard": "The Northern Lights win it."
+},
+"club_win_paddlers": {
+"of": "a0ad6bdd0f",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.21,
+"heard": "The paddlers win it!"
+},
+"club_win_rattlers": {
+"of": "98ae5856ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.24,
+"heard": "The Rattlers win it!"
+},
+"club_win_stampede": {
+"of": "778a278dd4",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.39,
+"heard": "The Stampede win it!"
+},
+"club_win_threshers": {
+"of": "2e0932c28d",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.21,
+"heard": "The Threshers win it!"
+},
+"dive_0": {
+"of": "8a88fb70d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.59,
+"heard": "dives and gets a piece of it."
+},
+"dive_1": {
+"of": "86af95562a",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.82,
+"heard": "What a dive."
+},
+"dive_2": {
+"of": "ac4cf683fc",
+"alt": 0,
+"right": 1.0,
+"same": 0.68,
+"secs": 1.82,
+"heard": "lays out and knocks it away."
+},
+"dive_3": {
+"of": "f4d6f8569b",
+"alt": 0,
+"right": 1.0,
+"same": 0.69,
+"secs": 1.59,
+"heard": "down on the ice to break it up."
+},
+"dive_4": {
+"of": "eb06b86702",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 1.67,
+"heard": "A full stretch to get there!"
+},
+"dive_5": {
+"of": "36cb27a78d",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.3,
+"heard": "sells out to stop it."
+},
+"dive_6": {
+"of": "193798cd8c",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.16,
+"heard": "Great effort.  Flat out on the ice."
+},
+"draw_0": {
+"of": "d6429f3eb3",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.42,
+"heard": "they line up for the face-off."
+},
+"draw_1": {
+"of": "7a96e12ec9",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.92,
+"heard": "Face off coming up."
+},
+"draw_10": {
+"of": "365b0f6f78",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.43,
+"heard": "All set for this one."
+},
+"draw_11": {
+"of": "2c04b0e75c",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.93,
+"heard": "Here comes the drop."
+},
+"draw_2": {
+"of": "911b98d131",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.41,
+"heard": "and we're ready to go again."
+},
+"draw_3": {
+"of": "c26b2fc71e",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.83,
+"heard": "Here's the draw."
+},
+"draw_4": {
+"of": "509afef27a",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.23,
+"heard": "Back to the dot we go."
+},
+"draw_5": {
+"of": "f43f937971",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.4,
+"heard": "They get set for the draw."
+},
+"draw_6": {
+"of": "b154ee5628",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.44,
+"heard": "Everybody lines up again."
+},
+"draw_7": {
+"of": "7a2ec737f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.16,
+"heard": "and we'll get going again."
+},
+"draw_8": {
+"of": "c091f251af",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.26,
+"heard": "Another face-off here."
+},
+"draw_9": {
+"of": "3bf32ebe13",
+"alt": 0,
+"right": 0.96,
+"same": 0.5,
+"secs": 1.5,
+"heard": "The centers get in close."
+},
+"draw_own_0": {
+"of": "49002ee76e",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 2.09,
+"heard": "A big face off here right beside the goalie."
+},
+"draw_own_1": {
+"of": "ef197cea37",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.83,
+"heard": "Careful now, this face-off is close to the net."
+},
+"draw_own_2": {
+"of": "c0fe2d1faf",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 2.46,
+"heard": "They need to win this one, deep in their own end."
+},
+"draw_own_3": {
+"of": "924e8ff7a1",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.54,
+"heard": "A face off in tight, this could be trouble."
+},
+"draw_own_4": {
+"of": "c52a02a2ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.79,
+"heard": "A dangerous spot for a face-off."
+},
+"draw_own_5": {
+"of": "5f1e9a320a",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.95,
+"heard": "Win this one and it's a scoring chance."
+},
+"draw_won_0": {
+"of": "802c7d8d0b",
+"alt": 0,
+"right": 0.88,
+"same": 0.44,
+"secs": 0.99,
+"heard": "Want it clean?"
+},
+"draw_won_1": {
+"of": "962ba525b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.83,
+"heard": "A nice clean win on the draw."
+},
+"draw_won_2": {
+"of": "edc5ab07a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.44,
+"heard": "Quick hands on that draw."
+},
+"draw_won_3": {
+"of": "28969d324e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.98,
+"heard": "wins the face-off."
+},
+"draw_won_4_f": {
+"of": "b18c58e720",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.73,
+"heard": "Beat her to it!"
+},
+"draw_won_4_m": {
+"of": "d0db8e677d",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.84,
+"heard": "Beat him to it!"
+},
+"draw_won_5": {
+"of": "0172688d10",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.16,
+"heard": "Good work in the circle!"
+},
+"draw_won_6": {
+"of": "0c05f2997c",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.93,
+"heard": "wins it back."
+},
+"draw_won_7": {
+"of": "b0a0f4a1d2",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.03,
+"heard": "Got there first."
+},
+"even_0": {
+"of": "88a7c3040f",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.2,
+"heard": "The penalty is over."
+},
+"even_1": {
+"of": "be88542fab",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.16,
+"heard": "Back to full strength!"
+},
+"even_2": {
+"of": "a7cb07377e",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.16,
+"heard": "out of the box and back in the play."
+},
+"even_3": {
+"of": "1276a28521",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.07,
+"heard": "They killed it off."
+},
+"even_4": {
+"of": "caba72dff5",
+"alt": 0,
+"right": 0.98,
+"same": 0.62,
+"secs": 2.72,
+"heard": "The penalty's done.  Good work by the defense."
+},
+"fight_0": {
+"of": "fb30a1551c",
+"alt": 0,
+"right": 0.98,
+"same": 0.54,
+"secs": 2.36,
+"heard": "Ugh! Oh, here we go, we've got a fight!"
+},
+"fight_1": {
+"of": "c38a3e008b",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.54,
+"heard": "The brooms are down!  They're going at it!"
+},
+"fight_2": {
+"of": "c5a478350b",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.07,
+"heard": "and the gloves are off"
+},
+"fight_3": {
+"of": "ba46d0f0fa",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.37,
+"heard": "They've had enough of each other.  It's a fight!"
+},
+"fight_4": {
+"of": "de536ad074",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.62,
+"heard": "Look out, they're swinging!"
+},
+"fight_5": {
+"of": "a9c142c26d",
+"alt": 0,
+"right": 0.98,
+"same": 0.61,
+"secs": 3.46,
+"heard": "We've got a scrap at Center Ice!  Well, close enough!"
+},
+"fight_6": {
+"of": "f2ff3c6140",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.7,
+"heard": "Oh boy, here they go!"
+},
+"fight_7": {
+"of": "ec604ad7a0",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.53,
+"heard": "They're dropping the brooms."
+},
+"fight_over_0": {
+"of": "9193a13d7b",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.21,
+"heard": "And that's enough. The referees step in."
+},
+"fight_over_1": {
+"of": "352bda08f0",
+"alt": 0,
+"right": 0.95,
+"same": 0.63,
+"secs": 1.07,
+"heard": "Alright, that's settled."
+},
+"fight_over_2": {
+"of": "deec38a823",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.7,
+"heard": "Well, that got everybody's attention."
+},
+"fight_over_3": {
+"of": "de45b81d89",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.7,
+"heard": "they'll both have some time to think about it."
+},
+"fight_over_4": {
+"of": "2e828e6772",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.31,
+"heard": "The crowd loved it.  Their mothers maybe not."
+},
+"final_big_0": {
+"of": "b9ddc8de22",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.91,
+"heard": "and mercifully.  That's it."
+},
+"final_big_1": {
+"of": "db5c00a0bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.89,
+"heard": "It's all over, and it wasn't close."
+},
+"final_big_2": {
+"of": "7e49c58352",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.4,
+"heard": "A big, big win tonight."
+},
+"final_big_3": {
+"of": "b56559c20e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.7,
+"heard": "That was a clinic.  It's over."
+},
+"final_close_0": {
+"of": "20d947b521",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.6,
+"heard": "They hang on to win it!  What a finish!"
+},
+"final_close_1": {
+"of": "919cd00073",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.95,
+"heard": "It's over, they held on."
+},
+"final_close_2": {
+"of": "082ec618ef",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.14,
+"heard": "Just enough!  They win by one!"
+},
+"final_close_3": {
+"of": "e1d64e4cd2",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.66,
+"heard": "What a nail biter, and it's over!"
+},
+"final_tie_0": {
+"of": "a0943c8d1a",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.48,
+"heard": "and it ends in a tie."
+},
+"final_tie_1": {
+"of": "5648c72106",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 3.15,
+"heard": "Nobody wins and nobody loses.  It's a tie."
+},
+"final_tie_2": {
+"of": "c3c2adb095",
+"alt": 0,
+"right": 0.92,
+"same": 0.53,
+"secs": 2.61,
+"heard": "or even at the end.  What a battle."
+},
+"final_win_0": {
+"of": "902d0eb4b0",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.8,
+"heard": "And that's it, it's all over."
+},
+"final_win_1": {
+"of": "ee8c1b5f00",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.21,
+"heard": "There's the buzzer! They win it!"
+},
+"final_win_2": {
+"of": "cff30903ec",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.56,
+"heard": "It's over! What a game!"
+},
+"final_win_3": {
+"of": "3dd7014852",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.28,
+"heard": "that's the final buzzer  they've done it"
+},
+"final_win_4": {
+"of": "da39234b18",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.99,
+"heard": "And that's the game! They win!"
+},
+"final_win_5": {
+"of": "4bb9b47807",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.61,
+"heard": "It's all over and they've got the win!"
+},
+"first_draw_0": {
+"of": "2d85d184ec",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.42,
+"heard": "We're just about set for the opening face-off."
+},
+"first_draw_1": {
+"of": "7a075801af",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.82,
+"heard": "Here we go, the opening face off."
+},
+"first_draw_2": {
+"of": "df256eb478",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 3.93,
+"heard": "Both teams are ready and so is the referee.  Let's get it started."
+},
+"first_draw_3": {
+"of": "54afde8d32",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.02,
+"heard": "The ball is about to drop. Here we go."
+},
+"first_draw_4": {
+"of": "49c0851e52",
+"alt": 0,
+"right": 0.96,
+"same": 0.58,
+"secs": 2.83,
+"heard": "all set at center.  Let's play some broom ball."
+},
+"first_draw_5": {
+"of": "f600298345",
+"alt": 0,
+"right": 0.96,
+"same": 0.51,
+"secs": 2.1,
+"heard": "and we're ready to go at Center Ice."
+},
+"first_goal_0": {
+"of": "1ff1a9b6bd",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 2.23,
+"heard": "And we have our first goal of the game."
+},
+"first_goal_1": {
+"of": "7d03bb8751",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.31,
+"heard": "That opens the scoring."
+},
+"first_goal_2": {
+"of": "9a7f52ba14",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.66,
+"heard": "The first goal is always a big one."
+},
+"first_goal_3": {
+"of": "16eb620689",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.34,
+"heard": "and somebody's on the board."
+},
+"frozen_0": {
+"of": "8cf8206c35",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.61,
+"heard": "The goalie hangs on for the whistle."
+},
+"frozen_1": {
+"of": "2709aaa64f",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.12,
+"heard": "Covered up by the goalie."
+},
+"frozen_2": {
+"of": "c65c0c4e55",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.26,
+"heard": "and the goalie smothers it."
+},
+"frozen_3": {
+"of": "639711dd81",
+"alt": 0,
+"right": 0.97,
+"same": 0.49,
+"secs": 2.51,
+"heard": "The goalie holds on and will have a face-off."
+},
+"frozen_4": {
+"of": "8bf2ff6196",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.13,
+"heard": "Frozen by the goalie."
+},
+"frozen_5": {
+"of": "6d51cb0dd8",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.09,
+"heard": "The goalie has seen enough whistle."
+},
+"frozen_6": {
+"of": "e8e8bc82ec",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.93,
+"heard": "Held on, and there's the whistle."
+},
+"frozen_7": {
+"of": "78750f0581",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.41,
+"heard": "The goalie puts a stop to that."
+},
+"frozen_8": {
+"of": "4efe85e004",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.29,
+"heard": "Down on it, and the whistle goes."
+},
+"frozen_9": {
+"of": "05c3f00891",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.52,
+"heard": "That one's not coming out again."
+},
+"goal_0_f": {
+"of": "f7908182cd",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.98,
+"heard": "She scores!"
+},
+"goal_0_m": {
+"of": "28d32704d4",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.23,
+"heard": "He scores!"
+},
+"goal_10_f": {
+"of": "dd70deaae5",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.07,
+"heard": "Home it goes, she scores!"
+},
+"goal_10_m": {
+"of": "8a0328dd03",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.58,
+"heard": "Home it goes! He scores!"
+},
+"goal_11": {
+"of": "98506f1cad",
+"alt": 0,
+"right": 0.94,
+"same": 0.46,
+"secs": 1.33,
+"heard": "Gold they've scored!"
+},
+"goal_12_f": {
+"of": "bd8ca18114",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.27,
+"heard": "She got it! She scores!"
+},
+"goal_12_m": {
+"of": "cb8dee249e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.87,
+"heard": "He got it! He scores!"
+},
+"goal_13_f": {
+"of": "b2ced05fbf",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.02,
+"heard": "Yes! She scores!"
+},
+"goal_13_m": {
+"of": "0d912538f9",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.62,
+"heard": "Yes! He scores!"
+},
+"goal_14": {
+"of": "776199a886",
+"alt": 0,
+"right": 0.88,
+"same": 0.43,
+"secs": 1.89,
+"heard": "Beer is it! What a goal!"
+},
+"goal_15_f": {
+"of": "9f89177370",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.68,
+"heard": "Right past the goalie, she scores."
+},
+"goal_15_m": {
+"of": "77619619dc",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.54,
+"heard": "Right past the goalie, he scores."
+},
+"goal_16": {
+"of": "30aec3924a",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.42,
+"heard": "Oh, what a goal!"
+},
+"goal_17": {
+"of": "ad06569e04",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.25,
+"heard": "Scores! Nobody's stopping that one!"
+},
+"goal_18": {
+"of": "3af7a30b94",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.12,
+"heard": "in the back of the net!"
+},
+"goal_19_f": {
+"of": "8016bf245a",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 3.22,
+"heard": "And she scores!  Listen to this crowd."
+},
+"goal_19_m": {
+"of": "7a5882f9af",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.55,
+"heard": "and he scores, listen to this crowd."
+},
+"goal_1_f": {
+"of": "298cde87ee",
+"alt": 0,
+"right": 0.91,
+"same": 0.49,
+"secs": 2.52,
+"heard": "Her, she shoots, she scores!"
+},
+"goal_1_m": {
+"of": "5600b1df7a",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.78,
+"heard": "He shoots, he scores!"
+},
+"goal_2": {
+"of": "e33256ec11",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.25,
+"heard": "Scores! What a goal!"
+},
+"goal_3_f": {
+"of": "70bdc312d2",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.94,
+"heard": "It's in! She scores!"
+},
+"goal_3_m": {
+"of": "dccad766b5",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.94,
+"heard": "It's in! He scores!"
+},
+"goal_4_f": {
+"of": "3649b4a4d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.33,
+"heard": "What a shot! She scores!"
+},
+"goal_4_m": {
+"of": "1d7ea98249",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.78,
+"heard": "What a shot he scores!"
+},
+"goal_5_f": {
+"of": "48d2781357",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.27,
+"heard": "She scores! Look at that!"
+},
+"goal_5_m": {
+"of": "639b786b08",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.52,
+"heard": "He scores! Look at that!"
+},
+"goal_6_f": {
+"of": "2cc6358982",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.21,
+"heard": "It's in the net! She scores!"
+},
+"goal_6_m": {
+"of": "947bed2691",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.25,
+"heard": "It's in the net! He scores!"
+},
+"goal_7": {
+"of": "7800e8cceb",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 2.01,
+"heard": "Goal! What a play!"
+},
+"goal_8": {
+"of": "ab52c84923",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.29,
+"heard": "Scores and the crowd goes wild."
+},
+"goal_9_f": {
+"of": "e4ae006d06",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.11,
+"heard": "Oh, she scores! What a beauty!"
+},
+"goal_9_m": {
+"of": "ffbddcd3b6",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.02,
+"heard": "Oh, he scores! What a beauty!"
+},
+"goalie_out_0": {
+"of": "15a8c865aa",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.45,
+"heard": "the goalie comes out to play it"
+},
+"goalie_out_1": {
+"of": "19d8d06db4",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.35,
+"heard": "cleared away by the goalie."
+},
+"goalie_out_2": {
+"of": "228e81d9b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.31,
+"heard": "The goalie takes care of it."
+},
+"goalie_out_3": {
+"of": "fb029b8766",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.54,
+"heard": "good broom work by the goalie."
+},
+"goalie_out_4": {
+"of": "94b19e50af",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.37,
+"heard": "The goalie gets there first."
+},
+"goalie_out_5": {
+"of": "563cb01141",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.38,
+"heard": "Swept away by the goalie."
+},
+"goalie_pulled_0": {
+"of": "e42fe929f3",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.27,
+"heard": "The goalie is coming out."
+},
+"goalie_pulled_1": {
+"of": "617d789aac",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.27,
+"heard": "They've pulled the goalie."
+},
+"goalie_pulled_2": {
+"of": "394226fc8c",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.04,
+"heard": "An empty net, they're going for it."
+},
+"goalie_pulled_3": {
+"of": "5893ab1faf",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.36,
+"heard": "The net is empty. It's all or nothing now."
+},
+"goalie_throw_0": {
+"of": "d80511f4d2",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.27,
+"heard": "The goalie gets it moving."
+},
+"goalie_throw_1": {
+"of": "72d2609038",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.27,
+"heard": "Quick start from the goalie."
+},
+"goalie_throw_2": {
+"of": "b2c18c188a",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.62,
+"heard": "thrown out to start the attack."
+},
+"goalie_throw_3": {
+"of": "41201dd03e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.15,
+"heard": "The goalie sends it up."
+},
+"goalie_throw_4": {
+"of": "592beaf2c9",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.38,
+"heard": "The goalie finds a teammate."
+},
+"goodnight_0": {
+"of": "eb75678009",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.96,
+"heard": "Thanks for watching, everybody.  Good night."
+},
+"goodnight_1": {
+"of": "c9b0a1294d",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.4,
+"heard": "That's all from The Rink.  Good night, everybody."
+},
+"goodnight_2": {
+"of": "2c8eb2478d",
+"alt": 0,
+"right": 0.99,
+"same": 0.56,
+"secs": 2.02,
+"heard": "From all of us here at The Rink, goodnight."
+},
+"goodnight_3": {
+"of": "a2142c67e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.11,
+"heard": "What a game.  We'll see you next time."
+},
+"goodnight_4": {
+"of": "49d18621c0",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.58,
+"heard": "Drive home safe, everybody.  Good night."
+},
+"half_time_0": {
+"of": "f78a914dd5",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.57,
+"heard": "And that's the end of the first half."
+},
+"half_time_1": {
+"of": "ee2f412017",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.94,
+"heard": "That's half time."
+},
+"half_time_2": {
+"of": "a3cfd99424",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.98,
+"heard": "There's the buzzer. We'll take a break."
+},
+"half_time_3": {
+"of": "5eb684d74b",
+"alt": 0,
+"right": 0.99,
+"same": 0.53,
+"secs": 1.97,
+"heard": "Halftime and everybody can catch their breath."
+},
+"half_time_4": {
+"of": "9b5f3f742c",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 2.06,
+"heard": "One half down, one to go."
+},
+"half_time_5": {
+"of": "4dff705714",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.55,
+"heard": "That's it for the first half."
+},
+"hand_pass_0": {
+"of": "c385d336e2",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.98,
+"heard": "And there's the whistle. Hand pass."
+},
+"hand_pass_1": {
+"of": "004a17d98b",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.08,
+"heard": "Hand pass. You can't do that."
+},
+"hand_pass_2_f": {
+"of": "e8c61a6d07",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.88,
+"heard": "She gloved that one to a teammate, hand pass."
+},
+"hand_pass_2_m": {
+"of": "1501849f59",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.91,
+"heard": "He gloved that one to a teammate, hand pass."
+},
+"hand_pass_3": {
+"of": "573cae5cdd",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.11,
+"heard": "That's a hand pass and they'll bring it back."
+},
+"hand_pass_4": {
+"of": "d855c8aa7e",
+"alt": 0,
+"right": 0.98,
+"same": 0.53,
+"secs": 2.05,
+"heard": "Use the hand there. Hand pass."
+},
+"hand_pass_5": {
+"of": "b917429ef5",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 3.86,
+"heard": "off the glove, and right to a teammate.  That's a hand pass."
+},
+"hand_pass_6": {
+"of": "619be32145",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.93,
+"heard": "The referee says hand pass."
+},
+"hand_pass_7": {
+"of": "d44d51379e",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.91,
+"heard": "No, that came off the hand, hand pass."
+},
+"hard_shot_0": {
+"of": "b019001096",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.99,
+"heard": "That one was moving."
+},
+"hard_shot_1": {
+"of": "052d051fef",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.33,
+"heard": "You could hear that one from here."
+},
+"hard_shot_2": {
+"of": "0d2a316bf2",
+"alt": 0,
+"right": 0.99,
+"same": 0.59,
+"secs": 2.18,
+"heard": "That's as hard as you'll see a broom ball hit."
+},
+"hard_shot_3": {
+"of": "3b60c19b3b",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.5,
+"heard": "Oh, that ball was flying!"
+},
+"hard_shot_4": {
+"of": "bae7eafba8",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.62,
+"heard": "I wouldn't want to be in front of that one."
+},
+"hard_shot_5_f": {
+"of": "6d2d43305b",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.18,
+"heard": "She got all of that one."
+},
+"hard_shot_5_m": {
+"of": "7f69419361",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.09,
+"heard": "He got all of that one."
+},
+"hat_trick_0": {
+"of": "456438fcde",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.64,
+"heard": "That's a hat trick! Three goals tonight!"
+},
+"hat_trick_1": {
+"of": "714f4d13ed",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.34,
+"heard": "three goals and here come the hats."
+},
+"hat_trick_2": {
+"of": "d468a3817f",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.71,
+"heard": "A hat trick! What a night!"
+},
+"hat_trick_3": {
+"of": "9053411fae",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.84,
+"heard": "Number three, it's a hat trick."
+},
+"hat_trick_4": {
+"of": "eca91b67da",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.02,
+"heard": "Hats on the ice! That's three!"
+},
+"hit_0": {
+"of": "6675dbc82b",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.88,
+"heard": "and a big hit"
+},
+"hit_1": {
+"of": "b717e0721c",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.2,
+"heard": "Knocked down."
+},
+"hit_10": {
+"of": "810c033dea",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.74,
+"heard": "A hard hit and everybody heard it."
+},
+"hit_11_f": {
+"of": "61552063f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.27,
+"heard": "steps up and hits her."
+},
+"hit_11_m": {
+"of": "d2beffb094",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.62,
+"heard": "steps up and hits him."
+},
+"hit_2": {
+"of": "0ff8e718e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.64,
+"heard": "Flattened"
+},
+"hit_3": {
+"of": "59c06b1315",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.43,
+"heard": "Oh, a good solid hit."
+},
+"hit_4_f": {
+"of": "53759eee0b",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.33,
+"heard": "Runs right into her!"
+},
+"hit_4_m": {
+"of": "6bbf522d95",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.26,
+"heard": "Runs right into him!"
+},
+"hit_5_f": {
+"of": "227122021e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.18,
+"heard": "Down she goes."
+},
+"hit_5_m": {
+"of": "e5574c4b0f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.98,
+"heard": "Down he goes!"
+},
+"hit_6": {
+"of": "903ba86594",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.07,
+"heard": "bumped off the ball."
+},
+"hit_7": {
+"of": "f2d7917e25",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.04,
+"heard": "finishes the check."
+},
+"hit_8_f": {
+"of": "af37756412",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.16,
+"heard": "Puts her on the ice."
+},
+"hit_8_m": {
+"of": "2004ee07fb",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.12,
+"heard": "Puts him on the ice."
+},
+"hit_9_f": {
+"of": "589db4c8d6",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.22,
+"heard": "She'll feel that one."
+},
+"hit_9_m": {
+"of": "8a17bc31c8",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.03,
+"heard": "He'll feel that one."
+},
+"huge_hit_0": {
+"of": "efe5581b74",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.23,
+"heard": "Oh, what a hit!"
+},
+"huge_hit_1_f": {
+"of": "02323dc353",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.11,
+"heard": "What a hit, she got flattened."
+},
+"huge_hit_1_m": {
+"of": "4f67715be6",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.79,
+"heard": "What a hit! He got flattened!"
+},
+"huge_hit_2_f": {
+"of": "7ec7bdd6fb",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.58,
+"heard": "Oh my! She never saw it coming!"
+},
+"huge_hit_2_m": {
+"of": "b5f15716a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.42,
+"heard": "My he never saw it coming"
+},
+"huge_hit_3": {
+"of": "9497b2d493",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.84,
+"heard": "A huge hit!"
+},
+"huge_hit_4_f": {
+"of": "e60cb3d784",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.49,
+"heard": "BOOM DOWN SHE GOES"
+},
+"huge_hit_4_m": {
+"of": "7691c41ba4",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.78,
+"heard": "Boom! Down he goes!"
+},
+"huge_hit_5_f": {
+"of": "f332d9a509",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.2,
+"heard": "Wow, somebody check on her."
+},
+"huge_hit_5_m": {
+"of": "f803056827",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.09,
+"heard": "Wow! Somebody check on him!"
+},
+"huge_hit_6": {
+"of": "ece80ce25d",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.61,
+"heard": "Oh, that shook the building!"
+},
+"huge_hit_7": {
+"of": "010e94d42e",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.87,
+"heard": "an absolutely crushing hit."
+},
+"hurt_0_f": {
+"of": "64eee376e9",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.95,
+"heard": "Somebody's down and she's not getting up."
+},
+"hurt_0_m": {
+"of": "5ef81e2aab",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.7,
+"heard": "Somebody's down and he's not getting up."
+},
+"hurt_1_f": {
+"of": "eb5d2bb31b",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.07,
+"heard": "That doesn't look good. She's still down."
+},
+"hurt_1_m": {
+"of": "35a0cfc8bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.02,
+"heard": "That doesn't look good, he's still down."
+},
+"hurt_2_f": {
+"of": "cffd0188bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.33,
+"heard": "Oh, she's hurt. They've stopped the play."
+},
+"hurt_2_m": {
+"of": "206775adc4",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.52,
+"heard": "Oh, he's hurt. They've stopped the play."
+},
+"hurt_3_f": {
+"of": "a5a872ae6c",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.65,
+"heard": "We've got an injury here.  Let's hope she's all right."
+},
+"hurt_3_m": {
+"of": "695fd9b069",
+"alt": 0,
+"right": 0.98,
+"same": 0.49,
+"secs": 2.71,
+"heard": "We've got an injury here. Let's hope he's alright."
+},
+"hurt_4_f": {
+"of": "2be416cf75",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.38,
+"heard": "She's in some pain, you never like to see that."
+},
+"hurt_4_m": {
+"of": "30c7af4698",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.44,
+"heard": "He's in some pain, you never like to see that?"
+},
+"hurt_5_f": {
+"of": "0ffaa3ca48",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.86,
+"heard": "She's still down on the ice.  Everybody's gone quiet."
+},
+"hurt_5_m": {
+"of": "4f11b8e450",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.78,
+"heard": "He's still down on the ice.  Everybody's gone quiet."
+},
+"icing_0": {
+"of": "1d4bf94b46",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.22,
+"heard": "And that's icing."
+},
+"icing_1": {
+"of": "cd5e94a728",
+"alt": 0,
+"right": 1.0,
+"same": 0.68,
+"secs": 2.47,
+"heard": "Icing, it'll come all the way back."
+},
+"icing_2": {
+"of": "54d6675785",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.14,
+"heard": "all the way down.  That's icing."
+},
+"icing_3": {
+"of": "88e1cfcab3",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.91,
+"heard": "icing on the play."
+},
+"icing_4": {
+"of": "ce7923ba99",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.89,
+"heard": "Too much on that one.  Icing."
+},
+"icing_5": {
+"of": "b196e0bb52",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.77,
+"heard": "Nobody could get there.  Icing."
+},
+"icing_6": {
+"of": "85c24f300c",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.81,
+"heard": "Icing, and the face off comes back the other way."
+},
+"icing_7": {
+"of": "b473a0bcd6",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.13,
+"heard": "they'll take the icing and take a breath."
+},
+"icing_off_0": {
+"of": "f5e31abdbb",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.55,
+"heard": "No icing, play on!"
+},
+"icing_off_1": {
+"of": "a6ca3291d0",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.4,
+"heard": "Icing is waved off."
+},
+"icing_off_2": {
+"of": "4ae2d3bfc2",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 1.03,
+"heard": "They wave it off."
+},
+"icing_off_3": {
+"of": "9b506dc920",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.35,
+"heard": "No icing on that one!"
+},
+"knockout_0_f": {
+"of": "7303a1e9a2",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.37,
+"heard": "Oh, down she goes."
+},
+"knockout_0_m": {
+"of": "61a9973c00",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.45,
+"heard": "Oh, down he goes!"
+},
+"knockout_1_f": {
+"of": "eeea56d1e5",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.31,
+"heard": "She knocked her right out."
+},
+"knockout_1_m": {
+"of": "2e6d7e6398",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.47,
+"heard": "He knocked him right out."
+},
+"knockout_2": {
+"of": "76a2a3331f",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.07,
+"heard": "Oh my goodness, lights out."
+},
+"knockout_3_f": {
+"of": "a4a8de77ce",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.42,
+"heard": "That's it! It's over! She's down!"
+},
+"knockout_3_m": {
+"of": "f89429998b",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 2.8,
+"heard": "That's it! It's over! He's down!"
+},
+"knockout_4": {
+"of": "bfa926fc51",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.17,
+"heard": "One punch and it's all over."
+},
+"knockout_5": {
+"of": "1cd9ad5e87",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.85,
+"heard": "Good night, what a punch!"
+},
+"lake_0": {
+"of": "0aaa4468b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 3.35,
+"heard": "We're out on the lake tonight, fresh air and no roof."
+},
+"lake_1": {
+"of": "9cb07dce7a",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 3.24,
+"heard": "What a setting. A rink on the lake just the way it should be."
+},
+"lake_2": {
+"of": "3c2c7ffe3b",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.17,
+"heard": "outdoors on the lake. It doesn't get much better than this."
+},
+"lake_3": {
+"of": "fdd62afc17",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 3.06,
+"heard": "Dress warm, everybody.  We're out on the lake for this one."
+},
+"late_close_0": {
+"of": "209c7cef8c",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 2.59,
+"heard": "Only one goal in it and time is running out."
+},
+"late_close_1": {
+"of": "98de08087d",
+"alt": 0,
+"right": 1.0,
+"same": 0.67,
+"secs": 2.49,
+"heard": "They need a goal, and they need it soon."
+},
+"late_close_2": {
+"of": "0058c92089",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.87,
+"heard": "Just one goal between these teams."
+},
+"late_close_3": {
+"of": "33e3f805e0",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.84,
+"heard": "Not much time left to tie this up."
+},
+"late_close_4": {
+"of": "65d5fad123",
+"alt": 0,
+"right": 1.0,
+"same": 0.67,
+"secs": 2.18,
+"heard": "It's not over yet. One goal could do it."
+},
+"late_tied_0": {
+"of": "d73b570c4b",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.36,
+"heard": "still tied, and we're running out of time."
+},
+"late_tied_1": {
+"of": "9ea0e63231",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.21,
+"heard": "all tied up and not much time left."
+},
+"late_tied_2": {
+"of": "851c2636e2",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.35,
+"heard": "Somebody needs a goal here."
+},
+"late_tied_3": {
+"of": "efdaac8526",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.73,
+"heard": "tied late in the second half.  What a game."
+},
+"late_tied_4": {
+"of": "4d55d6d3fc",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.61,
+"heard": "the next goal could win it."
+},
+"lead_0": {
+"of": "78bab19bde",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.23,
+"heard": "and they take the lead."
+},
+"lead_1": {
+"of": "f0e325ec04",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.96,
+"heard": "They're out in front!"
+},
+"lead_2": {
+"of": "538c1c7be9",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.29,
+"heard": "That gives them the lead!"
+},
+"lead_3": {
+"of": "3d3af533c4",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.14,
+"heard": "Now they're ahead!"
+},
+"lead_4": {
+"of": "aef7684248",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.25,
+"heard": "And there's the lead."
+},
+"line_change_0": {
+"of": "4c894d8d3f",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.32,
+"heard": "Fresh legs coming on."
+},
+"line_change_1": {
+"of": "c6e629c113",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.19,
+"heard": "Here comes the other line."
+},
+"line_change_2": {
+"of": "8f18f5ea02",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 1.11,
+"heard": "A change on the bench."
+},
+"line_change_3": {
+"of": "4b98db3303",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.23,
+"heard": "New players out there now."
+},
+"line_change_4": {
+"of": "0a65a596f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.24,
+"heard": "They get some rest, and here's the next group."
+},
+"lob_0": {
+"of": "dde6742568",
+"alt": 0,
+"right": 0.93,
+"same": 0.63,
+"secs": 1.99,
+"heard": "Lobs at high way down the ring."
+},
+"lob_1": {
+"of": "cb48786cc1",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.66,
+"heard": "Up in the air it goes!"
+},
+"lob_10": {
+"of": "0f30dde961",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.17,
+"heard": "Here's a high one. Somebody get under it."
+},
+"lob_11": {
+"of": "0eb9301eda",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.76,
+"heard": "tosses it deep down the ice."
+},
+"lob_2": {
+"of": "71cd88283b",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.12,
+"heard": "flips it out of there!"
+},
+"lob_3": {
+"of": "868ea04bff",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.82,
+"heard": "just throws it down the ice."
+},
+"lob_4": {
+"of": "2b451b014f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.91,
+"heard": "a big high lob down the rink."
+},
+"lob_5": {
+"of": "c384c906c9",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.72,
+"heard": "up near the rafters with that one"
+},
+"lob_6": {
+"of": "b960d3cbf0",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.43,
+"heard": "Lifts it over everybody."
+},
+"lob_7": {
+"of": "54c62a785a",
+"alt": 0,
+"right": 0.96,
+"same": 0.51,
+"secs": 1.3,
+"heard": "floats one down the ring."
+},
+"lob_8": {
+"of": "66ff2f8500",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.91,
+"heard": "gets it out of there and they can breathe."
+},
+"lob_9": {
+"of": "120c1e598b",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.95,
+"heard": "Sends it up, up and away."
+},
+"loose_0": {
+"of": "2fabbbf311",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.82,
+"heard": "Loose ball!"
+},
+"loose_1": {
+"of": "66fcc5ba75",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.13,
+"heard": "Who's going to get there?"
+},
+"loose_2": {
+"of": "877ff9e65d",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.14,
+"heard": "It's up for grabs."
+},
+"loose_3": {
+"of": "3e5d476f29",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.02,
+"heard": "a scramble for it!"
+},
+"loose_4": {
+"of": "34df62783b",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.21,
+"heard": "Nobody has it!"
+},
+"loose_5": {
+"of": "80dbeae870",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.31,
+"heard": "There's a race for the ball."
+},
+"loose_6": {
+"of": "fcad9b343c",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.5,
+"heard": "It's bouncing around in there."
+},
+"loose_7": {
+"of": "747b58f360",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.8,
+"heard": "Still loose."
+},
+"middle_0": {
+"of": "801c8b85f3",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.75,
+"heard": "through the middle."
+},
+"middle_1": {
+"of": "ab7821ba39",
+"alt": 0,
+"right": 0.92,
+"same": 0.55,
+"secs": 0.95,
+"heard": "across center."
+},
+"middle_2": {
+"of": "1c223cb0da",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.82,
+"heard": "up the side along the boards."
+},
+"middle_3": {
+"of": "e8d1b13dbb",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.98,
+"heard": "looking for some room."
+},
+"middle_4": {
+"of": "b35ea08d6f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.0,
+"heard": "Picking up speed."
+},
+"middle_5": {
+"of": "999b53df7e",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 0.79,
+"heard": "carrying it up"
+},
+"middle_6": {
+"of": "524032ad87",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.39,
+"heard": "Plenty of ice in front."
+},
+"middle_7": {
+"of": "bc65da73e5",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.75,
+"heard": "Here they come!"
+},
+"middle_8": {
+"of": "ac08ff3877",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.18,
+"heard": "moving it up quickly."
+},
+"middle_9": {
+"of": "8dc151fd6c",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.3,
+"heard": "Up over the red line."
+},
+"name_ace_g": {
+"of": "31da38459d",
+"alt": 0,
+"right": 0.6,
+"same": 0.47,
+"secs": 1.49,
+"heard": "Ace, ace!"
+},
+"name_ace_q": {
+"of": "c4e7970960",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.56,
+"heard": "Ace?"
+},
+"name_adams_g": {
+"of": "9e5a73498b",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.76,
+"heard": "Adams!"
+},
+"name_adams_q": {
+"of": "f54901f76b",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.62,
+"heard": "Adams."
+},
+"name_allen_g": {
+"of": "8866e9ec1b",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.58,
+"heard": "ALLEN!"
+},
+"name_allen_q": {
+"of": "791982c4d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.6,
+"heard": "ALLEN!"
+},
+"name_anderson_g": {
+"of": "b6948a64b2",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.72,
+"heard": "Anderson!"
+},
+"name_anderson_q": {
+"of": "5714b93dee",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.73,
+"heard": "Anderson."
+},
+"name_archer_g": {
+"of": "8db7ffa626",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.7,
+"heard": "ARCHER!"
+},
+"name_archer_q": {
+"of": "aab78c6d78",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.47,
+"heard": "Archer"
+},
+"name_bailey_g": {
+"of": "e1b9eeae4a",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.63,
+"heard": "BAILEY!"
+},
+"name_bailey_q": {
+"of": "341665ee27",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.64,
+"heard": "Bailey?"
+},
+"name_baker_g": {
+"of": "273d8c7df4",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.51,
+"heard": "Baker!"
+},
+"name_baker_q": {
+"of": "f11a735318",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.69,
+"heard": "Baker!"
+},
+"name_barnes_g": {
+"of": "2bba174a15",
+"alt": 0,
+"right": 0.83,
+"same": 0.41,
+"secs": 0.86,
+"heard": "Barnas!"
+},
+"name_barnes_q": {
+"of": "5e3d8ca789",
+"alt": 0,
+"right": 0.8,
+"same": 0.31,
+"secs": 0.57,
+"heard": "Barn!"
+},
+"name_bauer_g": {
+"of": "2ea2c91c60",
+"alt": 0,
+"right": 0.6,
+"same": 0.25,
+"secs": 0.58,
+"heard": "BOWER!"
+},
+"name_bauer_q": {
+"of": "fcb36cdefb",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.53,
+"heard": "Bauer."
+},
+"name_bear_g": {
+"of": "f2b96cd962",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.59,
+"heard": "Bear!"
+},
+"name_bear_q": {
+"of": "dbc5e1ddf7",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.61,
+"heard": "Bear"
+},
+"name_beaulieu_g": {
+"of": "3b902dfcfd",
+"alt": 0,
+"right": 0.67,
+"same": 0.38,
+"secs": 0.66,
+"heard": "BULU!"
+},
+"name_beaulieu_q": {
+"of": "ab86e00be1",
+"unsure": true,
+"alt": 0,
+"right": 0.57,
+"same": 0.36,
+"secs": 0.71,
+"heard": "BOLI-U!"
+},
+"name_becker_g": {
+"of": "167a176a0a",
+"unsure": true,
+"alt": 0,
+"right": 0.55,
+"same": 0.35,
+"secs": 0.51,
+"heard": "BECCA!"
+},
+"name_becker_q": {
+"of": "6434fb7158",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.56,
+"heard": "Becker"
+},
+"name_bell_g": {
+"of": "a4e9d60509",
+"alt": 0,
+"right": 0.73,
+"same": 0.3,
+"secs": 0.73,
+"heard": "KI-BELL!"
+},
+"name_bell_q": {
+"of": "bcc6036d60",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.59,
+"heard": "BELL"
+},
+"name_bennett_g": {
+"of": "396821c089",
+"alt": 0,
+"right": 1.0,
+"same": 0.23,
+"secs": 0.56,
+"heard": "Bennett!"
+},
+"name_bennett_q": {
+"of": "42ca47acc3",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.54,
+"heard": "Bennett."
+},
+"name_bergen_g": {
+"of": "35d7f8fb74",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.51,
+"heard": "Bergen!"
+},
+"name_bergen_q": {
+"of": "d08c7a6264",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.57,
+"heard": "Bergen"
+},
+"name_bergeron_g": {
+"of": "76bf0d4262",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.82,
+"heard": "Bergeron!"
+},
+"name_bergeron_q": {
+"of": "d21534c762",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.87,
+"heard": "Bergeron!"
+},
+"name_big_g": {
+"of": "059ce54a18",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.58,
+"heard": "BIG!"
+},
+"name_big_q": {
+"of": "50762a4f00",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.53,
+"heard": "BIG."
+},
+"name_bilodeau_g": {
+"of": "e018c401f0",
+"alt": 1,
+"right": 0.89,
+"same": 0.35,
+"secs": 0.95,
+"heard": "Billy Adoe!"
+},
+"name_bilodeau_q": {
+"of": "91449b6190",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.83,
+"heard": "Bilodeau"
+},
+"name_black_g": {
+"of": "8fb24b454e",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.58,
+"heard": "BLACK!"
+},
+"name_black_q": {
+"of": "d35fe90ccb",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.52,
+"heard": "BLACK!"
+},
+"name_bondar_g": {
+"of": "47b12d79f3",
+"alt": 0,
+"right": 0.86,
+"same": 0.33,
+"secs": 0.76,
+"heard": "G-Bondar!"
+},
+"name_bondar_q": {
+"of": "7c1411228b",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.78,
+"heard": "BONDAR"
+},
+"name_boss_g": {
+"of": "b61a40f684",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.47,
+"heard": "BOSS!"
+},
+"name_boss_q": {
+"of": "311e967bae",
+"alt": 0,
+"right": 1.0,
+"same": 0.25,
+"secs": 0.53,
+"heard": "BOSS!"
+},
+"name_bouchard_g": {
+"of": "3f4e943df6",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.87,
+"heard": "BOUCHARD!"
+},
+"name_bouchard_q": {
+"of": "73a8071206",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.66,
+"heard": "Bouchard."
+},
+"name_boychuk_g": {
+"of": "b1fec63b21",
+"alt": 0,
+"right": 0.93,
+"same": 0.47,
+"secs": 0.62,
+"heard": "Boychuck!"
+},
+"name_boychuk_q": {
+"of": "66e88765d6",
+"alt": 1,
+"right": 0.94,
+"same": 0.47,
+"secs": 0.62,
+"heard": "BOYCHUCK"
+},
+"name_braun_g": {
+"of": "24224749a1",
+"alt": 0,
+"right": 0.6,
+"same": 0.24,
+"secs": 0.76,
+"heard": "Brown!"
+},
+"name_braun_q": {
+"of": "40f7526300",
+"alt": 0,
+"right": 0.6,
+"same": 0.48,
+"secs": 0.59,
+"heard": "Brown?"
+},
+"name_brooks_g": {
+"of": "22b4a80bf5",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.63,
+"heard": "Brooks!"
+},
+"name_brooks_q": {
+"of": "b49c3a97fd",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.58,
+"heard": "BROOKS!"
+},
+"name_brown_g": {
+"of": "0896ca0e3a",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.64,
+"heard": "BROWN!"
+},
+"name_brown_q": {
+"of": "f574c6acc4",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.52,
+"heard": "Brown."
+},
+"name_buddy_g": {
+"of": "975e73a542",
+"alt": 0,
+"right": 0.71,
+"same": 0.54,
+"secs": 0.8,
+"heard": "But, buddy!"
+},
+"name_buddy_q": {
+"of": "3816ae910e",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.49,
+"heard": "BUDDY?!"
+},
+"name_burns_g": {
+"of": "46f32c031b",
+"alt": 0,
+"right": 0.67,
+"same": 0.46,
+"secs": 1.12,
+"heard": "Good burns!"
+},
+"name_burns_q": {
+"of": "7f3f38ab15",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.68,
+"heard": "burns."
+},
+"name_cameron_g": {
+"of": "44924c4d26",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.68,
+"heard": "Cameron"
+},
+"name_cameron_q": {
+"of": "c3f036dc8c",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.65,
+"heard": "Cameron"
+},
+"name_campbell_g": {
+"of": "3266a94e36",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.57,
+"heard": "Campbell!"
+},
+"name_campbell_q": {
+"of": "0622cc9f7e",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.55,
+"heard": "Campbell."
+},
+"name_captain_g": {
+"of": "b29c6fe9a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.58,
+"heard": "CAPTAIN!"
+},
+"name_captain_q": {
+"of": "5b566e9a63",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.71,
+"heard": "Captain"
+},
+"name_caron_g": {
+"of": "6dea2780b0",
+"alt": 0,
+"right": 0.6,
+"same": 0.27,
+"secs": 0.6,
+"heard": "Karen!"
+},
+"name_caron_q": {
+"of": "94172780f1",
+"alt": 0,
+"right": 0.6,
+"same": 0.34,
+"secs": 0.56,
+"heard": "Karen"
+},
+"name_carriere_g": {
+"of": "0c6ed1139d",
+"alt": 0,
+"right": 0.88,
+"same": 0.36,
+"secs": 0.91,
+"heard": "Corriere!"
+},
+"name_carriere_q": {
+"of": "084a9f9799",
+"alt": 1,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.85,
+"heard": "Carriere!"
+},
+"name_carter_g": {
+"of": "7672078c72",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.66,
+"heard": "Carter!"
+},
+"name_carter_q": {
+"of": "dbd7e8c635",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.6,
+"heard": "Carter!"
+},
+"name_champ_g": {
+"of": "89c9de7faf",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.5,
+"heard": "CHAMP!"
+},
+"name_champ_q": {
+"of": "7fad775921",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.51,
+"heard": "CHAMP!"
+},
+"name_chapman_g": {
+"of": "9edce888a2",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.62,
+"heard": "Chapman"
+},
+"name_chapman_q": {
+"of": "480e40cee9",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.51,
+"heard": "Chapman!"
+},
+"name_chartrand_g": {
+"of": "f1e75c1fc5",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.91,
+"heard": "Chartrand!"
+},
+"name_chartrand_q": {
+"of": "37a2dc79c0",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.68,
+"heard": "Chartrand."
+},
+"name_chen_g": {
+"of": "e3e50f8536",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.65,
+"heard": "CHEN!"
+},
+"name_chen_q": {
+"of": "3114b7d9ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.65,
+"heard": "Chen!"
+},
+"name_chief_g": {
+"of": "8bf84c9eb1",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.62,
+"heard": "Chief!"
+},
+"name_chief_q": {
+"of": "c7f2694a1f",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.51,
+"heard": "Chief."
+},
+"name_clark_g": {
+"of": "7b906f89fb",
+"alt": 0,
+"right": 0.6,
+"same": 0.26,
+"secs": 0.52,
+"heard": "CLOCK!"
+},
+"name_clark_q": {
+"of": "1c48259a61",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.58,
+"heard": "Clark."
+},
+"name_cole_g": {
+"of": "e83dded607",
+"alt": 0,
+"right": 0.75,
+"same": 0.3,
+"secs": 0.66,
+"heard": "COAL!"
+},
+"name_cole_q": {
+"of": "f985e4508c",
+"alt": 0,
+"right": 0.75,
+"same": 0.28,
+"secs": 0.53,
+"heard": "COAL!"
+},
+"name_coleman_g": {
+"of": "9049ddb302",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.65,
+"heard": "Coleman"
+},
+"name_coleman_q": {
+"of": "b372da46a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.56,
+"heard": "Coleman!"
+},
+"name_collins_g": {
+"of": "5917710eb5",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.65,
+"heard": "Collins."
+},
+"name_collins_q": {
+"of": "e9a9d7bfc4",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.63,
+"heard": "Collins."
+},
+"name_cook_g": {
+"of": "252baa9207",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.44,
+"heard": "COOK!"
+},
+"name_cook_q": {
+"of": "8c61bb17fd",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.44,
+"heard": "Cook!"
+},
+"name_cooper_g": {
+"of": "3d9056a75f",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.78,
+"heard": "Cooper!"
+},
+"name_cooper_q": {
+"of": "f9f8f1868f",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.48,
+"heard": "Cooper!"
+},
+"name_cote_g": {
+"of": "335a28ec45",
+"alt": 0,
+"right": 0.67,
+"same": 0.41,
+"secs": 0.76,
+"heard": "Koote!"
+},
+"name_cote_q": {
+"of": "154885ac65",
+"alt": 0,
+"right": 0.8,
+"same": 0.41,
+"secs": 0.56,
+"heard": "KOTAY!"
+},
+"name_cruz_g": {
+"of": "26caab0de2",
+"alt": 0,
+"right": 0.6,
+"same": 0.32,
+"secs": 0.7,
+"heard": "CRUISE!"
+},
+"name_cruz_q": {
+"of": "e02fc3445f",
+"alt": 0,
+"right": 0.6,
+"same": 0.33,
+"secs": 0.83,
+"heard": "CRUISE!"
+},
+"name_danyluk_g": {
+"of": "8e10b26f98",
+"alt": 1,
+"right": 0.88,
+"same": 0.36,
+"secs": 0.7,
+"heard": "Daniluk!"
+},
+"name_danyluk_q": {
+"of": "085bc3dc31",
+"unsure": true,
+"alt": 1,
+"right": 0.82,
+"same": 0.47,
+"secs": 0.59,
+"heard": "DANILLIC!"
+},
+"name_davis_g": {
+"of": "1b563654dd",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.72,
+"heard": "Davis."
+},
+"name_davis_q": {
+"of": "97eb7c1fbc",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.61,
+"heard": "Davis!"
+},
+"name_dawson_g": {
+"of": "a7acc3aa85",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.62,
+"heard": "Dawson!"
+},
+"name_dawson_q": {
+"of": "4c2e8027d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.65,
+"heard": "Dawson."
+},
+"name_desjardins_g": {
+"of": "e0f2e6125f",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.13,
+"heard": "Desjardins!"
+},
+"name_desjardins_q": {
+"of": "c25409b681",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.89,
+"heard": "Desjardins."
+},
+"name_doyle_g": {
+"of": "30a8e90ce4",
+"alt": 0,
+"right": 0.83,
+"same": 0.3,
+"secs": 0.84,
+"heard": "G-Doyle!"
+},
+"name_doyle_q": {
+"of": "4f0b6cc1b1",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.58,
+"heard": "Doyle"
+},
+"name_dubois_g": {
+"of": "2d3591f57b",
+"alt": 0,
+"right": 0.92,
+"same": 0.29,
+"secs": 0.75,
+"heard": "Du Bois!"
+},
+"name_dubois_q": {
+"of": "4e654fcffb",
+"alt": 0,
+"right": 0.92,
+"same": 0.45,
+"secs": 0.71,
+"heard": "Du Bois."
+},
+"name_dueck_g": {
+"of": "266fe49a1c",
+"unsure": true,
+"alt": 1,
+"right": 0.8,
+"same": 0.46,
+"secs": 0.51,
+"heard": "TO WICK"
+},
+"name_dueck_q": {
+"of": "0781be6138",
+"unsure": true,
+"alt": 1,
+"right": 0.77,
+"same": 0.41,
+"secs": 0.48,
+"heard": "DO WICK!"
+},
+"name_duke_g": {
+"of": "e04f2b7232",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.51,
+"heard": "Duke!"
+},
+"name_duke_q": {
+"of": "a64d73c202",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.52,
+"heard": "Duke!"
+},
+"name_dyck_g": {
+"of": "0d98079f19",
+"unsure": true,
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.37,
+"heard": "DICK!"
+},
+"name_dyck_q": {
+"of": "0bb37fd7b8",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.42,
+"heard": "DICK!"
+},
+"name_edwards_g": {
+"of": "d7e7300831",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.67,
+"heard": "Edwards."
+},
+"name_edwards_q": {
+"of": "2e08872436",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.6,
+"heard": "Edwards."
+},
+"name_ellis_g": {
+"of": "c19f256a6e",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.55,
+"heard": "Ellis!"
+},
+"name_ellis_q": {
+"of": "96a8df5d26",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.61,
+"heard": "Ellis!"
+},
+"name_epp_g": {
+"of": "75bb5bafb0",
+"unsure": true,
+"alt": 1,
+"right": 0.8,
+"same": 0.25,
+"secs": 0.62,
+"heard": "E.P."
+},
+"name_epp_q": {
+"of": "3c4e9e1186",
+"alt": 1,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.27,
+"heard": "EPP!"
+},
+"name_evans_g": {
+"of": "790376bfaf",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.62,
+"heard": "Evans!"
+},
+"name_evans_q": {
+"of": "0cb8d280c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.58,
+"heard": "Evans!"
+},
+"name_fehr_g": {
+"of": "f57c917da9",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.68,
+"heard": "FAIR!"
+},
+"name_fehr_q": {
+"of": "76b6770c3d",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.43,
+"heard": "FAIR!"
+},
+"name_ferguson_g": {
+"of": "ea655675ad",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.75,
+"heard": "Ferguson"
+},
+"name_ferguson_q": {
+"of": "6278ef4abf",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.58,
+"heard": "Ferguson."
+},
+"name_fischer_g": {
+"of": "aee25fbabf",
+"alt": 0,
+"right": 0.92,
+"same": 0.28,
+"secs": 0.54,
+"heard": "Fisher!"
+},
+"name_fischer_q": {
+"of": "562c37bef9",
+"alt": 0,
+"right": 0.92,
+"same": 0.32,
+"secs": 0.5,
+"heard": "Fisher!"
+},
+"name_fletcher_g": {
+"of": "5a1c9efcad",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.57,
+"heard": "Fletcher!"
+},
+"name_fletcher_q": {
+"of": "f352e5303e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.57,
+"heard": "Fletcher."
+},
+"name_fontaine_g": {
+"of": "a206694400",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.07,
+"heard": "Fontaine!"
+},
+"name_fontaine_q": {
+"of": "890f876825",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.68,
+"heard": "Fontaine."
+},
+"name_fortin_g": {
+"of": "7556a9ff78",
+"alt": 0,
+"right": 0.71,
+"same": 0.3,
+"secs": 0.71,
+"heard": "14"
+},
+"name_fortin_q": {
+"of": "9090bc09e9",
+"unsure": true,
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.44,
+"heard": "Fortin."
+},
+"name_fox_g": {
+"of": "0782d74533",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.6,
+"heard": "Fox!"
+},
+"name_fox_q": {
+"of": "9de2739516",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.61,
+"heard": "Fox!"
+},
+"name_fraser_g": {
+"of": "ce0b25f444",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.69,
+"heard": "FRASER!"
+},
+"name_fraser_q": {
+"of": "735ee7265e",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.55,
+"heard": "Fraser."
+},
+"name_friesen_g": {
+"of": "b4b3750159",
+"alt": 1,
+"right": 0.86,
+"same": 0.45,
+"secs": 0.69,
+"heard": "Freezin'!"
+},
+"name_friesen_q": {
+"of": "e8026dae34",
+"alt": 1,
+"right": 0.86,
+"same": 0.34,
+"secs": 0.6,
+"heard": "FREEZIN'!"
+},
+"name_frost_g": {
+"of": "8455fcd5a0",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.49,
+"heard": "Frost."
+},
+"name_frost_q": {
+"of": "2fc62fbfe0",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.5,
+"heard": "Frost!"
+},
+"name_funk_g": {
+"of": "d4b955a943",
+"alt": 0,
+"right": 1.0,
+"same": 0.25,
+"secs": 0.45,
+"heard": "FUNK!"
+},
+"name_funk_q": {
+"of": "87307aa620",
+"unsure": true,
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.4,
+"heard": "FUNK!"
+},
+"name_gagnon_g": {
+"of": "01be5dd8ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.86,
+"heard": "Gagnon!"
+},
+"name_gagnon_q": {
+"of": "65a8574e6c",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.63,
+"heard": "Gagnon."
+},
+"name_garcia_g": {
+"of": "a246b26134",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.9,
+"heard": "GARCIA!"
+},
+"name_garcia_q": {
+"of": "aa359b54a8",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 0.68,
+"heard": "Garcia"
+},
+"name_gauthier_g": {
+"of": "c2e57cdcbc",
+"unsure": true,
+"alt": 1,
+"right": 0.77,
+"same": 0.52,
+"secs": 0.94,
+"heard": "Gochae!"
+},
+"name_gauthier_q": {
+"of": "a25b0c01cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.92,
+"heard": "Gauthier!"
+},
+"name_gibson_g": {
+"of": "292df1fba5",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.65,
+"heard": "Gibson"
+},
+"name_gibson_q": {
+"of": "6d9ee58b48",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.67,
+"heard": "Gibson."
+},
+"name_girard_g": {
+"of": "7bbedbfe97",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.72,
+"heard": "GIRARD!"
+},
+"name_girard_q": {
+"of": "a4c46649f4",
+"alt": 0,
+"right": 0.83,
+"same": 0.45,
+"secs": 0.75,
+"heard": "Gerard."
+},
+"name_gordon_g": {
+"of": "fd897b40c4",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.77,
+"heard": "Gordon!"
+},
+"name_gordon_q": {
+"of": "10e73ba7db",
+"alt": 0,
+"right": 1.0,
+"same": 0.23,
+"secs": 0.68,
+"heard": "Gordon?"
+},
+"name_graham_g": {
+"of": "2cbaccac99",
+"alt": 0,
+"right": 0.6,
+"same": 0.26,
+"secs": 0.65,
+"heard": "GRIM!"
+},
+"name_graham_q": {
+"of": "d71f6442b7",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.57,
+"heard": "Graham!"
+},
+"name_grant_g": {
+"of": "78b7f146d8",
+"alt": 0,
+"right": 0.89,
+"same": 0.35,
+"secs": 0.54,
+"heard": "GRAN-"
+},
+"name_grant_q": {
+"of": "7001eb1651",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.49,
+"heard": "Grant?"
+},
+"name_gray_g": {
+"of": "63e56b7fc3",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.77,
+"heard": "Gray!"
+},
+"name_gray_q": {
+"of": "7f2aa92830",
+"alt": 0,
+"right": 0.75,
+"same": 0.41,
+"secs": 0.55,
+"heard": "Grey."
+},
+"name_green_g": {
+"of": "562574afb6",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.73,
+"heard": "Green!"
+},
+"name_green_q": {
+"of": "20b0beb3a1",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.51,
+"heard": "Green!"
+},
+"name_guenther_g": {
+"of": "71d6ed9115",
+"alt": 1,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.71,
+"heard": "GENTHER!"
+},
+"name_guenther_q": {
+"of": "1a58e6b592",
+"alt": 1,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.52,
+"heard": "Genther!"
+},
+"name_hall_g": {
+"of": "8937e57d8d",
+"alt": 0,
+"right": 0.75,
+"same": 0.38,
+"secs": 0.58,
+"heard": "Haul!"
+},
+"name_hall_q": {
+"of": "3d599b9dbb",
+"alt": 0,
+"right": 0.75,
+"same": 0.24,
+"secs": 0.51,
+"heard": "Haul!"
+},
+"name_hamilton_g": {
+"of": "d0a5706165",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.74,
+"heard": "HAMILTON!"
+},
+"name_hamilton_q": {
+"of": "073de3ab3c",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.74,
+"heard": "Hamilton."
+},
+"name_hansen_g": {
+"of": "446b1c670c",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.76,
+"heard": "HANSEN!"
+},
+"name_hansen_q": {
+"of": "2dfce0df69",
+"alt": 0,
+"right": 0.83,
+"same": 0.58,
+"secs": 0.56,
+"heard": "Hanson!"
+},
+"name_harder_g": {
+"of": "7f52740333",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.56,
+"heard": "HARDER!"
+},
+"name_harder_q": {
+"of": "06b1b5775a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.48,
+"heard": "HARDER!"
+},
+"name_harper_g": {
+"of": "d729385f9e",
+"alt": 0,
+"right": 1.0,
+"same": 0.22,
+"secs": 0.54,
+"heard": "Harper."
+},
+"name_harper_q": {
+"of": "f4f19ead8c",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.51,
+"heard": "Harper."
+},
+"name_harris_g": {
+"of": "c13dc22f5c",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.64,
+"heard": "Harris."
+},
+"name_harris_q": {
+"of": "7b2327307b",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.68,
+"heard": "Harris."
+},
+"name_hawkins_g": {
+"of": "f89f4c1257",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.69,
+"heard": "Hawkins."
+},
+"name_hawkins_q": {
+"of": "c2eaa54298",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.68,
+"heard": "Hawkins!"
+},
+"name_henderson_g": {
+"of": "c1d56bbf8f",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.77,
+"heard": "Henderson."
+},
+"name_henderson_q": {
+"of": "c4fc0a55bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.64,
+"heard": "Henderson."
+},
+"name_hernandez_g": {
+"of": "0addb104b6",
+"alt": 0,
+"right": 0.71,
+"same": 0.37,
+"secs": 0.91,
+"heard": "HONANDES!"
+},
+"name_hernandez_q": {
+"of": "b05afa637a",
+"alt": 0,
+"right": 0.89,
+"same": 0.54,
+"secs": 0.92,
+"heard": "Hernández"
+},
+"name_hiebert_g": {
+"of": "10d833db72",
+"alt": 0,
+"right": 0.86,
+"same": 0.34,
+"secs": 0.57,
+"heard": "Heebert!"
+},
+"name_hiebert_q": {
+"of": "1f2252050c",
+"alt": 1,
+"right": 0.92,
+"same": 0.34,
+"secs": 0.62,
+"heard": "Hebert!"
+},
+"name_hill_g": {
+"of": "fa28c85aca",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.71,
+"heard": "HILL!"
+},
+"name_hill_q": {
+"of": "2a0dac7382",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.43,
+"heard": "HILL!"
+},
+"name_hnatiuk_g": {
+"of": "07420a081d",
+"alt": 0,
+"right": 0.91,
+"same": 0.53,
+"secs": 0.8,
+"heard": "Natik!"
+},
+"name_hnatiuk_q": {
+"of": "1e55ae7c34",
+"unsure": true,
+"alt": 0,
+"right": 0.83,
+"same": 0.54,
+"secs": 0.81,
+"heard": "Natyuk!"
+},
+"name_hoffman_g": {
+"of": "ef77848901",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.65,
+"heard": "Hoffman."
+},
+"name_hoffman_q": {
+"of": "524d3b8878",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.57,
+"heard": "Hoffman."
+},
+"name_hrycak_g": {
+"of": "1c3e84fc07",
+"unsure": true,
+"alt": 0,
+"right": 0.8,
+"same": 0.35,
+"secs": 0.61,
+"heard": "Risak!"
+},
+"name_hrycak_q": {
+"of": "90f5afa8d9",
+"alt": 1,
+"right": 0.91,
+"same": 0.53,
+"secs": 0.82,
+"heard": "Rycak!"
+},
+"name_hughes_g": {
+"of": "4f40171040",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.62,
+"heard": "Hughes."
+},
+"name_hughes_q": {
+"of": "7e7d46f017",
+"alt": 0,
+"right": 0.8,
+"same": 0.35,
+"secs": 0.65,
+"heard": "Hues."
+},
+"name_hunt_g": {
+"of": "835af3ecf3",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.48,
+"heard": "Hunt."
+},
+"name_hunt_q": {
+"of": "e02aed7b66",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.47,
+"heard": "Hunt."
+},
+"name_hunter_g": {
+"of": "e6aa3c192c",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.52,
+"heard": "Hunter!"
+},
+"name_hunter_q": {
+"of": "95a481a63a",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.61,
+"heard": "Hunter?"
+},
+"name_ivanov_g": {
+"of": "0627ac1f61",
+"unsure": true,
+"alt": 0,
+"right": 0.46,
+"same": 0.26,
+"secs": 0.63,
+"heard": "Even of..."
+},
+"name_ivanov_q": {
+"of": "26db575c86",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.68,
+"heard": "Ivanov!"
+},
+"name_jackson_g": {
+"of": "3afff02a76",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.68,
+"heard": "Jackson"
+},
+"name_jackson_q": {
+"of": "20bbf9e927",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.64,
+"heard": "Jackson"
+},
+"name_jenkins_g": {
+"of": "0eb383c764",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.75,
+"heard": "Jenkins!"
+},
+"name_jenkins_q": {
+"of": "a72d6bff3b",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.77,
+"heard": "Jenkins!"
+},
+"name_jensen_g": {
+"of": "380ef9dbfe",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.6,
+"heard": "Jensen."
+},
+"name_jensen_q": {
+"of": "b623dd6f76",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.55,
+"heard": "Jensen"
+},
+"name_johnson_g": {
+"of": "bdfa5f3f71",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.91,
+"heard": "JOHNSON!"
+},
+"name_johnson_q": {
+"of": "c4c533569f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 0.67,
+"heard": "Johnson."
+},
+"name_jones_g": {
+"of": "163fe5c27a",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.59,
+"heard": "Jones!"
+},
+"name_jones_q": {
+"of": "0fe68e4129",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.69,
+"heard": "Jones."
+},
+"name_kehler_g": {
+"of": "4286d87aa3",
+"unsure": true,
+"alt": 1,
+"right": 0.77,
+"same": 0.46,
+"secs": 0.64,
+"heard": "KAY-LOR!"
+},
+"name_kehler_q": {
+"of": "57eb1087e5",
+"alt": 1,
+"right": 0.83,
+"same": 0.29,
+"secs": 0.54,
+"heard": "KAILER!"
+},
+"name_kelly_g": {
+"of": "2f84695a35",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.58,
+"heard": "KELLY!"
+},
+"name_kelly_q": {
+"of": "ebeb01bbd1",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.5,
+"heard": "KELLY!"
+},
+"name_kennedy_g": {
+"of": "db0f63a40e",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.61,
+"heard": "Kennedy."
+},
+"name_kennedy_q": {
+"of": "3371908b4f",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.59,
+"heard": "Kennedy."
+},
+"name_khan_g": {
+"of": "c415a8502d",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.69,
+"heard": "Khan!"
+},
+"name_khan_q": {
+"of": "7b40bec37d",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.53,
+"heard": "Khan"
+},
+"name_kim_g": {
+"of": "4314a40cb7",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.63,
+"heard": "Kim!"
+},
+"name_kim_q": {
+"of": "fde362cdc7",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.48,
+"heard": "Kim?"
+},
+"name_king_g": {
+"of": "644c3ddadb",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.47,
+"heard": "KING!"
+},
+"name_king_q": {
+"of": "54bc66d8b9",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.55,
+"heard": "KING"
+},
+"name_klassen_g": {
+"of": "f297e123a7",
+"alt": 1,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.71,
+"heard": "Classen!"
+},
+"name_klassen_q": {
+"of": "eab3321aac",
+"alt": 1,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.63,
+"heard": "Classen!"
+},
+"name_koch_g": {
+"of": "9e8ff47d6b",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.51,
+"heard": "Coke!"
+},
+"name_koch_q": {
+"of": "7a5b0b6a1d",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.43,
+"heard": "Coke."
+},
+"name_koval_g": {
+"of": "9089d1203c",
+"alt": 0,
+"right": 0.6,
+"same": 0.24,
+"secs": 0.61,
+"heard": "COVIL!"
+},
+"name_koval_q": {
+"of": "52833733bd",
+"alt": 0,
+"right": 0.6,
+"same": 0.36,
+"secs": 0.54,
+"heard": "COVIL"
+},
+"name_kowalchuk_g": {
+"of": "5925818ffa",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.78,
+"heard": "KOWALCHUK!"
+},
+"name_kowalchuk_q": {
+"of": "bd80255717",
+"alt": 1,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.68,
+"heard": "Kovalchuk!"
+},
+"name_kowalski_g": {
+"of": "c25990f7ef",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.05,
+"heard": "Kowalski!"
+},
+"name_kowalski_q": {
+"of": "a4a63a56d7",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.73,
+"heard": "Kowalski!"
+},
+"name_kraus_g": {
+"of": "2ab9b7061f",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.67,
+"heard": "Kraus."
+},
+"name_kraus_q": {
+"of": "b2033a19f9",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.62,
+"heard": "Kraus."
+},
+"name_lafreniere_g": {
+"of": "2ab22d8608",
+"alt": 0,
+"right": 0.86,
+"same": 0.41,
+"secs": 1.01,
+"heard": "La Frenieri!"
+},
+"name_lafreniere_q": {
+"of": "2b76a85fd0",
+"alt": 0,
+"right": 0.86,
+"same": 0.47,
+"secs": 0.77,
+"heard": "La Froniere!"
+},
+"name_lagimodiere_g": {
+"of": "7721f51a0a",
+"alt": 1,
+"right": 0.86,
+"same": 0.44,
+"secs": 1.23,
+"heard": "Lajimodier!"
+},
+"name_lagimodiere_q": {
+"of": "943168d86c",
+"alt": 1,
+"right": 0.91,
+"same": 0.46,
+"secs": 1.06,
+"heard": "Lajimodiere"
+},
+"name_lake_g": {
+"of": "6725f069f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.55,
+"heard": "Lake!"
+},
+"name_lake_q": {
+"of": "d8e246ce5a",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.53,
+"heard": "Lake!"
+},
+"name_lambert_g": {
+"of": "6dbf73c1bc",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.67,
+"heard": "Lambert"
+},
+"name_lambert_q": {
+"of": "61cd3ccd22",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.57,
+"heard": "Lambert."
+},
+"name_larson_g": {
+"of": "6c482b1111",
+"alt": 0,
+"right": 0.62,
+"same": 0.39,
+"secs": 0.78,
+"heard": "Klassen!"
+},
+"name_larson_q": {
+"of": "2e7c786c76",
+"alt": 0,
+"right": 0.83,
+"same": 0.54,
+"secs": 0.7,
+"heard": "Larsen!"
+},
+"name_lavoie_g": {
+"of": "9eb2211c42",
+"alt": 0,
+"right": 0.62,
+"same": 0.41,
+"secs": 0.8,
+"heard": "Love, oi!"
+},
+"name_lavoie_q": {
+"of": "feb2ca3ddd",
+"alt": 0,
+"right": 0.73,
+"same": 0.39,
+"secs": 0.78,
+"heard": "LaVoy!"
+},
+"name_lawson_g": {
+"of": "cad5d0723f",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.75,
+"heard": "Lawson!"
+},
+"name_lawson_q": {
+"of": "a97f8fe974",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.68,
+"heard": "Lawson!"
+},
+"name_leblanc_g": {
+"of": "2779e56774",
+"alt": 0,
+"right": 0.93,
+"same": 0.27,
+"secs": 0.67,
+"heard": "Le Blanc!"
+},
+"name_leblanc_q": {
+"of": "8dfd232498",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.7,
+"heard": "LeBlanc!"
+},
+"name_lee_g": {
+"of": "ab612d1e5e",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.63,
+"heard": "Lee!"
+},
+"name_lee_q": {
+"of": "1d60912751",
+"alt": 0,
+"right": 1.0,
+"same": 0.22,
+"secs": 0.51,
+"heard": "Lee?"
+},
+"name_lewis_g": {
+"of": "96699e8fa5",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.67,
+"heard": "Lewis!"
+},
+"name_lewis_q": {
+"of": "2974e303d7",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.64,
+"heard": "Lewis."
+},
+"name_li_g": {
+"of": "626b2ab786",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.73,
+"heard": "Lee!"
+},
+"name_li_q": {
+"of": "bd2b57cc7f",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.58,
+"heard": "Lee?"
+},
+"name_loewen_g": {
+"of": "fdd26409ec",
+"alt": 1,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.59,
+"heard": "Lowen!"
+},
+"name_loewen_q": {
+"of": "5effbf1a56",
+"alt": 1,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.63,
+"heard": "Lowen."
+},
+"name_long_g": {
+"of": "62f286d7ab",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.74,
+"heard": "Long!"
+},
+"name_long_q": {
+"of": "9746b07614",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.6,
+"heard": "Long"
+},
+"name_lopez_g": {
+"of": "c8fb6052c2",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.73,
+"heard": "Lopez!"
+},
+"name_lopez_q": {
+"of": "00a6f3fdec",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.71,
+"heard": "Lopez?"
+},
+"name_macdonald_g": {
+"of": "ee1ad18894",
+"alt": 0,
+"right": 0.89,
+"same": 0.4,
+"secs": 0.9,
+"heard": "McDonalds!"
+},
+"name_macdonald_q": {
+"of": "512338420a",
+"alt": 0,
+"right": 0.89,
+"same": 0.45,
+"secs": 0.83,
+"heard": "McDonald's."
+},
+"name_marchand_g": {
+"of": "1c8f5d5d8b",
+"alt": 1,
+"right": 0.89,
+"same": 0.45,
+"secs": 0.89,
+"heard": "Marshawned!"
+},
+"name_marchand_q": {
+"of": "63b26685f4",
+"alt": 1,
+"right": 0.94,
+"same": 0.54,
+"secs": 0.77,
+"heard": "Marshawnd?"
+},
+"name_marshall_g": {
+"of": "c8d67fbe03",
+"alt": 0,
+"right": 0.67,
+"same": 0.45,
+"secs": 1.3,
+"heard": "Knock Marshal!"
+},
+"name_marshall_q": {
+"of": "0111b90197",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.64,
+"heard": "Marshall!"
+},
+"name_martens_g": {
+"of": "a5c5c59a53",
+"alt": 0,
+"right": 0.86,
+"same": 0.47,
+"secs": 0.67,
+"heard": "Martin's"
+},
+"name_martens_q": {
+"of": "3d1e69d2b2",
+"alt": 0,
+"right": 0.86,
+"same": 0.37,
+"secs": 0.63,
+"heard": "Martins."
+},
+"name_martin_g": {
+"of": "a68ec1b895",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.65,
+"heard": "MARTIN!"
+},
+"name_martin_q": {
+"of": "2ad4f4483d",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.5,
+"heard": "Martin?"
+},
+"name_mason_g": {
+"of": "ddfbce5874",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.71,
+"heard": "Mason"
+},
+"name_mason_q": {
+"of": "bdf4be682c",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.57,
+"heard": "Mason?"
+},
+"name_mcdonald_g": {
+"of": "064fa8afa5",
+"alt": 0,
+"right": 0.78,
+"same": 0.38,
+"secs": 0.89,
+"heard": "NAC DONALD!"
+},
+"name_mcdonald_q": {
+"of": "f88e0026a4",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.76,
+"heard": "McDonald"
+},
+"name_mctavish_g": {
+"of": "06eaadf150",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 1.1,
+"heard": "McTavish!"
+},
+"name_mctavish_q": {
+"of": "1961d2df1e",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.88,
+"heard": "McTavish."
+},
+"name_melnyk_g": {
+"of": "71438d21db",
+"alt": 0,
+"right": 0.92,
+"same": 0.46,
+"secs": 0.61,
+"heard": "Melnik!"
+},
+"name_melnyk_q": {
+"of": "4fc3f8eb81",
+"alt": 0,
+"right": 0.92,
+"same": 0.44,
+"secs": 0.63,
+"heard": "Melnik."
+},
+"name_meyer_g": {
+"of": "936d764861",
+"alt": 0,
+"right": 0.89,
+"same": 0.4,
+"secs": 0.64,
+"heard": "Myer!"
+},
+"name_meyer_q": {
+"of": "65127daa4e",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.56,
+"heard": "Meyer."
+},
+"name_miller_g": {
+"of": "3d4c5da80b",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.62,
+"heard": "Miller!"
+},
+"name_miller_q": {
+"of": "63d8f46c6b",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.47,
+"heard": "Miller?"
+},
+"name_mitchell_g": {
+"of": "29204d5b97",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.6,
+"heard": "Mitchell!"
+},
+"name_mitchell_q": {
+"of": "2ea1bfc7c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.56,
+"heard": "Mitchell."
+},
+"name_moore_g": {
+"of": "0841a3ccfd",
+"alt": 0,
+"right": 0.89,
+"same": 0.39,
+"secs": 1.19,
+"heard": "More!"
+},
+"name_moore_q": {
+"of": "572302b3bc",
+"alt": 0,
+"right": 0.89,
+"same": 0.45,
+"secs": 0.74,
+"heard": "More?"
+},
+"name_moose_g": {
+"of": "3a9aafd8d4",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.65,
+"heard": "Moose!"
+},
+"name_moose_q": {
+"of": "8a43e63e13",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.57,
+"heard": "Moose?"
+},
+"name_morgan_g": {
+"of": "c7d021256c",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.73,
+"heard": "Morgan!"
+},
+"name_morgan_q": {
+"of": "4228a19723",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.7,
+"heard": "Morgan!"
+},
+"name_morin_g": {
+"of": "19e4c57c34",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.76,
+"heard": "Morin!"
+},
+"name_morin_q": {
+"of": "dbd9b963e4",
+"alt": 0,
+"right": 0.83,
+"same": 0.41,
+"secs": 0.49,
+"heard": "More in!"
+},
+"name_morris_g": {
+"of": "17e26735cc",
+"alt": 0,
+"right": 0.83,
+"same": 0.26,
+"secs": 0.85,
+"heard": "NORRIS!"
+},
+"name_morris_q": {
+"of": "d0c213f5ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.95,
+"heard": "MORRIS"
+},
+"name_murphy_g": {
+"of": "a3faf4a083",
+"alt": 0,
+"right": 0.75,
+"same": 0.47,
+"secs": 1.01,
+"heard": "NOC MURPHY!"
+},
+"name_murphy_q": {
+"of": "d3de43349a",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.67,
+"heard": "Murphy."
+},
+"name_murray_g": {
+"of": "a0b4ea367f",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.68,
+"heard": "Murray!"
+},
+"name_murray_q": {
+"of": "0dadb05bbe",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.76,
+"heard": "MURRAY!"
+},
+"name_nault_g": {
+"of": "917bb74a9f",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.86,
+"heard": "No!"
+},
+"name_nault_q": {
+"of": "25550268bd",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.64,
+"heard": "No."
+},
+"name_nelson_g": {
+"of": "4dccd48950",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.62,
+"heard": "NELSON!"
+},
+"name_nelson_q": {
+"of": "8f923e5dca",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.65,
+"heard": "NELSON!"
+},
+"name_neufeld_g": {
+"of": "fe0f1dceb5",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.9,
+"heard": "Neufeld!"
+},
+"name_neufeld_q": {
+"of": "d9fcf9b75c",
+"alt": 1,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.72,
+"heard": "Neufeld!"
+},
+"name_nguyen_g": {
+"of": "204e77f9fa",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.41,
+"heard": "WIN!"
+},
+"name_nguyen_q": {
+"of": "b8de1f02bd",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.57,
+"heard": "WIN!"
+},
+"name_nielsen_g": {
+"of": "fadb65a3d5",
+"alt": 0,
+"right": 0.67,
+"same": 0.47,
+"secs": 0.99,
+"heard": "Cuke-Nilsen!"
+},
+"name_nielsen_q": {
+"of": "da559758e5",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.06,
+"heard": "Nielsen?"
+},
+"name_novak_g": {
+"of": "2a38b25056",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.68,
+"heard": "Novak!"
+},
+"name_novak_q": {
+"of": "ffe1eb9449",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.73,
+"heard": "Novak."
+},
+"name_olafson_g": {
+"of": "d60184aad1",
+"unsure": true,
+"alt": 0,
+"right": 0.8,
+"same": 0.32,
+"secs": 0.8,
+"heard": "Kolefson."
+},
+"name_olafson_q": {
+"of": "4057dd5b2e",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.83,
+"heard": "Olafson"
+},
+"name_olson_g": {
+"of": "1bddcfeb04",
+"alt": 0,
+"right": 0.91,
+"same": 0.42,
+"secs": 0.71,
+"heard": "Colson!"
+},
+"name_olson_q": {
+"of": "0aa1734de0",
+"alt": 0,
+"right": 0.8,
+"same": 0.37,
+"secs": 0.59,
+"heard": "Olsen."
+},
+"name_ostrowski_g": {
+"of": "25e9d019ff",
+"alt": 1,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.12,
+"heard": "Ostrowski!"
+},
+"name_ostrowski_q": {
+"of": "fec97dfff6",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.86,
+"heard": "Ostrowski."
+},
+"name_palmer_g": {
+"of": "40a4a73708",
+"alt": 0,
+"right": 0.67,
+"same": 0.36,
+"secs": 0.67,
+"heard": "Colmer!"
+},
+"name_palmer_q": {
+"of": "db7b2726dc",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.61,
+"heard": "Palmer!"
+},
+"name_parker_g": {
+"of": "805c0d4ff0",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.81,
+"heard": "Parker!"
+},
+"name_parker_q": {
+"of": "5398b7c2c5",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.51,
+"heard": "Parker."
+},
+"name_patel_g": {
+"of": "2459f665be",
+"alt": 0,
+"right": 0.83,
+"same": 0.43,
+"secs": 0.96,
+"heard": "Capatel!"
+},
+"name_patel_q": {
+"of": "125548df97",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.53,
+"heard": "Patel!"
+},
+"name_patterson_g": {
+"of": "ca43b393d4",
+"alt": 0,
+"right": 0.94,
+"same": 0.38,
+"secs": 0.66,
+"heard": "Paterson!"
+},
+"name_patterson_q": {
+"of": "4186af79da",
+"alt": 0,
+"right": 0.94,
+"same": 0.44,
+"secs": 0.69,
+"heard": "Paterson!"
+},
+"name_pelletier_g": {
+"of": "e5c4d333ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.81,
+"heard": "Pelletier!"
+},
+"name_pelletier_q": {
+"of": "7433763f8d",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.79,
+"heard": "Pelletier!"
+},
+"name_penner_g": {
+"of": "6b143e8fb8",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.58,
+"heard": "Penner!"
+},
+"name_penner_q": {
+"of": "3368b97412",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.5,
+"heard": "Penner."
+},
+"name_perry_g": {
+"of": "a9df690ff9",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.59,
+"heard": "PERRY!"
+},
+"name_perry_q": {
+"of": "ab054115ef",
+"alt": 0,
+"right": 1.0,
+"same": 0.23,
+"secs": 0.47,
+"heard": "Perry!"
+},
+"name_peters_g": {
+"of": "3933826b76",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.6,
+"heard": "Peter's."
+},
+"name_peters_q": {
+"of": "ffdb9f2139",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.73,
+"heard": "PETERS."
+},
+"name_peterson_g": {
+"of": "92fc988f8e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.88,
+"heard": "Peterson!"
+},
+"name_peterson_q": {
+"of": "7f96882383",
+"alt": 0,
+"right": 0.88,
+"same": 0.47,
+"secs": 0.66,
+"heard": "PETERSEN!"
+},
+"name_petrov_g": {
+"of": "54ae13b75f",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.72,
+"heard": "Petrov!"
+},
+"name_petrov_q": {
+"of": "dec99dbeb0",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.64,
+"heard": "Petrov!"
+},
+"name_phillips_g": {
+"of": "d618d2825f",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.59,
+"heard": "Phillips."
+},
+"name_phillips_q": {
+"of": "7cff3303db",
+"alt": 0,
+"right": 0.93,
+"same": 0.41,
+"secs": 0.56,
+"heard": "Philips."
+},
+"name_poirier_g": {
+"of": "0808673092",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.96,
+"heard": "Poirier!"
+},
+"name_poirier_q": {
+"of": "95eba2e823",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.58,
+"heard": "Poirier!"
+},
+"name_porter_g": {
+"of": "adcdec6ede",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.74,
+"heard": "Porter"
+},
+"name_porter_q": {
+"of": "e8cd1dc1b5",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.47,
+"heard": "Porter!"
+},
+"name_powell_g": {
+"of": "cb7fd80915",
+"alt": 0,
+"right": 0.6,
+"same": 0.37,
+"secs": 0.77,
+"heard": "COWL!"
+},
+"name_powell_q": {
+"of": "a0fb7cf1f1",
+"alt": 0,
+"right": 0.91,
+"same": 0.27,
+"secs": 0.6,
+"heard": "POWEL!"
+},
+"name_price_g": {
+"of": "62a04b7ca5",
+"alt": 0,
+"right": 1.0,
+"same": 0.23,
+"secs": 0.55,
+"heard": "PRICE!"
+},
+"name_price_q": {
+"of": "be565dd0de",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.69,
+"heard": "price?"
+},
+"name_pruden_g": {
+"of": "a2ca4f1532",
+"alt": 0,
+"right": 0.92,
+"same": 0.27,
+"secs": 0.46,
+"heard": "Prudent."
+},
+"name_pruden_q": {
+"of": "851342db93",
+"alt": 0,
+"right": 0.83,
+"same": 0.3,
+"secs": 0.54,
+"heard": "Prudin!"
+},
+"name_quinn_g": {
+"of": "22076267ab",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.6,
+"heard": "Quinn!"
+},
+"name_quinn_q": {
+"of": "818d237053",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.48,
+"heard": "Quinn!"
+},
+"name_ramos_g": {
+"of": "49864644e9",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.64,
+"heard": "Ramos."
+},
+"name_ramos_q": {
+"of": "ee91aeaaae",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.81,
+"heard": "Ramos"
+},
+"name_reid_g": {
+"of": "dcaeeb9710",
+"alt": 0,
+"right": 0.75,
+"same": 0.39,
+"secs": 0.54,
+"heard": "Read!"
+},
+"name_reid_q": {
+"of": "9b230f15c7",
+"alt": 0,
+"right": 0.75,
+"same": 0.29,
+"secs": 0.49,
+"heard": "Read."
+},
+"name_reimer_g": {
+"of": "ff9878310b",
+"alt": 1,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.65,
+"heard": "Reimer!"
+},
+"name_reimer_q": {
+"of": "ada5775ee0",
+"alt": 1,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.7,
+"heard": "Reimer."
+},
+"name_rempel_g": {
+"of": "482357f9b3",
+"alt": 0,
+"right": 0.83,
+"same": 0.26,
+"secs": 0.69,
+"heard": "REMPLE!"
+},
+"name_rempel_q": {
+"of": "4651e1f7ff",
+"alt": 0,
+"right": 0.83,
+"same": 0.41,
+"secs": 0.61,
+"heard": "REMPLE"
+},
+"name_reyes_g": {
+"of": "f3e8d852f7",
+"alt": 0,
+"right": 0.6,
+"same": 0.47,
+"secs": 0.8,
+"heard": "Rheus!"
+},
+"name_reyes_q": {
+"of": "638b5ea35a",
+"alt": 0,
+"right": 0.77,
+"same": 0.56,
+"secs": 0.81,
+"heard": "REE EYES?"
+},
+"name_richard_g": {
+"of": "f4e85e8a74",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.54,
+"heard": "Richard!"
+},
+"name_richard_q": {
+"of": "51f1d8e07e",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.57,
+"heard": "Richard?"
+},
+"name_rivers_g": {
+"of": "b1a280421b",
+"alt": 0,
+"right": 0.77,
+"same": 0.33,
+"secs": 0.67,
+"heard": "Reavers!"
+},
+"name_rivers_q": {
+"of": "8987e5b104",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.68,
+"heard": "Rivers!"
+},
+"name_roberts_g": {
+"of": "fd189e3b75",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.81,
+"heard": "ROBERTS!"
+},
+"name_roberts_q": {
+"of": "a2b02fad40",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.74,
+"heard": "ROBERTS!"
+},
+"name_robertson_g": {
+"of": "8d4526f6bd",
+"alt": 0,
+"right": 0.71,
+"same": 0.48,
+"secs": 0.87,
+"heard": "ROBINSON!"
+},
+"name_robertson_q": {
+"of": "5a69b118df",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.79,
+"heard": "ROBERTSON"
+},
+"name_robinson_g": {
+"of": "bb6b3d0a97",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.76,
+"heard": "Robinson!"
+},
+"name_robinson_q": {
+"of": "be034c868d",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.68,
+"heard": "Robinson."
+},
+"name_rocket_g": {
+"of": "14e4991ce2",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.62,
+"heard": "Rocket."
+},
+"name_rocket_q": {
+"of": "e9a9092c71",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.59,
+"heard": "ROCKET!"
+},
+"name_rodriguez_g": {
+"of": "48c51a199f",
+"alt": 0,
+"right": 0.89,
+"same": 0.51,
+"secs": 0.99,
+"heard": "Rodriquez!"
+},
+"name_rodriguez_q": {
+"of": "b47c9b67f7",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.0,
+"heard": "Rodriguez?"
+},
+"name_rogers_g": {
+"of": "b47bb31f1c",
+"alt": 0,
+"right": 0.77,
+"same": 0.39,
+"secs": 0.77,
+"heard": "RUGGERS!"
+},
+"name_rogers_q": {
+"of": "3d8a08963f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.67,
+"heard": "Rogers?"
+},
+"name_ross_g": {
+"of": "8f51cc26ef",
+"alt": 0,
+"right": 0.75,
+"same": 0.4,
+"secs": 0.6,
+"heard": "Russ!"
+},
+"name_ross_q": {
+"of": "8f07256416",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.59,
+"heard": "Ross?"
+},
+"name_roy_g": {
+"of": "66c59b21f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.59,
+"heard": "ROY!"
+},
+"name_roy_q": {
+"of": "2c57ae48fa",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.67,
+"heard": "ROY!"
+},
+"name_ryan_g": {
+"of": "9e77c1ecf0",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.65,
+"heard": "Ryan!"
+},
+"name_ryan_q": {
+"of": "f326bea4e2",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.59,
+"heard": "Ryan?"
+},
+"name_sanders_g": {
+"of": "41ae9d8ac8",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.64,
+"heard": "Sanders"
+},
+"name_sanders_q": {
+"of": "26092f0e36",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.74,
+"heard": "Sanders"
+},
+"name_santos_g": {
+"of": "7132ca4fed",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.94,
+"heard": "Santos!"
+},
+"name_santos_q": {
+"of": "af49e3cc8a",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.83,
+"heard": "Santos!"
+},
+"name_sawatzky_g": {
+"of": "eb0ba14713",
+"alt": 0,
+"right": 0.88,
+"same": 0.5,
+"secs": 0.9,
+"heard": "Sawatsky!"
+},
+"name_sawatzky_q": {
+"of": "d14ee1cfc1",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 0.98,
+"heard": "Sawatzky."
+},
+"name_sawyer_g": {
+"of": "98fe2e789a",
+"alt": 0,
+"right": 0.6,
+"same": 0.27,
+"secs": 0.87,
+"heard": "Soye!"
+},
+"name_sawyer_q": {
+"of": "7b5da41dbe",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.69,
+"heard": "Sawyer!"
+},
+"name_schmidt_g": {
+"of": "ff08875082",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.57,
+"heard": "Schmidt."
+},
+"name_schmidt_q": {
+"of": "dbb78ba8dc",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.61,
+"heard": "Schmidt."
+},
+"name_scott_g": {
+"of": "7cd3fb00cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.52,
+"heard": "Scott!"
+},
+"name_scott_q": {
+"of": "e0e6d5cc37",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.47,
+"heard": "Scott?"
+},
+"name_shevchenko_g": {
+"of": "d8684d5e85",
+"alt": 0,
+"right": 0.73,
+"same": 0.47,
+"secs": 1.1,
+"heard": "Chef Chenkou!"
+},
+"name_shevchenko_q": {
+"of": "edf6747c28",
+"alt": 0,
+"right": 0.9,
+"same": 0.28,
+"secs": 0.84,
+"heard": "Shivchenko."
+},
+"name_sigurdson_g": {
+"of": "b906257324",
+"alt": 0,
+"right": 0.95,
+"same": 0.36,
+"secs": 0.86,
+"heard": "Sigurdsson!"
+},
+"name_sigurdson_q": {
+"of": "a7717bbfc8",
+"alt": 0,
+"right": 0.95,
+"same": 0.53,
+"secs": 0.87,
+"heard": "Sigurdsson."
+},
+"name_simpson_g": {
+"of": "d504fbbfe2",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.84,
+"heard": "Simpson."
+},
+"name_simpson_q": {
+"of": "196707a0d1",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.75,
+"heard": "Simpson."
+},
+"name_singh_g": {
+"of": "a1a16385d8",
+"alt": 0,
+"right": 0.89,
+"same": 0.3,
+"secs": 0.58,
+"heard": "Sing!"
+},
+"name_singh_q": {
+"of": "60ac419d79",
+"alt": 0,
+"right": 0.89,
+"same": 0.36,
+"secs": 0.54,
+"heard": "SING!"
+},
+"name_smith_g": {
+"of": "af1b63f83f",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.45,
+"heard": "Smith."
+},
+"name_smith_q": {
+"of": "b3b0da4e94",
+"alt": 0,
+"right": 1.0,
+"same": 0.25,
+"secs": 0.48,
+"heard": "Smith."
+},
+"name_snow_g": {
+"of": "ebafcee4af",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.89,
+"heard": "SNOW!"
+},
+"name_snow_q": {
+"of": "c6ef57d623",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.61,
+"heard": "SNOW!"
+},
+"name_spencer_g": {
+"of": "925478383b",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.8,
+"heard": "Spencer!"
+},
+"name_spencer_q": {
+"of": "5052eb27a3",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.75,
+"heard": "Spencer."
+},
+"name_stefansson_g": {
+"of": "03b74182de",
+"alt": 0,
+"right": 0.95,
+"same": 0.35,
+"secs": 1.0,
+"heard": "STEFANSON!"
+},
+"name_stefansson_q": {
+"of": "2699ce4e20",
+"unsure": true,
+"alt": 1,
+"right": 0.8,
+"same": 0.53,
+"secs": 0.78,
+"heard": "Steffensen."
+},
+"name_stevens_g": {
+"of": "8bb88311c3",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.78,
+"heard": "Stevens."
+},
+"name_stevens_q": {
+"of": "315b2b9a54",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.86,
+"heard": "STEVEN'S!"
+},
+"name_stewart_g": {
+"of": "7c850326c9",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.61,
+"heard": "STEWART!"
+},
+"name_stewart_q": {
+"of": "54f2ceb610",
+"alt": 0,
+"right": 0.77,
+"same": 0.38,
+"secs": 0.58,
+"heard": "Stuart?"
+},
+"name_stone_g": {
+"of": "2d726b1221",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.73,
+"heard": "STONE!"
+},
+"name_stone_q": {
+"of": "e0b5ab624f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.52,
+"heard": "Stone."
+},
+"name_storm_g": {
+"of": "aeaf0d7dc2",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.7,
+"heard": "Storm!"
+},
+"name_storm_q": {
+"of": "7a026fc052",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.67,
+"heard": "Storm!"
+},
+"name_sullivan_g": {
+"of": "8374079a9f",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.68,
+"heard": "Sullivan."
+},
+"name_sullivan_q": {
+"of": "9d5f7a1c16",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.64,
+"heard": "Sullivan."
+},
+"name_tank_g": {
+"of": "953ad2c18f",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.75,
+"heard": "TANK!"
+},
+"name_tank_q": {
+"of": "34f6fb26b2",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.47,
+"heard": "TANK!"
+},
+"name_taylor_g": {
+"of": "56fb2623ee",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.63,
+"heard": "Taylor"
+},
+"name_taylor_q": {
+"of": "e751e04f6d",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.53,
+"heard": "Taylor."
+},
+"name_thiessen_g": {
+"of": "60bb1a388e",
+"alt": 0,
+"right": 0.86,
+"same": 0.45,
+"secs": 0.62,
+"heard": "Tiesen!"
+},
+"name_thiessen_q": {
+"of": "0737146bc3",
+"alt": 1,
+"right": 0.86,
+"same": 0.41,
+"secs": 0.63,
+"heard": "Tiesen."
+},
+"name_thomas_g": {
+"of": "a72a54a92a",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.89,
+"heard": "Thomas!"
+},
+"name_thomas_q": {
+"of": "a0692d034b",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.59,
+"heard": "Thomas?"
+},
+"name_thompson_g": {
+"of": "120b475b4f",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.7,
+"heard": "Thompson"
+},
+"name_thompson_q": {
+"of": "68e239bf0e",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.6,
+"heard": "Thompson"
+},
+"name_toews_g": {
+"of": "10edf38ceb",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.59,
+"heard": "Taves!"
+},
+"name_toews_q": {
+"of": "d174c4233a",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.73,
+"heard": "Taves!"
+},
+"name_tremblay_g": {
+"of": "1388706f0c",
+"alt": 0,
+"right": 0.8,
+"same": 0.35,
+"secs": 0.92,
+"heard": "Trimbly"
+},
+"name_tremblay_q": {
+"of": "d39fb0d454",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.84,
+"heard": "Tremblay?"
+},
+"name_tucker_g": {
+"of": "075bda49ba",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.65,
+"heard": "Tucker."
+},
+"name_tucker_q": {
+"of": "85ce5d749b",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.52,
+"heard": "Tucker!"
+},
+"name_turbo_g": {
+"of": "4caa0b2828",
+"alt": 0,
+"right": 0.6,
+"same": 0.3,
+"secs": 0.75,
+"heard": "Kerbo!"
+},
+"name_turbo_q": {
+"of": "5c22e195d9",
+"alt": 0,
+"right": 1.0,
+"same": 0.31,
+"secs": 0.57,
+"heard": "Turbo!"
+},
+"name_turner_g": {
+"of": "2844e71a9e",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.56,
+"heard": "Turner!"
+},
+"name_turner_q": {
+"of": "886b8676c1",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.47,
+"heard": "Turner!"
+},
+"name_unrau_g": {
+"of": "5327db93f1",
+"alt": 1,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.73,
+"heard": "Unrow!"
+},
+"name_unrau_q": {
+"of": "da5c5a97f6",
+"alt": 1,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.73,
+"heard": "Unrow."
+},
+"name_wagner_g": {
+"of": "07a8e58cad",
+"alt": 0,
+"right": 1.0,
+"same": 0.26,
+"secs": 0.67,
+"heard": "Wagner"
+},
+"name_wagner_q": {
+"of": "0be40710f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.69,
+"heard": "Wagner."
+},
+"name_walker_g": {
+"of": "dcc98dfa25",
+"alt": 0,
+"right": 1.0,
+"same": 0.23,
+"secs": 0.69,
+"heard": "Walker!"
+},
+"name_walker_q": {
+"of": "83d0a76d8a",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.57,
+"heard": "Walker."
+},
+"name_walsh_g": {
+"of": "58133637e7",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.59,
+"heard": "Walsh."
+},
+"name_walsh_q": {
+"of": "e9a143dc72",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.58,
+"heard": "Walsh."
+},
+"name_wang_g": {
+"of": "bae4e4b51b",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.61,
+"heard": "Wang!"
+},
+"name_wang_q": {
+"of": "e57bd3bf60",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.56,
+"heard": "Wang!"
+},
+"name_ward_g": {
+"of": "db9b683d51",
+"unsure": true,
+"alt": 0,
+"right": 0.75,
+"same": 0.34,
+"secs": 0.57,
+"heard": "WORD!"
+},
+"name_ward_q": {
+"of": "1184a13481",
+"alt": 0,
+"right": 0.75,
+"same": 0.33,
+"secs": 0.51,
+"heard": "Word."
+},
+"name_watson_g": {
+"of": "4796a36034",
+"alt": 0,
+"right": 0.62,
+"same": 0.43,
+"secs": 0.77,
+"heard": "Quatsun!"
+},
+"name_watson_q": {
+"of": "17b8a9e0d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.66,
+"heard": "Watson."
+},
+"name_webb_g": {
+"of": "eeadcca097",
+"alt": 0,
+"right": 0.86,
+"same": 0.28,
+"secs": 0.43,
+"heard": "WEB!"
+},
+"name_webb_q": {
+"of": "be0d13413c",
+"alt": 0,
+"right": 0.86,
+"same": 0.28,
+"secs": 0.5,
+"heard": "WEB!"
+},
+"name_weber_g": {
+"of": "8e45e6026d",
+"alt": 0,
+"right": 1.0,
+"same": 0.22,
+"secs": 0.54,
+"heard": "Weber!"
+},
+"name_weber_q": {
+"of": "6a4e8e289c",
+"alt": 0,
+"right": 1.0,
+"same": 0.24,
+"secs": 0.46,
+"heard": "Weber!"
+},
+"name_wells_g": {
+"of": "ebdf55d76c",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.64,
+"heard": "Wells!"
+},
+"name_wells_q": {
+"of": "9e69a471d0",
+"alt": 0,
+"right": 1.0,
+"same": 0.27,
+"secs": 0.6,
+"heard": "Wells."
+},
+"name_white_g": {
+"of": "ba024e060d",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.52,
+"heard": "White!"
+},
+"name_white_q": {
+"of": "07d5d58ef1",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.45,
+"heard": "White!"
+},
+"name_wiens_g": {
+"of": "c12c3288ed",
+"alt": 0,
+"right": 0.8,
+"same": 0.49,
+"secs": 0.83,
+"heard": "Weans!"
+},
+"name_wiens_q": {
+"of": "012aca51c9",
+"alt": 0,
+"right": 0.8,
+"same": 0.38,
+"secs": 0.76,
+"heard": "Weans!"
+},
+"name_williams_g": {
+"of": "7dd2cacd59",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.78,
+"heard": "Williams!"
+},
+"name_williams_q": {
+"of": "7bca75b4ee",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.78,
+"heard": "WILLIAMS"
+},
+"name_wilson_g": {
+"of": "6e9671b36f",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.68,
+"heard": "Wilson"
+},
+"name_wilson_q": {
+"of": "f4dc31cb1b",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.68,
+"heard": "Wilson!"
+},
+"name_winters_g": {
+"of": "b2407bec5b",
+"alt": 0,
+"right": 1.0,
+"same": 0.25,
+"secs": 0.65,
+"heard": "Winters"
+},
+"name_winters_q": {
+"of": "17f2af4d22",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.85,
+"heard": "Winters"
+},
+"name_wolfe_g": {
+"of": "f819e1d065",
+"alt": 0,
+"right": 0.91,
+"same": 0.43,
+"secs": 0.69,
+"heard": "WOLFIE!"
+},
+"name_wolfe_q": {
+"of": "1b10ec8297",
+"alt": 0,
+"right": 0.89,
+"same": 0.26,
+"secs": 0.44,
+"heard": "Wolf"
+},
+"name_wong_g": {
+"of": "1fc8a24124",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.59,
+"heard": "WONG!"
+},
+"name_wong_q": {
+"of": "8ddd869e78",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.56,
+"heard": "Wong"
+},
+"name_wood_g": {
+"of": "fc6ec74056",
+"alt": 0,
+"right": 0.67,
+"same": 0.36,
+"secs": 0.54,
+"heard": "WOULD!"
+},
+"name_wood_q": {
+"of": "baf9243eb1",
+"alt": 0,
+"right": 0.67,
+"same": 0.34,
+"secs": 0.47,
+"heard": "WOULD"
+},
+"name_wright_g": {
+"of": "17700a23f3",
+"alt": 0,
+"right": 0.91,
+"same": 0.51,
+"secs": 0.47,
+"heard": "Right!"
+},
+"name_wright_q": {
+"of": "b26cfc4270",
+"alt": 0,
+"right": 0.91,
+"same": 0.46,
+"secs": 0.52,
+"heard": "Right!"
+},
+"name_yaremko_g": {
+"of": "b31d5a3ad6",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.95,
+"heard": "Yaremko!"
+},
+"name_yaremko_q": {
+"of": "4b32093c01",
+"unsure": true,
+"alt": 0,
+"right": 0.8,
+"same": 0.45,
+"secs": 0.83,
+"heard": "Ya Remco?"
+},
+"name_young_g": {
+"of": "0b10e3913b",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.56,
+"heard": "Young!"
+},
+"name_young_q": {
+"of": "fd6c15849c",
+"alt": 0,
+"right": 1.0,
+"same": 0.28,
+"secs": 0.58,
+"heard": "Young?"
+},
+"name_zacharias_g": {
+"of": "fff52e5e75",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.95,
+"heard": "Zacharias!"
+},
+"name_zacharias_q": {
+"of": "39cc93eef1",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.02,
+"heard": "Zacharias!"
+},
+"no_goal_0": {
+"of": "fb529be66b",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.13,
+"heard": "No goal! They wave it off!"
+},
+"no_goal_1": {
+"of": "077b02205c",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.05,
+"heard": "No goal! It doesn't count!"
+},
+"no_goal_2": {
+"of": "6e40f1a48b",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.21,
+"heard": "Hold on, hold on, no goal."
+},
+"no_goal_3": {
+"of": "40d1c1c6ae",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.6,
+"heard": "The referee says no goal."
+},
+"no_goal_4": {
+"of": "e3f43f0e13",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.96,
+"heard": "It's in, but it won't count!"
+},
+"num_0_g": {
+"of": "f8c29c5c68",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.15,
+"heard": "Number zero!"
+},
+"num_0_q": {
+"of": "f53fcf247f",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.15,
+"heard": "Number zero."
+},
+"num_10_g": {
+"of": "3303282fe8",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.02,
+"heard": "Number 10!"
+},
+"num_10_q": {
+"of": "2eaf229571",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.87,
+"heard": "Number 10"
+},
+"num_11_g": {
+"of": "a1d243481b",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 1.0,
+"heard": "Number 11."
+},
+"num_11_q": {
+"of": "0fe9fdf95b",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 0.77,
+"heard": "Number 11."
+},
+"num_12_g": {
+"of": "8794ac083a",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.85,
+"heard": "Number 12."
+},
+"num_12_q": {
+"of": "e79a9f8ce5",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.78,
+"heard": "Number 12."
+},
+"num_13_g": {
+"of": "65cd8fec77",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.25,
+"heard": "Number 13."
+},
+"num_13_q": {
+"of": "320f9256f1",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.96,
+"heard": "Number 13."
+},
+"num_14_g": {
+"of": "0c866431d5",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.34,
+"heard": "Number 14."
+},
+"num_14_q": {
+"of": "4fe2e53851",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.98,
+"heard": "Number 14."
+},
+"num_15_g": {
+"of": "5ccea2d001",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.36,
+"heard": "Number 15!"
+},
+"num_15_q": {
+"of": "281bd44081",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.86,
+"heard": "Number 15."
+},
+"num_16_g": {
+"of": "ea350e3eb4",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.35,
+"heard": "Number 16."
+},
+"num_16_q": {
+"of": "528e08645c",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.09,
+"heard": "Number 16."
+},
+"num_17_g": {
+"of": "86c2783e2e",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.3,
+"heard": "Number 17."
+},
+"num_17_q": {
+"of": "4efa96411c",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.12,
+"heard": "Number 17."
+},
+"num_18_g": {
+"of": "efa7f4e201",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.17,
+"heard": "Number 18."
+},
+"num_18_q": {
+"of": "1398a87773",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.0,
+"heard": "Number 18"
+},
+"num_19_g": {
+"of": "cae8df971f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.04,
+"heard": "Number 19."
+},
+"num_19_q": {
+"of": "72ac185321",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.84,
+"heard": "Number 19."
+},
+"num_1_g": {
+"of": "86011c605a",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.99,
+"heard": "Number 1"
+},
+"num_1_q": {
+"of": "e18930a3c0",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.71,
+"heard": "Number one."
+},
+"num_20_g": {
+"of": "690db65b25",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.0,
+"heard": "Number 20."
+},
+"num_20_q": {
+"of": "021a915092",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.81,
+"heard": "Number 20."
+},
+"num_21_g": {
+"of": "9e47e0a65c",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.32,
+"heard": "Number 21."
+},
+"num_21_q": {
+"of": "5d8f69628e",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.96,
+"heard": "Number 21."
+},
+"num_22_g": {
+"of": "a5968e94c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.46,
+"heard": "Number 22."
+},
+"num_22_q": {
+"of": "00c23b9255",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.02,
+"heard": "Number 22."
+},
+"num_23_g": {
+"of": "893257200b",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.62,
+"heard": "Number 23."
+},
+"num_23_q": {
+"of": "330829b6d6",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.21,
+"heard": "Number 23."
+},
+"num_24_g": {
+"of": "8fd5f9ba5e",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.29,
+"heard": "Number 24."
+},
+"num_24_q": {
+"of": "1bd8de4108",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.1,
+"heard": "Number 24."
+},
+"num_25_g": {
+"of": "833ce9285e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.27,
+"heard": "Number 25."
+},
+"num_25_q": {
+"of": "471a179587",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.04,
+"heard": "Number 25."
+},
+"num_26_g": {
+"of": "82f935603f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.25,
+"heard": "Number 26."
+},
+"num_26_q": {
+"of": "6c81bef5bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.18,
+"heard": "Number 26."
+},
+"num_27_g": {
+"of": "ab2306b21d",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.24,
+"heard": "Number 27."
+},
+"num_27_q": {
+"of": "734836b5d1",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.96,
+"heard": "Number 27."
+},
+"num_28_g": {
+"of": "3155b840fb",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.1,
+"heard": "Number 28."
+},
+"num_28_q": {
+"of": "dd96e6a4e0",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.23,
+"heard": "Number 28."
+},
+"num_29_g": {
+"of": "f6dcbfc9ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.47,
+"heard": "Number 29."
+},
+"num_29_q": {
+"of": "e6aa4beab4",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.09,
+"heard": "Number 29."
+},
+"num_2_g": {
+"of": "1a1c135cc3",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.96,
+"heard": "Number two."
+},
+"num_2_q": {
+"of": "e98ca3354e",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.83,
+"heard": "Number two."
+},
+"num_30_g": {
+"of": "8bdf934960",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.99,
+"heard": "Number 30"
+},
+"num_30_q": {
+"of": "5caf043986",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 0.89,
+"heard": "Number 30."
+},
+"num_31_g": {
+"of": "1d3c692f71",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.41,
+"heard": "Number 31."
+},
+"num_31_q": {
+"of": "9391660654",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.9,
+"heard": "Number 31."
+},
+"num_32_g": {
+"of": "dadf4fc003",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.63,
+"heard": "Number 32!"
+},
+"num_32_q": {
+"of": "34b47d4ae1",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.01,
+"heard": "Number 32"
+},
+"num_33_g": {
+"of": "b2325b3c09",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.53,
+"heard": "Number 33."
+},
+"num_33_q": {
+"of": "9954de60ef",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.2,
+"heard": "Number 33."
+},
+"num_34_g": {
+"of": "ea02eac8b8",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.38,
+"heard": "Number 34!"
+},
+"num_34_q": {
+"of": "4de13fd69d",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.04,
+"heard": "Number 34"
+},
+"num_35_g": {
+"of": "90c641166f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.17,
+"heard": "Number 35."
+},
+"num_35_q": {
+"of": "9a74004e00",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.08,
+"heard": "Number 35"
+},
+"num_36_g": {
+"of": "ef91dcbc11",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.4,
+"heard": "Number 36."
+},
+"num_36_q": {
+"of": "546f25d41c",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.16,
+"heard": "Number 36."
+},
+"num_37_g": {
+"of": "993816608a",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.51,
+"heard": "Number 37."
+},
+"num_37_q": {
+"of": "ae51894710",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.2,
+"heard": "Number 37."
+},
+"num_38_g": {
+"of": "0f588647c2",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.32,
+"heard": "Number 38."
+},
+"num_38_q": {
+"of": "2e7da8e923",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.99,
+"heard": "Number 38."
+},
+"num_39_g": {
+"of": "d2dc05d8fe",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.47,
+"heard": "Number 39."
+},
+"num_39_q": {
+"of": "50c5482a43",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.39,
+"heard": "Number thirty-nine"
+},
+"num_3_g": {
+"of": "0876a08700",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.02,
+"heard": "Number 3"
+},
+"num_3_q": {
+"of": "aac66374ce",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.82,
+"heard": "Number three."
+},
+"num_40_g": {
+"of": "1d822bca68",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.07,
+"heard": "Number 40."
+},
+"num_40_q": {
+"of": "15f0eaa971",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.81,
+"heard": "Number 40."
+},
+"num_41_g": {
+"of": "c225c4c408",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.4,
+"heard": "Number 41"
+},
+"num_41_q": {
+"of": "63567603f8",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.86,
+"heard": "Number 41"
+},
+"num_42_g": {
+"of": "5ebc365e15",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.61,
+"heard": "Number 42."
+},
+"num_42_q": {
+"of": "e8e6ec3ac6",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.14,
+"heard": "Number 42?"
+},
+"num_43_g": {
+"of": "ec6d4630e3",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.51,
+"heard": "Number 43!"
+},
+"num_43_q": {
+"of": "0ad92cf3ae",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.17,
+"heard": "Number 43"
+},
+"num_44_g": {
+"of": "43d6db8b56",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.55,
+"heard": "Number 44!"
+},
+"num_44_q": {
+"of": "14eb36071e",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.31,
+"heard": "Number 44."
+},
+"num_45_g": {
+"of": "4b77e57090",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.33,
+"heard": "Number 45!"
+},
+"num_45_q": {
+"of": "4f85c49f0e",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.11,
+"heard": "Number 45."
+},
+"num_46_g": {
+"of": "ef37a4b753",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.24,
+"heard": "Number 46."
+},
+"num_46_q": {
+"of": "414c047137",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.04,
+"heard": "Number 46."
+},
+"num_47_g": {
+"of": "a96065226c",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.39,
+"heard": "Number 47."
+},
+"num_47_q": {
+"of": "eb674b59f3",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.14,
+"heard": "Number 47."
+},
+"num_48_g": {
+"of": "a766c3cce7",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.3,
+"heard": "Number 48."
+},
+"num_48_q": {
+"of": "7821e3961f",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.11,
+"heard": "Number 48"
+},
+"num_49_g": {
+"of": "9016a8798d",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.38,
+"heard": "Number 49!"
+},
+"num_49_q": {
+"of": "d6680fc006",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.03,
+"heard": "Number 49."
+},
+"num_4_g": {
+"of": "bfc68f6486",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.04,
+"heard": "Number four!"
+},
+"num_4_q": {
+"of": "96b0cca141",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.79,
+"heard": "Number four."
+},
+"num_50_g": {
+"of": "70c04ae118",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.27,
+"heard": "Number 50!"
+},
+"num_50_q": {
+"of": "37446488d6",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 0.87,
+"heard": "Number 50"
+},
+"num_51_g": {
+"of": "afa8e769b8",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.34,
+"heard": "Number 51!"
+},
+"num_51_q": {
+"of": "0104d9c867",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.13,
+"heard": "Number 51"
+},
+"num_52_g": {
+"of": "2126b47a88",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.42,
+"heard": "Number 52."
+},
+"num_52_q": {
+"of": "a5e3498ab1",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.2,
+"heard": "Number 52."
+},
+"num_53_g": {
+"of": "6f1ce207f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.45,
+"heard": "Number 53!"
+},
+"num_53_q": {
+"of": "fe7ef4f3cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.21,
+"heard": "Number 53."
+},
+"num_54_g": {
+"of": "f1ac9525d0",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.48,
+"heard": "Number 54."
+},
+"num_54_q": {
+"of": "75b2e96dbf",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.21,
+"heard": "Number 54."
+},
+"num_55_g": {
+"of": "e21878bb77",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.31,
+"heard": "Number 55."
+},
+"num_55_q": {
+"of": "a83971681a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.1,
+"heard": "Number 55."
+},
+"num_56_g": {
+"of": "1fd4bb834a",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.39,
+"heard": "Number 56."
+},
+"num_56_q": {
+"of": "3f52821386",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.27,
+"heard": "Number 56."
+},
+"num_57_g": {
+"of": "27ca7a312a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.39,
+"heard": "Number 57."
+},
+"num_57_q": {
+"of": "93e8343cb3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.06,
+"heard": "Number 57."
+},
+"num_58_g": {
+"of": "c131bb06d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.26,
+"heard": "Number 58."
+},
+"num_58_q": {
+"of": "efdd936cd1",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.13,
+"heard": "Number 58."
+},
+"num_59_g": {
+"of": "84314a7613",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.63,
+"heard": "Number 59."
+},
+"num_59_q": {
+"of": "acab7245c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.11,
+"heard": "Number 59"
+},
+"num_5_g": {
+"of": "dd8fe28b34",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.09,
+"heard": "Number five."
+},
+"num_5_q": {
+"of": "43d2c93d8e",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.77,
+"heard": "Number 5"
+},
+"num_60_g": {
+"of": "6c078c5289",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.19,
+"heard": "Number 60!"
+},
+"num_60_q": {
+"of": "5c3b38f033",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 0.9,
+"heard": "Number 60."
+},
+"num_61_g": {
+"of": "51726b4e08",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.37,
+"heard": "Number 61."
+},
+"num_61_q": {
+"of": "b77e9429d5",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.18,
+"heard": "Number 61."
+},
+"num_62_g": {
+"of": "27cc17211d",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.52,
+"heard": "Number 62."
+},
+"num_62_q": {
+"of": "2b95ad7065",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 1.3,
+"heard": "Number 62."
+},
+"num_63_g": {
+"of": "22e44d21a9",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.57,
+"heard": "Number 63."
+},
+"num_63_q": {
+"of": "f9ddc40394",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.18,
+"heard": "Number 63."
+},
+"num_64_g": {
+"of": "a02a2a18be",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.61,
+"heard": "Number 64!"
+},
+"num_64_q": {
+"of": "ca0a231c77",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.16,
+"heard": "Number 64."
+},
+"num_65_g": {
+"of": "05bee2ee26",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.54,
+"heard": "Number 65."
+},
+"num_65_q": {
+"of": "602d494e86",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.2,
+"heard": "Number 65"
+},
+"num_66_g": {
+"of": "e67b7e51bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.35,
+"heard": "Number 66."
+},
+"num_66_q": {
+"of": "2304ed3102",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 1.31,
+"heard": "Number 66."
+},
+"num_67_g": {
+"of": "bac65645bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.47,
+"heard": "Number 67."
+},
+"num_67_q": {
+"of": "b1c195898b",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.25,
+"heard": "Number 67."
+},
+"num_68_g": {
+"of": "5472059472",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.32,
+"heard": "Number 68."
+},
+"num_68_q": {
+"of": "bc8384990d",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 0.99,
+"heard": "Number 68."
+},
+"num_69_g": {
+"of": "bd63da6799",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.26,
+"heard": "Number 69."
+},
+"num_69_q": {
+"of": "968e4e1143",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.28,
+"heard": "Number 69."
+},
+"num_6_g": {
+"of": "a342f6f6dc",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.98,
+"heard": "Number six."
+},
+"num_6_q": {
+"of": "e49113fca0",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.82,
+"heard": "Number six."
+},
+"num_70_g": {
+"of": "d2514f3e85",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.39,
+"heard": "Number 70!"
+},
+"num_70_q": {
+"of": "14486401cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.85,
+"heard": "Number 70."
+},
+"num_71_g": {
+"of": "99d6fc7339",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.37,
+"heard": "Number 71."
+},
+"num_71_q": {
+"of": "10b0f76f3d",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.17,
+"heard": "Number 71!"
+},
+"num_72_g": {
+"of": "b248ee9528",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.63,
+"heard": "Number 72."
+},
+"num_72_q": {
+"of": "59fab4f9e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.39,
+"heard": "Number 72!"
+},
+"num_73_g": {
+"of": "4c31c48588",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.53,
+"heard": "Number 73!"
+},
+"num_73_q": {
+"of": "3eda817e00",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.26,
+"heard": "Number 73."
+},
+"num_74_g": {
+"of": "2569336c2e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.31,
+"heard": "Number 74."
+},
+"num_74_q": {
+"of": "91134198c8",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.37,
+"heard": "Number 74."
+},
+"num_75_g": {
+"of": "27737ec898",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.37,
+"heard": "Number 75."
+},
+"num_75_q": {
+"of": "1888c6af07",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.19,
+"heard": "Number 75."
+},
+"num_76_g": {
+"of": "f4454e875f",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.61,
+"heard": "Number 76."
+},
+"num_76_q": {
+"of": "db84513d56",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.2,
+"heard": "Number 76."
+},
+"num_77_g": {
+"of": "2798940d84",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.39,
+"heard": "Number 77."
+},
+"num_77_q": {
+"of": "2493fd795f",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.12,
+"heard": "Number 77."
+},
+"num_78_g": {
+"of": "ff90aa0950",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.19,
+"heard": "Number 78."
+},
+"num_78_q": {
+"of": "9b94b1e20d",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.08,
+"heard": "Number 78."
+},
+"num_79_g": {
+"of": "d37690a54f",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.53,
+"heard": "Number 79."
+},
+"num_79_q": {
+"of": "251a59276a",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.21,
+"heard": "Number 79."
+},
+"num_7_g": {
+"of": "ec9946cfbe",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.96,
+"heard": "Number seven."
+},
+"num_7_q": {
+"of": "21c1d48fb9",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.78,
+"heard": "Number 7."
+},
+"num_80_g": {
+"of": "3d8ba68762",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.04,
+"heard": "Number 80!"
+},
+"num_80_q": {
+"of": "03d99a2812",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.73,
+"heard": "Number 80."
+},
+"num_81_g": {
+"of": "b8dfaf0418",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.3,
+"heard": "Number 81."
+},
+"num_81_q": {
+"of": "771273cad0",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.0,
+"heard": "Number 81"
+},
+"num_82_g": {
+"of": "311cb975cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.54,
+"heard": "Number 82."
+},
+"num_82_q": {
+"of": "2f6927bf71",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.06,
+"heard": "Number 82"
+},
+"num_83_g": {
+"of": "a7ff134495",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.21,
+"heard": "Number 83."
+},
+"num_83_q": {
+"of": "5875106eac",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.01,
+"heard": "Number 83."
+},
+"num_84_g": {
+"of": "c9fa70694d",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.41,
+"heard": "Number 84."
+},
+"num_84_q": {
+"of": "06404a19d3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.28,
+"heard": "Number 84."
+},
+"num_85_g": {
+"of": "559f1b4e6d",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.48,
+"heard": "Number 85."
+},
+"num_85_q": {
+"of": "6c3113656a",
+"alt": 0,
+"right": 1.0,
+"same": 0.66,
+"secs": 1.17,
+"heard": "Number 85"
+},
+"num_86_g": {
+"of": "900c742294",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.35,
+"heard": "Number 86."
+},
+"num_86_q": {
+"of": "b8c427f8c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.26,
+"heard": "Number 86."
+},
+"num_87_g": {
+"of": "bbba1d0ad4",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.4,
+"heard": "Number 87"
+},
+"num_87_q": {
+"of": "accc1d8023",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.06,
+"heard": "Number 87."
+},
+"num_88_g": {
+"of": "1ace3e1235",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.19,
+"heard": "Number 88."
+},
+"num_88_q": {
+"of": "3dbdae5269",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.02,
+"heard": "Number 88"
+},
+"num_89_g": {
+"of": "1e5a7128ed",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.5,
+"heard": "Number 89."
+},
+"num_89_q": {
+"of": "e4e9638d30",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 0.94,
+"heard": "Number 89."
+},
+"num_8_g": {
+"of": "02b76d2899",
+"alt": 0,
+"right": 1.0,
+"same": 0.35,
+"secs": 0.81,
+"heard": "Number eight."
+},
+"num_8_q": {
+"of": "aa5622f21f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.74,
+"heard": "Number eight."
+},
+"num_90_g": {
+"of": "207e0cdb8b",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.07,
+"heard": "Number 90."
+},
+"num_90_q": {
+"of": "df20dba3f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.77,
+"heard": "Number 90."
+},
+"num_91_g": {
+"of": "43fd690e5a",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.49,
+"heard": "Number 91"
+},
+"num_91_q": {
+"of": "f6df8f9641",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.14,
+"heard": "Number 91."
+},
+"num_92_g": {
+"of": "dbdf4a56e4",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.31,
+"heard": "Number 92."
+},
+"num_92_q": {
+"of": "c9bf79f074",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.17,
+"heard": "Number 92"
+},
+"num_93_g": {
+"of": "43a9302a6a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.39,
+"heard": "Number 93."
+},
+"num_93_q": {
+"of": "e545bb94c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.26,
+"heard": "Number 93."
+},
+"num_94_g": {
+"of": "7a30f3917b",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.3,
+"heard": "Number 94."
+},
+"num_94_q": {
+"of": "5638e5907a",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.19,
+"heard": "Number 94"
+},
+"num_95_g": {
+"of": "7732dde94e",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.26,
+"heard": "Number 95."
+},
+"num_95_q": {
+"of": "7cb7ee2b2b",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.09,
+"heard": "Number 95."
+},
+"num_96_g": {
+"of": "d06dc6aad6",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.25,
+"heard": "Number 96."
+},
+"num_96_q": {
+"of": "9d293661e7",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.36,
+"heard": "Number 96."
+},
+"num_97_g": {
+"of": "5d3539778e",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.67,
+"heard": "Number 97."
+},
+"num_97_q": {
+"of": "6854f57476",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.22,
+"heard": "Number 97."
+},
+"num_98_g": {
+"of": "76ce26b243",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.19,
+"heard": "Number 98."
+},
+"num_98_q": {
+"of": "d3cd92a05e",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.99,
+"heard": "Number 98."
+},
+"num_99_g": {
+"of": "05f08b91e7",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.39,
+"heard": "Number 99!"
+},
+"num_99_q": {
+"of": "e294854a26",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.13,
+"heard": "Number 99"
+},
+"num_9_g": {
+"of": "93fd27ad11",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.11,
+"heard": "Number 9"
+},
+"num_9_q": {
+"of": "2fc518a32f",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.82,
+"heard": "Number nine."
+},
+"offside_0": {
+"of": "95a7db70a3",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.15,
+"heard": "And that's offside."
+},
+"offside_1": {
+"of": "5ad06c232a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.38,
+"heard": "offside.  They were in too early."
+},
+"offside_2": {
+"of": "d73e81880c",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 2.19,
+"heard": "The whistle goes offside."
+},
+"offside_3": {
+"of": "453ed7a3bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.67,
+"heard": "offside by a step or two."
+},
+"offside_4": {
+"of": "97102f9f5c",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.41,
+"heard": "Just a bit too eager, offside."
+},
+"offside_5": {
+"of": "1d6c63fe2d",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.76,
+"heard": "Blown down for offside."
+},
+"offside_6": {
+"of": "cd93d3c4a2",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.79,
+"heard": "and they're offside at the red line."
+},
+"offside_7": {
+"of": "3e51a716ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.5,
+"heard": "That's offside.  Good call."
+},
+"offside_8": {
+"of": "e24ec10443",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.88,
+"heard": "offside and the attack is over."
+},
+"offside_9_f": {
+"of": "b7398612b7",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.75,
+"heard": "She couldn't wait, offside."
+},
+"offside_9_m": {
+"of": "2470c976be",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.64,
+"heard": "He couldn't wait offside."
+},
+"old_rink_0": {
+"of": "6b9bd56965",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.32,
+"heard": "We're at the old rink tonight.  Bring a warm coat."
+},
+"old_rink_1": {
+"of": "7de1fe5453",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.83,
+"heard": "You've got to love these old barns, you can hear everything in here."
+},
+"old_rink_2": {
+"of": "8ceb6a423c",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.26,
+"heard": "the old rink tonight, nobody's had a bad game in this building."
+},
+"one_minute_0": {
+"of": "9160c6c1bc",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.06,
+"heard": "One minute to go!"
+},
+"one_minute_1": {
+"of": "4c1bd851b1",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.35,
+"heard": "We're down to the last minute."
+},
+"one_minute_2": {
+"of": "90f97481cd",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.09,
+"heard": "Final minute now."
+},
+"one_minute_3": {
+"of": "6ffbcb6293",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.55,
+"heard": "Just a minute left on the clock."
+},
+"one_timer_0": {
+"of": "3f7ea060f3",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.87,
+"heard": "One timer!"
+},
+"one_timer_1": {
+"of": "74729d9fd8",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.77,
+"heard": "First time!"
+},
+"one_timer_2": {
+"of": "b159f90810",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.22,
+"heard": "Right off the pass!"
+},
+"one_timer_3": {
+"of": "b744475139",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.3,
+"heard": "Hits it first time!"
+},
+"one_timer_4": {
+"of": "73dadfbedb",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.33,
+"heard": "Swings at the pass!"
+},
+"one_timer_5": {
+"of": "96cd52f641",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.87,
+"heard": "One time!"
+},
+"ot_goal_0_f": {
+"of": "43b4348a43",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 3.15,
+"heard": "She scores, it's over, it's all over."
+},
+"ot_goal_0_m": {
+"of": "1c64366de4",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 3.87,
+"heard": "He scores! It's over! It's all over!"
+},
+"ot_goal_1": {
+"of": "2498a1f27e",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.69,
+"heard": "Scores! They win it in overtime!"
+},
+"ot_goal_2_f": {
+"of": "c11bf6ba44",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.89,
+"heard": "She scores, that's the game."
+},
+"ot_goal_2_m": {
+"of": "7244a8699a",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.92,
+"heard": "He scores! That's the game!"
+},
+"ot_goal_3": {
+"of": "664314c81f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.91,
+"heard": "It's in! They win it! They win it!"
+},
+"ot_goal_4_f": {
+"of": "77f7cf1a51",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.58,
+"heard": "Overtime winner! She scores!"
+},
+"ot_goal_4_m": {
+"of": "d356ba4214",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.36,
+"heard": "Overtime winner, he scores!"
+},
+"ot_start_0": {
+"of": "7bcf2f4338",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.33,
+"heard": "3 on 3.  Next goal wins."
+},
+"ot_start_1": {
+"of": "47d680e900",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.31,
+"heard": "The next goal wins it."
+},
+"ot_start_2": {
+"of": "b19f440599",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.17,
+"heard": "Lots of room out there now.  Next goal wins."
+},
+"ot_start_3": {
+"of": "48d9d56847",
+"alt": 0,
+"right": 0.98,
+"same": 0.54,
+"secs": 2.47,
+"heard": "Sudden death over time, don't blink."
+},
+"out_0": {
+"of": "8843093a63",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.23,
+"heard": "And that one's out of play."
+},
+"out_1": {
+"of": "c7277a2614",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.94,
+"heard": "up and over the glass."
+},
+"out_2": {
+"of": "3e98c5794e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.26,
+"heard": "Into the seats, somebody's got a souvenir."
+},
+"out_3": {
+"of": "86a8c87a11",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.16,
+"heard": "out of the rink, we'll need another ball."
+},
+"out_4": {
+"of": "3bda2f4024",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.01,
+"heard": "That one's gone?"
+},
+"out_5": {
+"of": "0c9d995676",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.36,
+"heard": "over the boards, and there's the whistle."
+},
+"overtime_0": {
+"of": "fb588c50eb",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.44,
+"heard": "We're going to overtime!"
+},
+"overtime_1": {
+"of": "2334c69b61",
+"alt": 0,
+"right": 0.98,
+"same": 0.48,
+"secs": 2.09,
+"heard": "It's not over yet! Over time!"
+},
+"overtime_2": {
+"of": "dfe1889d8c",
+"alt": 0,
+"right": 0.99,
+"same": 0.65,
+"secs": 2.91,
+"heard": "Nothing's settled. We're going to overtime!"
+},
+"overtime_3": {
+"of": "e18cf24fe0",
+"alt": 0,
+"right": 0.99,
+"same": 0.56,
+"secs": 2.76,
+"heard": "tied after two halves over time it is"
+},
+"overtime_4": {
+"of": "dbf442158f",
+"alt": 0,
+"right": 0.99,
+"same": 0.52,
+"secs": 2.71,
+"heard": "Free broom ball, everybody! It's overtime!"
+},
+"own_end_0": {
+"of": "0bc967794e",
+"alt": 0,
+"right": 1.0,
+"same": 0.68,
+"secs": 1.61,
+"heard": "starting it up from their own end."
+},
+"own_end_1": {
+"of": "06b1473d7a",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.07,
+"heard": "Bringing it out now."
+},
+"own_end_2": {
+"of": "ba2e6e89cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.54,
+"heard": "They set it up from the back."
+},
+"own_end_3": {
+"of": "01a16ab2f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.92,
+"heard": "Looking up the rink?"
+},
+"own_end_4": {
+"of": "d9277317aa",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.78,
+"heard": "Taking a look, taking some time."
+},
+"own_end_5": {
+"of": "16b7dc41d2",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.23,
+"heard": "back in their own end to start it over."
+},
+"own_end_6": {
+"of": "4268dfed08",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.0,
+"heard": "Nobody open yet."
+},
+"own_end_7": {
+"of": "4dfe24d7b9",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.08,
+"heard": "Room to run here."
+},
+"own_end_8": {
+"of": "1d9ba183af",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 0.8,
+"heard": "Out they come!"
+},
+"own_end_9": {
+"of": "59c42af243",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.49,
+"heard": "starting again from the back."
+},
+"own_goal_0": {
+"of": "85f0fcc9a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.72,
+"heard": "Oh no, it's in their own net!"
+},
+"own_goal_1": {
+"of": "1ed179dfa5",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.36,
+"heard": "they put it in their own net"
+},
+"own_goal_2": {
+"of": "0d74d11ccc",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.72,
+"heard": "that went in off the wrong team."
+},
+"pass_0": {
+"of": "d7fe05aaf5",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.99,
+"heard": "Nice pass."
+},
+"pass_1": {
+"of": "9ac4155aa3",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.79,
+"heard": "Good pass."
+},
+"pass_10": {
+"of": "08be969d63",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.33,
+"heard": "back the other way with it"
+},
+"pass_2": {
+"of": "4c1537ee01",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.07,
+"heard": "right on the broom!"
+},
+"pass_3": {
+"of": "9892870cc1",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.0,
+"heard": "Moves it along!"
+},
+"pass_4": {
+"of": "639c723319",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.16,
+"heard": "across the ice."
+},
+"pass_5": {
+"of": "a255cfb198",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.24,
+"heard": "Over to the far side."
+},
+"pass_6": {
+"of": "0f3c89ff8b",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.8,
+"heard": "Quick pass."
+},
+"pass_7": {
+"of": "2b884a5dda",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.13,
+"heard": "Finds the open player."
+},
+"pass_8": {
+"of": "cee0ce0a7e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.08,
+"heard": "Pretty passing here."
+},
+"pass_9": {
+"of": "c76e7b7c05",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.28,
+"heard": "Slides it across."
+},
+"pen_boarding_0": {
+"of": "33ea9ac725",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.16,
+"heard": "Two minutes for boarding."
+},
+"pen_boarding_1": {
+"of": "115f781461",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.97,
+"heard": "That's boarding."
+},
+"pen_boarding_2": {
+"of": "93aa6079c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.4,
+"heard": "Too hard into the boards.  That's a penalty."
+},
+"pen_boarding_3": {
+"of": "f87b1e109d",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.17,
+"heard": "Boarding is the call."
+},
+"pen_fighting_0": {
+"of": "fd33632c28",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.41,
+"heard": "five minutes each for fighting."
+},
+"pen_fighting_1": {
+"of": "11ba31daef",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.27,
+"heard": "They'll both sit for fighting."
+},
+"pen_fighting_2": {
+"of": "ee204a1cfb",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.04,
+"heard": "Off they go, five minutes each."
+},
+"pen_from_behind_0": {
+"of": "fa6818e01e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.15,
+"heard": "hit from behind.  That's a penalty."
+},
+"pen_from_behind_1": {
+"of": "ab9ec75bba",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.27,
+"heard": "You can't hit from behind."
+},
+"pen_from_behind_2_f": {
+"of": "4ebfc59005",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.61,
+"heard": "A check from behind, and off she goes."
+},
+"pen_from_behind_2_m": {
+"of": "0d83dabc0f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.67,
+"heard": "A check from behind, and off he goes."
+},
+"pen_from_behind_3": {
+"of": "34f3370138",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.2,
+"heard": "from behind. That's a dangerous play."
+},
+"pen_goalie_hit_0": {
+"of": "ef298a844b",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.07,
+"heard": "You can't hit the goalie."
+},
+"pen_goalie_hit_1_f": {
+"of": "2ff0eb83bc",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.19,
+"heard": "She ran over the goalie.  That's a major."
+},
+"pen_goalie_hit_1_m": {
+"of": "df13aa4957",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.08,
+"heard": "He ran over the goalie.  That's a major."
+},
+"pen_goalie_hit_2": {
+"of": "782890f213",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.64,
+"heard": "Five minutes for hitting the goalie."
+},
+"pen_goalie_hit_3": {
+"of": "03d59e1667",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.59,
+"heard": "You leave the goalie alone, that's a big penalty."
+},
+"pen_high_broom_0": {
+"of": "12fbdb72cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.13,
+"heard": "The broom was too high."
+},
+"pen_high_broom_1": {
+"of": "2fd763ff59",
+"alt": 0,
+"right": 1.0,
+"same": 0.67,
+"secs": 2.05,
+"heard": "High broom, that's two minutes."
+},
+"pen_high_broom_2": {
+"of": "e3954b5f30",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.3,
+"heard": "got to keep that broom down."
+},
+"pen_high_broom_3": {
+"of": "0a49dea5d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.73,
+"heard": "High Broom is the call."
+},
+"pen_interference_0": {
+"of": "e1d4623fa8",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.55,
+"heard": "Two minutes for interference."
+},
+"pen_interference_1_f": {
+"of": "4b395eeae9",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.45,
+"heard": "That's interference.  She didn't have the ball."
+},
+"pen_interference_1_m": {
+"of": "3125f4fd1c",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.11,
+"heard": "That's interference, he didn't have the ball."
+},
+"pen_interference_2": {
+"of": "f89c289bd7",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.32,
+"heard": "Interference is the call."
+},
+"pen_interference_3_f": {
+"of": "140f2da2a5",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.74,
+"heard": "You can't hit her without the ball.  Interference."
+},
+"pen_interference_3_m": {
+"of": "32b64e416d",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.73,
+"heard": "You can't hit him without the ball.  Interference."
+},
+"pen_ref_hit_0_f": {
+"of": "24222eaf29",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.58,
+"heard": "She hit the referee.  She's out of the game."
+},
+"pen_ref_hit_0_m": {
+"of": "d8598b2881",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.31,
+"heard": "He hit the referee, he's out of the game."
+},
+"pen_ref_hit_1_f": {
+"of": "82bcde2646",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.17,
+"heard": "You can't touch the referee. She's gone."
+},
+"pen_ref_hit_1_m": {
+"of": "30404f450f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.2,
+"heard": "You can't touch the referee, he's gone."
+},
+"pen_ref_hit_2_f": {
+"of": "036596b968",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.79,
+"heard": "That's the end of her night.  You don't hit the referee."
+},
+"pen_ref_hit_2_m": {
+"of": "8f8c141809",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.6,
+"heard": "That's the end of his night.  You don't hit the referee."
+},
+"pen_roughing_0": {
+"of": "85b500ad18",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.3,
+"heard": "Two minutes for roughing."
+},
+"pen_roughing_1": {
+"of": "39dadb98ba",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.78,
+"heard": "That's roughing."
+},
+"pen_roughing_2": {
+"of": "e5ff583d21",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.71,
+"heard": "A little too rough for the referee."
+},
+"pen_roughing_3": {
+"of": "9563f20644",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.08,
+"heard": "Roughing is the call."
+},
+"pen_tripping_0": {
+"of": "50f69cd8a9",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.09,
+"heard": "Two minutes for tripping."
+},
+"pen_tripping_1": {
+"of": "e207eccb98",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.88,
+"heard": "That's tripping."
+},
+"pen_tripping_2": {
+"of": "d89f353184",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.23,
+"heard": "Took the feet right out.  Tripping."
+},
+"pen_tripping_3": {
+"of": "af98f6ed2f",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.15,
+"heard": "Tripping is the call."
+},
+"penalty_shot_0": {
+"of": "6e467f32f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.13,
+"heard": "It's a penalty shot!"
+},
+"penalty_shot_1": {
+"of": "2bddfaa22a",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 3.6,
+"heard": "We've got a penalty shot, one player, one goalie."
+},
+"penalty_shot_2": {
+"of": "233d13c230",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.45,
+"heard": "A penalty shot, everybody's standing up!"
+},
+"penalty_shot_3": {
+"of": "6530c338ab",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.63,
+"heard": "Penalty shot! It doesn't get better than this!"
+},
+"pinned_0": {
+"of": "c7a3a74d70",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.06,
+"heard": "They can't get it out."
+},
+"pinned_1": {
+"of": "4edba43614",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.3,
+"heard": "They're pinned in their own end."
+},
+"pinned_2": {
+"of": "d0facda8d5",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.46,
+"heard": "All kinds of pressure here."
+},
+"pinned_3": {
+"of": "d0ee3fe3de",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.89,
+"heard": "They've been hemmed in for a while now."
+},
+"pinned_4": {
+"of": "aa192a65f2",
+"alt": 0,
+"right": 0.96,
+"same": 0.6,
+"secs": 1.5,
+"heard": "The defense is getting tired."
+},
+"pinned_5": {
+"of": "fe78ad2efb",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.2,
+"heard": "They need to clear this."
+},
+"pinned_6": {
+"of": "24f7a733fa",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.49,
+"heard": "Wave after wave now!"
+},
+"pinned_7": {
+"of": "4f3b8c61cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.95,
+"heard": "They just keep coming."
+},
+"post_0": {
+"of": "e2c41b62c3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.96,
+"heard": "Off the post!"
+},
+"post_1": {
+"of": "e22d30ee9f",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.97,
+"heard": "Off the iron!"
+},
+"post_2": {
+"of": "6e9b1b23fc",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.31,
+"heard": "Oh, it hit the post!"
+},
+"post_3": {
+"of": "35c29c23f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.39,
+"heard": "rings it off the post."
+},
+"post_4": {
+"of": "6972b4cf00",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.29,
+"heard": "The post! Oh, that was close!"
+},
+"post_5_f": {
+"of": "94663342a1",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.14,
+"heard": "She hit the post so close."
+},
+"post_5_m": {
+"of": "ec0eaa731b",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.18,
+"heard": "He hit the post so close!"
+},
+"post_6": {
+"of": "0923c2f21b",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.29,
+"heard": "THAT CLOSE TO A GOAL?!"
+},
+"post_7": {
+"of": "b6f0e20958",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.71,
+"heard": "Clang, off the post."
+},
+"power_play_0": {
+"of": "8cdeb9249e",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.34,
+"heard": "They'll have an extra player for the next two minutes."
+},
+"power_play_1": {
+"of": "546e39ea55",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.18,
+"heard": "A good chance here with a player in the box."
+},
+"power_play_2": {
+"of": "8aafd620b0",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.51,
+"heard": "and they'll be a player short."
+},
+"power_play_3": {
+"of": "15a27701ad",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.19,
+"heard": "Now let's see what they do with the extra room."
+},
+"power_play_4": {
+"of": "c03eb425bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.68,
+"heard": "This is a big chance for them."
+},
+"power_play_5": {
+"of": "dcde355379",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.3,
+"heard": "Somebody's going to be busy the next two minutes."
+},
+"punch_0": {
+"of": "51c9ab3dc1",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.72,
+"heard": "A big right hand!"
+},
+"punch_1": {
+"of": "6f05b142a3",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.31,
+"heard": "Oh, that one landed!"
+},
+"punch_2": {
+"of": "09daf4f76b",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.68,
+"heard": "and another."
+},
+"punch_3_f": {
+"of": "9a132ceb91",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.66,
+"heard": "She got her with that one!"
+},
+"punch_3_m": {
+"of": "d23c92e2e3",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.26,
+"heard": "He got him with that one!"
+},
+"punch_4": {
+"of": "f9995fd9ec",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.94,
+"heard": "Ooh, right on the chin!"
+},
+"punch_5": {
+"of": "9ed6bb9a7d",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.14,
+"heard": "They're both throwing."
+},
+"replay_call_0": {
+"of": "d9bd8b636f",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.46,
+"heard": "Let's see what the referee saw."
+},
+"replay_call_1": {
+"of": "72eb9d05b3",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.89,
+"heard": "Here's another look."
+},
+"replay_call_2": {
+"of": "23c37e28fe",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.26,
+"heard": "You can see it right there."
+},
+"replay_call_3": {
+"of": "b5c52a4601",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.54,
+"heard": "There it is.  Good call."
+},
+"replay_call_4": {
+"of": "2a2637a75a",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.97,
+"heard": "Let's have a look at it."
+},
+"replay_call_5": {
+"of": "7635674968",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.06,
+"heard": "Watch this closely."
+},
+"replay_call_6": {
+"of": "e460aed829",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.79,
+"heard": "Yes, that's the right call."
+},
+"replay_goal_0": {
+"of": "2b2a064f64",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.27,
+"heard": "Let's have another look at that."
+},
+"replay_goal_1": {
+"of": "fc4abc33bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.25,
+"heard": "Let's see that one again."
+},
+"replay_goal_2": {
+"of": "a6a280c054",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.99,
+"heard": "Here it is again."
+},
+"replay_goal_3": {
+"of": "20a2c54fc2",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.66,
+"heard": "Watch this.  Just perfect."
+},
+"replay_goal_4": {
+"of": "0c011a07ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.87,
+"heard": "One more time, what a goal."
+},
+"replay_goal_5": {
+"of": "aeeb32d032",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.41,
+"heard": "Look at that, the goalie had no chance."
+},
+"replay_goal_6": {
+"of": "d3af8152bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.49,
+"heard": "Watch how this one goes in."
+},
+"replay_goal_7": {
+"of": "8898a5a03e",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.79,
+"heard": "From another angle, it looks even better."
+},
+"replay_goal_8_f": {
+"of": "4686ef9178",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.12,
+"heard": "Look at the room she had."
+},
+"replay_goal_8_m": {
+"of": "87283bfc27",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.26,
+"heard": "Look at the room he had."
+},
+"replay_goal_9": {
+"of": "c2b99c9ec2",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.97,
+"heard": "There's the shot, and that's that."
+},
+"replay_hit_0": {
+"of": "af6b9d71d0",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 1.14,
+"heard": "Oh, that had to hurt."
+},
+"replay_hit_1": {
+"of": "0facc8b9b1",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.61,
+"heard": "Here it is again.  Ouch."
+},
+"replay_hit_2": {
+"of": "a2110021a4",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.69,
+"heard": "Let's look at that one again if you dare."
+},
+"replay_hit_3": {
+"of": "1d146371a2",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.42,
+"heard": "That's a hard way to go down."
+},
+"replay_hit_4": {
+"of": "b42af023ed",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.44,
+"heard": "You feel that one just watching it?"
+},
+"replay_save_0": {
+"of": "41b96852b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.25,
+"heard": "Look at this save again."
+},
+"replay_save_1": {
+"of": "424dbd78f3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.02,
+"heard": "How do you get to that?"
+},
+"replay_save_2": {
+"of": "730c7d973f",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 1.03,
+"heard": "Watch the goalie here."
+},
+"replay_save_3": {
+"of": "37cd0a2318",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.7,
+"heard": "Let's see that stop one more time."
+},
+"replay_save_4": {
+"of": "23030b2517",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.39,
+"heard": "Just look at that reach."
+},
+"replay_save_5": {
+"of": "1c7a355144",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.93,
+"heard": "That's a goal nine times out of 10."
+},
+"roof_0": {
+"of": "a0b8b155ce",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.0,
+"heard": "That one hit the roof."
+},
+"roof_1": {
+"of": "1ffe78cd11",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.11,
+"heard": "off the roof.  There's the whistle."
+},
+"roof_2": {
+"of": "bc3cfeaeb1",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.62,
+"heard": "straight up and into the rafters."
+},
+"roof_3_f": {
+"of": "58c5fe1afe",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.7,
+"heard": "She almost put that one through the roof."
+},
+"roof_3_m": {
+"of": "5ed7f10bd7",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.55,
+"heard": "He almost put that one through the roof."
+},
+"save_0": {
+"of": "3840af4bb5",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.12,
+"heard": "The goalie has it."
+},
+"save_1": {
+"of": "0b8c70d6dd",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.61,
+"heard": "Stopped."
+},
+"save_10": {
+"of": "8a383af773",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.16,
+"heard": "Saw it all the way."
+},
+"save_11": {
+"of": "916717872b",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.02,
+"heard": "Not this time."
+},
+"save_12": {
+"of": "38bf5037ca",
+"alt": 0,
+"right": 0.98,
+"same": 0.61,
+"secs": 1.46,
+"heard": "Locked away by the goalie."
+},
+"save_13": {
+"of": "768ec0e53d",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.08,
+"heard": "handled nicely."
+},
+"save_2": {
+"of": "30cd42a543",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.9,
+"heard": "Easy save."
+},
+"save_3": {
+"of": "c762660904",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.1,
+"heard": "right at the goalie."
+},
+"save_4": {
+"of": "33c37755bd",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 0.86,
+"heard": "Turned Away"
+},
+"save_5": {
+"of": "13dc7244a6",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.64,
+"heard": "Kicked out."
+},
+"save_6": {
+"of": "9f19d63545",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.43,
+"heard": "No trouble with that one!"
+},
+"save_7": {
+"of": "1104967e34",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.92,
+"heard": "Good stop."
+},
+"save_8": {
+"of": "4c728ac220",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.34,
+"heard": "the goalie was ready for it"
+},
+"save_9": {
+"of": "2dd46c3319",
+"alt": 0,
+"right": 0.87,
+"same": 0.57,
+"secs": 1.07,
+"heard": "Steer to side."
+},
+"score_0_0": {
+"of": "5d6a96a0c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.23,
+"heard": "No score so far."
+},
+"score_1_0": {
+"of": "724246898d",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.85,
+"heard": "It's one nothing."
+},
+"score_1_1": {
+"of": "c6786f0780",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.02,
+"heard": "We're tied at one."
+},
+"score_2_0": {
+"of": "3b9b9da0a8",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.9,
+"heard": "It's 2-0."
+},
+"score_2_1": {
+"of": "ad886d25ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.93,
+"heard": "It's 2 to 1."
+},
+"score_2_2": {
+"of": "7c84b6a1c5",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.06,
+"heard": "We're tied at two."
+},
+"score_3_0": {
+"of": "0c1a674597",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.9,
+"heard": "It's three nothing."
+},
+"score_3_1": {
+"of": "df1b5a81b2",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.89,
+"heard": "It's three to one."
+},
+"score_3_2": {
+"of": "a2e74871da",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.0,
+"heard": "It's three to two."
+},
+"score_3_3": {
+"of": "4db59daaba",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.16,
+"heard": "We're tied at 3."
+},
+"score_4_0": {
+"of": "74d13190ff",
+"alt": 0,
+"right": 0.97,
+"same": 0.44,
+"secs": 0.99,
+"heard": "It's for nothing."
+},
+"score_4_1": {
+"of": "e22f32370d",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.93,
+"heard": "It's four to one."
+},
+"score_4_2": {
+"of": "28d3d5738d",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.92,
+"heard": "It's four to two."
+},
+"score_4_3": {
+"of": "77c4632cc4",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 1.03,
+"heard": "It's 4 to 3."
+},
+"score_4_4": {
+"of": "de50f8fdc7",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.99,
+"heard": "We're tied at 4."
+},
+"score_5_0": {
+"of": "c4b31bc6f4",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.05,
+"heard": "It's 5-0."
+},
+"score_5_1": {
+"of": "1073a6f3c3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.17,
+"heard": "It's 5 to 1."
+},
+"score_5_2": {
+"of": "43aab19432",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.94,
+"heard": "It's five to two."
+},
+"score_5_3": {
+"of": "4ef9481686",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.1,
+"heard": "It's five to three."
+},
+"score_5_4": {
+"of": "04d5e0358a",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.17,
+"heard": "It's 5 to 4."
+},
+"score_5_5": {
+"of": "759a855f00",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.09,
+"heard": "were tied at five."
+},
+"score_6_0": {
+"of": "c895816ae4",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.95,
+"heard": "It's 6-nothing."
+},
+"score_6_1": {
+"of": "9f2f9417c6",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.07,
+"heard": "It's 6 to 1."
+},
+"score_6_2": {
+"of": "eb76ac8d08",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.07,
+"heard": "It's 6 to 2."
+},
+"score_6_3": {
+"of": "709fd2e7e6",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.96,
+"heard": "It's six to three."
+},
+"score_6_4": {
+"of": "afc41993e0",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.95,
+"heard": "It's 6 to 4."
+},
+"score_6_5": {
+"of": "d641279d63",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.1,
+"heard": "It's 6 to 5."
+},
+"score_6_6": {
+"of": "a441b216ba",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.03,
+"heard": "were tied at 6."
+},
+"score_7_0": {
+"of": "042590219e",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.91,
+"heard": "It's 7-0."
+},
+"score_7_1": {
+"of": "806b063cfe",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.95,
+"heard": "It's 7 to 1."
+},
+"score_7_2": {
+"of": "67d96bc977",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.13,
+"heard": "It's seven to two."
+},
+"score_7_3": {
+"of": "f4ad5d8e0a",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.99,
+"heard": "It's 7 to 3."
+},
+"score_7_4": {
+"of": "f2d364968c",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.99,
+"heard": "It's 7 to 4."
+},
+"score_7_5": {
+"of": "92d7a7bb17",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.06,
+"heard": "It's 7 to 5."
+},
+"score_7_6": {
+"of": "32a009c9e9",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.12,
+"heard": "It's 7 to 6."
+},
+"score_7_7": {
+"of": "899cb2d60b",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.13,
+"heard": "were tied at seven."
+},
+"score_8_0": {
+"of": "8bd2bb085f",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 1.05,
+"heard": "It's 8-nothing."
+},
+"score_8_1": {
+"of": "ca6902969b",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.85,
+"heard": "It's 8 to 1."
+},
+"score_8_2": {
+"of": "675941524c",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.01,
+"heard": "It's 8 to 2."
+},
+"score_8_3": {
+"of": "b9a2339f87",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 0.91,
+"heard": "It's eight to three."
+},
+"score_8_4": {
+"of": "cdfe79a695",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.05,
+"heard": "It's 8 to 4."
+},
+"score_8_5": {
+"of": "fdeccc2d03",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.05,
+"heard": "It's eight to five."
+},
+"score_8_6": {
+"of": "5798133550",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.57,
+"heard": "It's 8 to 6."
+},
+"score_8_7": {
+"of": "45ed7d8041",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.94,
+"heard": "It's eight to seven."
+},
+"score_9_0": {
+"of": "6ef6dcfd72",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.92,
+"heard": "It's nine-nothing."
+},
+"score_9_1": {
+"of": "b5fb9c6fa4",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.03,
+"heard": "It's 9 to 1."
+},
+"score_9_2": {
+"of": "b330b9e3c0",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.0,
+"heard": "It's 9 to 2."
+},
+"score_9_3": {
+"of": "00e563fe8f",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.08,
+"heard": "It's 9 to 3."
+},
+"score_9_4": {
+"of": "51f5a2f4e2",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.88,
+"heard": "It's 9 to 4."
+},
+"score_9_5": {
+"of": "9526bae868",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.1,
+"heard": "It's 9 to 5."
+},
+"score_9_6": {
+"of": "6349721548",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.02,
+"heard": "It's 9 to 6."
+},
+"score_9_7": {
+"of": "bde727616a",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.0,
+"heard": "It's 9 to 7."
+},
+"score_9_8": {
+"of": "29445bc0b5",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.07,
+"heard": "It's 9 to 8."
+},
+"second_0": {
+"of": "812e9e4f79",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.12,
+"heard": "That's two tonight."
+},
+"second_1": {
+"of": "f5c873cd9f",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.78,
+"heard": "The second goal of the night for that player."
+},
+"second_2": {
+"of": "1bf35d0e0d",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 2.3,
+"heard": "Two goals already.  What a game."
+},
+"second_3": {
+"of": "7ade03d15d",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.1,
+"heard": "And that's number two."
+},
+"second_half_0": {
+"of": "3dac213bd7",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.32,
+"heard": "We're back for the second half."
+},
+"second_half_1": {
+"of": "5af7fcfab6",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.52,
+"heard": "Here we go with the second half."
+},
+"second_half_2": {
+"of": "392e0a2086",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 2.62,
+"heard": "The teams have switched ends, second half coming up."
+},
+"second_half_3": {
+"of": "23b02d5cbb",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.63,
+"heard": "Second half. Let's see who wants it more."
+},
+"second_half_4": {
+"of": "5e7fc5fbb1",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.54,
+"heard": "and we're ready for the second half."
+},
+"shot_0": {
+"of": "d499adc4f6",
+"alt": 0,
+"right": 1.0,
+"same": 0.3,
+"secs": 0.7,
+"heard": "SHOOTS!"
+},
+"shot_10": {
+"of": "de9f8004ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 0.93,
+"heard": "on goal."
+},
+"shot_11": {
+"of": "3046ede136",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.91,
+"heard": "A quick shot!"
+},
+"shot_1_f": {
+"of": "d4866b1f77",
+"alt": 0,
+"right": 1.0,
+"same": 0.22,
+"secs": 0.73,
+"heard": "she shoots"
+},
+"shot_1_m": {
+"of": "1609773a6c",
+"alt": 0,
+"right": 1.0,
+"same": 0.29,
+"secs": 0.78,
+"heard": "He shoots!"
+},
+"shot_2": {
+"of": "8f9c50a732",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.97,
+"heard": "Let's it go!"
+},
+"shot_3": {
+"of": "6976702bbc",
+"alt": 0,
+"right": 1.0,
+"same": 0.34,
+"secs": 0.53,
+"heard": "fires"
+},
+"shot_4": {
+"of": "230f095207",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.72,
+"heard": "A shot!"
+},
+"shot_5": {
+"of": "aa25eb7096",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 0.64,
+"heard": "Rips it!"
+},
+"shot_6": {
+"of": "7688d2f350",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.88,
+"heard": "Here's the shot!"
+},
+"shot_7": {
+"of": "af24a39126",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.06,
+"heard": "Let it fly!"
+},
+"shot_8": {
+"of": "ea781c30ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.87,
+"heard": "takes the shot"
+},
+"shot_9": {
+"of": "32ba4fb5da",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.66,
+"heard": "BLASTS IT!"
+},
+"shot_over_0": {
+"of": "57969ddd9c",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.37,
+"heard": "And the goalie wins that one."
+},
+"shot_over_1": {
+"of": "f774182ae9",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.55,
+"heard": "No goal on the penalty shot."
+},
+"shot_over_2": {
+"of": "7c1afba4d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.32,
+"heard": "Couldn't do it, no goal."
+},
+"shot_over_3": {
+"of": "1f8ae4713f",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.47,
+"heard": "Stopped, the penalty shot is no good."
+},
+"slick_0": {
+"of": "cb4a551860",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.91,
+"heard": "The ice is slippery tonight, watch for some spills."
+},
+"slick_1": {
+"of": "166400ea8d",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 3.33,
+"heard": "It's a slick sheet of ice out there, footing will be a problem."
+},
+"slick_2": {
+"of": "a9fcb67844",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.7,
+"heard": "Not much grip on that ice tonight."
+},
+"slick_3": {
+"of": "72e3b1cfcd",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 3.46,
+"heard": "They'll have to watch their feet tonight.  That ice is greasy."
+},
+"slip_0_f": {
+"of": "dfe4e865ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.46,
+"heard": "Oh, lost her footing."
+},
+"slip_0_m": {
+"of": "411d8bd729",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.22,
+"heard": "Oh, lost his footing."
+},
+"slip_1_f": {
+"of": "c69a8e43e1",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.68,
+"heard": "Slips, and down she goes."
+},
+"slip_1_m": {
+"of": "4829711ec3",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.84,
+"heard": "Slips, and down he goes."
+},
+"slip_2": {
+"of": "afbd8862c2",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.35,
+"heard": "a little slippery out there."
+},
+"slip_3": {
+"of": "ba807f9d58",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.75,
+"heard": "Whoops.  Down on the ice."
+},
+"slip_4_f": {
+"of": "8ce55e22cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.33,
+"heard": "Nobody touched her, just fell over."
+},
+"slip_4_m": {
+"of": "da99143551",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.22,
+"heard": "Nobody touched him, just fell over."
+},
+"slip_5": {
+"of": "b9b9583edb",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.67,
+"heard": "That'll be embarrassing on the replay."
+},
+"slip_6": {
+"of": "6d5d734351",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.34,
+"heard": "The ice wins that one."
+},
+"slip_7": {
+"of": "63c89d822e",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.8,
+"heard": "Lost an edge?  Well, a shoe."
+},
+"steal_0": {
+"of": "46c0f45207",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 0.99,
+"heard": "Knocked away!"
+},
+"steal_1": {
+"of": "09878db8bf",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.67,
+"heard": "Stolen!"
+},
+"steal_10": {
+"of": "8d34a6ddf7",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.33,
+"heard": "Stripped of the ball."
+},
+"steal_11": {
+"of": "00bd5b650d",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 0.66,
+"heard": "BROKEN UP!"
+},
+"steal_12": {
+"of": "f0e691a611",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.4,
+"heard": "reads it all the way."
+},
+"steal_13": {
+"of": "96dd640ee0",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.05,
+"heard": "and they take it back."
+},
+"steal_2": {
+"of": "5e29ddc2ae",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.69,
+"heard": "PICKED OFF!"
+},
+"steal_3": {
+"of": "e71af68f4c",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.5,
+"heard": "takes it right off the broom."
+},
+"steal_4": {
+"of": "142fba936a",
+"alt": 0,
+"right": 0.94,
+"same": 0.52,
+"secs": 1.1,
+"heard": "Good defense there."
+},
+"steal_5": {
+"of": "d8fc3539f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.97,
+"heard": "Pokes it loose!"
+},
+"steal_6": {
+"of": "87a606e811",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.33,
+"heard": "And that's a turnover."
+},
+"steal_7": {
+"of": "47cf38d8a9",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.92,
+"heard": "Gives it away!"
+},
+"steal_8": {
+"of": "44d8891b3a",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 3.57,
+"heard": "Good stick work, good broom work, I should say."
+},
+"steal_9": {
+"of": "cae2bbeff6",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.84,
+"heard": "Lost it!"
+},
+"tie_it_0": {
+"of": "a3e45b6af5",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.29,
+"heard": "and we're all tied up!"
+},
+"tie_it_1": {
+"of": "aab4ef3549",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.2,
+"heard": "It's a tie game!"
+},
+"tie_it_2": {
+"of": "d9391b980d",
+"alt": 0,
+"right": 1.0,
+"same": 0.39,
+"secs": 0.99,
+"heard": "They've tied it!"
+},
+"tie_it_3": {
+"of": "f796d13d73",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.5,
+"heard": "We are all even."
+},
+"tie_it_4": {
+"of": "b3ac6ca71c",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.95,
+"heard": "Would you believe it? It's tied!"
+},
+"tie_it_5": {
+"of": "3b8cc3314f",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.47,
+"heard": "ALL SQUARE AGAIN!"
+},
+"tip_0": {
+"of": "e5bfacf793",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.97,
+"heard": "Tipped in front!"
+},
+"tip_1": {
+"of": "c7f099d26d",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.06,
+"heard": "It's deflected!"
+},
+"tip_2": {
+"of": "abef7674b5",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.46,
+"heard": "Got a piece of it in front!"
+},
+"tip_3": {
+"of": "f06260d7f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 0.93,
+"heard": "Redirected!"
+},
+"welcome_0": {
+"of": "cb0a35d5f3",
+"alt": 0,
+"right": 0.99,
+"same": 0.61,
+"secs": 2.98,
+"heard": "Good evening, everybody, and welcome to Broom Ball."
+},
+"welcome_1": {
+"of": "a41f6ff631",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 2.91,
+"heard": "Hello everyone, and welcome to tonight's game."
+},
+"welcome_2": {
+"of": "84f7b54611",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 3.42,
+"heard": "Good evening and thanks for joining us.  It's game night."
+},
+"welcome_3": {
+"of": "0d7886678f",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.88,
+"heard": "Welcome to The Rink, everybody.  We've got a good one for you tonight."
+},
+"welcome_4": {
+"of": "a396a7346e",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.52,
+"heard": "It's a great night for Broomball and we're glad you're here."
+},
+"welcome_5": {
+"of": "b19e5be952",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 4.47,
+"heard": "Hello again everybody, the brooms are ready, the ice is ready, and so are we."
+},
+"welcome_6": {
+"of": "88d1a10369",
+"alt": 0,
+"right": 1.0,
+"same": 0.67,
+"secs": 3.8,
+"heard": "Welcome in folks, two good teams tonight,  and it should be a dandy."
+},
+"welcome_7": {
+"of": "e2d76f831b",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 3.78,
+"heard": "Good evening, Broomball fans.  Settle in.  This should be a good one."
+},
+"wide_0": {
+"of": "5a4cab4d87",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.03,
+"heard": "Just wide."
+},
+"wide_1": {
+"of": "8deeb89802",
+"alt": 0,
+"right": 1.0,
+"same": 0.37,
+"secs": 0.85,
+"heard": "Misses the net."
+},
+"wide_2": {
+"of": "cc33f59fd0",
+"alt": 0,
+"right": 0.97,
+"same": 0.56,
+"secs": 1.16,
+"heard": "Wide of the goals."
+},
+"wide_3": {
+"of": "219415f797",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.11,
+"heard": "Oh, just missed it!"
+},
+"wide_4": {
+"of": "c348c1c253",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.02,
+"heard": "high and wide."
+},
+"wide_5": {
+"of": "d7fb8e9419",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.06,
+"heard": "Not far off."
+},
+"wide_6": {
+"of": "62b66afc58",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.98,
+"heard": "Couldn't hit the net."
+},
+"wide_7": {
+"of": "ef0e9c6508",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.41,
+"heard": "That one was close."
+},
+"wide_8": {
+"of": "8464dbd12b",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.77,
+"heard": "off-target."
+},
+"wide_9": {
+"of": "89ee4373cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.32,
+"heard": "Missed by Inches."
+},
+"windup_0": {
+"of": "8eddcf9746",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 0.54,
+"heard": "Winds up!"
+},
+"windup_1": {
+"of": "2c12bb5a3c",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.21,
+"heard": "A BIG WINDUP!"
+},
+"windup_2": {
+"of": "17d29d8c4a",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.27,
+"heard": "Here's the big swing!"
+},
+"windup_3": {
+"of": "7f0751a96b",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.69,
+"heard": "Loading up."
+},
+"windup_4": {
+"of": "28284ecd3d",
+"alt": 0,
+"right": 0.96,
+"same": 0.49,
+"secs": 0.87,
+"heard": "Lookin' to shoot."
+},
+"windup_5": {
+"of": "46d0489675",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.37,
+"heard": "winding up for a big one."
+}
+}

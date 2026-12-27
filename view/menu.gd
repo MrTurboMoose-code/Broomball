@@ -905,6 +905,7 @@ func _settings() -> void:
 		loud.append([n, "%d%%" % n if n > 0 else t.no])
 	var quiet := [[0, t.no], [25, "25%"], [50, "50%"], [75, "75%"], [100, "100%"]]
 	_pick(t.volume, "volume", loud, func() -> void: main.sounds.set_volume(main.opt.volume, main.opt.crowd))
+	_pick(t.announcer, "announcer", [["all", t.announcer_all], ["big", t.announcer_big], ["off", t.no]], func() -> void: main.announcer.set_how(main.opt.announcer))
 	_pick(t.crowd, "crowd", quiet, func() -> void: main.sounds.set_volume(main.opt.volume, main.opt.crowd))
 	_pick(t.music, "music", quiet, func() -> void: main.sounds.set_music(main.opt.music))
 	_pick(t.injuries, "injuries", [[true, t.yes], [false, t.no]])
