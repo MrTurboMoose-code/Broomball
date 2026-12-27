@@ -57,7 +57,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -362,6 +362,19 @@ func _look_from() -> void:
 		sim.m.place_refs(sim)
 
 
+## A club that only has a women's team isn't there to pick for men's and mixed games.
+func plays(k: int) -> bool:
+	return teams[k].get("only", opt.league) == opt.league
+
+
+## After a change: both picked teams really play in this kind of game, and with `two` they aren't the same one.
+func fit_teams(two: bool) -> void:
+	while not plays(opt.team):
+		opt.team = (int(opt.team) + 1) % teams.size()
+	while not plays(opt.foe) or two and opt.foe == opt.team:
+		opt.foe = (int(opt.foe) + 1) % teams.size()
+
+
 ## Men's, women's or mixed, for two teams from the list. The clubs have all three. A team somebody made is what's on it, and
 ## a men's team against a women's team is a mixed game too. A single player of your own on a club's team doesn't change it.
 func league_of(home: int, away: int) -> String:
@@ -408,7 +421,9 @@ func _my_rules() -> Dictionary:
 func where_to(r: Dictionary, home_team := "") -> void:
 	var where: String = opt.place
 	if where == "mix":
-		where = _by_chance(r.mix_place, hash(home_team + "rink") if home_team != "" else randi()) if save_settings else str(rules.place)      # tests always get the same
+		where = str(rules.place)                       # tests always get the same
+		if save_settings:
+			where = _by_chance(r.mix_place, randi()) if home_team == "" else str(rules.home_rink.get(home_team, _by_chance(rules.mix_home, hash(home_team + "rink"))))
 	var kind: String = opt.ice
 	if kind == "mix":
 		kind = _by_chance(r.mix_ice[where], randi()) if save_settings else str(rules.rink)
@@ -460,16 +475,19 @@ func _fill_stands() -> void:
 	hats.seats = arena.taken()
 
 
-## A new season with the team you've picked. Your own team joins the eight that came with the game.
+## A new season with the team you've picked: the eight made-up clubs, or with a local one eight local clubs. Your own team joins the made-up ones.
 ## which = "season" or "cup". A tournament has eight teams, so there one of them stays home.
 func new_season(which := "season") -> void:
-	var list := teams.slice(0, built_in)
+	var list := teams.slice(0, built_in).filter(func(t: Dictionary) -> bool: return t.get("only", opt.league) == opt.league)
 	var mine: Dictionary = teams[opt.team]
 	var own := {}
 	if opt.team >= built_in:
-		list = list.filter(func(t: Dictionary) -> bool: return t.name != mine.name) + [mine]
+		list = list.filter(func(t: Dictionary) -> bool: return t.name != mine.name and (which == "cup" or not t.get("local", false))) + [mine]
 		own = Wardrobe.full(mine)
-	while which == "cup" and list.size() > 8:
+	elif which == "season":
+		var near: bool = mine.get("local", false)
+		list = list.filter(func(t: Dictionary) -> bool: return near == t.get("local", false))
+	while (which == "cup" or own.is_empty()) and list.size() > 8:
 		var k := randi() % list.size()
 		if list[k].name != mine.name:
 			list.remove_at(k)
@@ -705,11 +723,14 @@ func _people_on() -> void:
 	_camera(1.0, true)
 
 
-## Shirt and trim for both teams. If they look too alike, the visitors wear white.
+## Shirt and trim for both teams. If they look too alike, the visitors wear white, or their second colour if the home team is in white.
 static func shirts(home: Dictionary, away: Dictionary) -> Array:
 	var h := Color(home.shirt as String)
 	var a := Color(away.shirt as String)
 	var close := absf(h.r - a.r) + absf(h.g - a.g) + absf(h.b - a.b) < 0.75
+	if close and h.get_luminance() > 0.62:
+		var t := Color(away.trim as String)
+		return [[h, Color(home.trim as String)], [t if absf(h.r - t.r) + absf(h.g - t.g) + absf(h.b - t.b) > 0.75 else Color(0.07, 0.08, 0.10), a]]
 	return [[h, Color(home.trim as String)], [Color(0.95, 0.95, 0.97), a] if close else [a, Color(away.trim as String)]]
 
 
@@ -2011,6 +2032,18 @@ func _wide_enough(eye: Vector3, to: Vector3, least: float) -> float:
 func _under_roof(at: Vector3) -> Vector3:
 	if arena.place == "lake":
 		return at
+	if arena.look.has("roof"):                         # the real ones: how high there's room for it, by how far from the middle
+		at.z = clampf(at.z, arena.look.sides[0], arena.look.sides[1])
+		at.x = clampf(at.x, -40.6, 40.6)
+		var under: Array = arena.look.roof
+		for k in range(1, under.size()):
+			if absf(at.z) <= under[k][0] or k == under.size() - 1:
+				var room := lerpf(under[k - 1][1], under[k][1], clampf(inverse_lerp(under[k - 1][0], under[k][0], absf(at.z)), 0.0, 1.0))
+				if at.y > room:
+					at.x = clampf(at.x + signf(_back.x) * (at.y - room) * 0.7, -40.6, 40.6)
+					at.y = room
+				break
+		return at
 	var top := 14.6 - 0.25 * absf(at.z) - 1.75
 	if at.y > top:
 		at.x += signf(_back.x) * (at.y - top) * 0.7
@@ -2468,11 +2501,24 @@ func _reel_over() -> void:
 			if Filming.filming() != "":
 				get_tree().quit()
 				return
+			if film.on_phone():
+				film.over_on_phone(not _cut_short)
+			_cut_short = false
 			show_menu()
 			menu.open("kept")
 
 
+var _cut_short := false                # a highlight that was being filmed didn't get to its end
+
+func skip_reel() -> void:
+	_cut_short = true
+	_stop_replay()
+
+
 func skip_replay() -> void:
+	if film.on_phone():
+		skip_reel()
+		return
 	drop_presses()                                             # that one was for the button, not for the game
 	if _reel_kind != "" and _reel_t < 0.35:                    # the press that started it doesn't count
 		return
@@ -2544,8 +2590,13 @@ func _load_options() -> void:
 	var raw: Variant = _read("settings.json")
 	if raw is Dictionary:
 		for k: String in opt:
-			if raw.has(k) and typeof(raw[k]) in [typeof(opt[k]), TYPE_FLOAT]:
+			if k != "clubs" and raw.has(k) and typeof(raw[k]) in [typeof(opt[k]), TYPE_FLOAT]:
 				opt[k] = int(raw[k]) if opt[k] is int else raw[k]
+		var had := int(raw.clubs) if raw.get("clubs") is float else 8
+		for k: String in ["team", "foe"]:               # there are more clubs than last time: your own teams come after them
+			if int(opt[k]) >= had:
+				opt[k] = int(opt[k]) + built_in - had
+	opt.clubs = built_in
 	if not opt.shooter in ids: opt.shooter = "steady"
 	if not skills.has(opt.skill): opt.skill = "medium"
 	if not opt.quality in ["high", "medium", "low"]: opt.quality = "high"

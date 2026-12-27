@@ -16,8 +16,16 @@ static func team(t: Dictionary) -> Dictionary:
 	var ink := trim
 	if absf(Color(trim).get_luminance() - Color(shirt).get_luminance()) < 0.2:
 		ink = "#f7f7f2" if Color(shirt).get_luminance() < 0.5 else "#0b0d14"
-	return {"stripes": int(l.stripes.get(id, 0)), "helmet": lid, "pants": l.pants, "logo": {"badge": g.badge, "sign": g.sign, "letters": g.letters, "a": g.get("a", ink),
+	var more: Dictionary = l.more.get(id, {})
+	var out := {"stripes": int(l.stripes.get(id, 0)), "helmet": lid, "pants": more.get("pants", l.pants), "logo": {"badge": g.badge, "sign": g.sign, "letters": g.letters, "a": g.get("a", ink),
 		"b": g.get("b", "#0d1018" if Color(ink).get_luminance() > 0.3 else "#f5f5f2"), "c": g.get("c", "#e85a14")}}
+	for k: String in ["third", "neck", "hem", "crest_size", "crest_up"]:
+		if more.has(k):
+			out[k] = more[k]
+	for k: String in ["over", "under"]:
+		if g.has(k):
+			out.logo[k] = g[k]
+	return out
 
 
 ## Every colour a player's gear needs. What they didn't pick goes by their number.

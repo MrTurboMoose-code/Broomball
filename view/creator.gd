@@ -98,6 +98,8 @@ func _names() -> Dictionary:             # men's and women's first names, and la
 	var out := {"m": [], "f": [], "last": []}
 	for x: Dictionary in main.teams.slice(0, main.built_in):
 		for k: String in ["men", "women"]:
+			if not x.has(k):                 # a club with only the one team
+				continue
 			for p: Dictionary in x[k].players:
 				out["m" if k == "men" else "f"].append((p.name as String).get_slice(" ", 0))
 				out.last.append((p.name as String).get_slice(" ", 1))

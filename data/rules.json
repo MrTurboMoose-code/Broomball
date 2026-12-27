@@ -108,12 +108,17 @@
 
   "_places": "Where you play. open: no glass along the sides and no roof, so a ball over the boards is out. end_bounce: how much bounce there is off the wire or netting round the ends (glass = 1)",
   "place": "arena",
-  "places": {"arena": {}, "old": {"end_bounce": 0.55}, "lake": {"open": true, "end_bounce": 0.22}},
+  "places": {"arena": {}, "old": {"end_bounce": 0.55}, "lake": {"open": true, "end_bounce": 0.22}, "stclaude": {}, "minnedosa": {}},
   "_mix": "Different every time: how often you get each one. The ice depends on where you are",
-  "mix_place": {"arena": 0.3, "old": 0.5, "lake": 0.2},
+  "mix_place": {"arena": 0.22, "old": 0.32, "lake": 0.16, "stclaude": 0.15, "minnedosa": 0.15},
+  "_home": "Home rinks in a season: home_rink is for teams with one of their own, mix_home for everybody else",
+  "home_rink": {"St. Claude Stallions": "stclaude", "Haywood Nomads": "stclaude"},
+  "mix_home": {"arena": 0.3, "old": 0.5, "lake": 0.2},
   "mix_ice": {
     "arena": {"cold": 0.85, "snowy": 0.1, "humid": 0.05},
     "old": {"cold": 0.45, "warm": 0.1, "humid": 0.2, "snowy": 0.25},
-    "lake": {"freezing": 0.4, "cold": 0.35, "snowy": 0.25}
+    "lake": {"freezing": 0.4, "cold": 0.35, "snowy": 0.25},
+    "stclaude": {"cold": 0.6, "warm": 0.1, "humid": 0.15, "snowy": 0.15},
+    "minnedosa": {"cold": 0.85, "snowy": 0.1, "humid": 0.05}
   }
 }

@@ -1,6 +1,6 @@
 extends SceneTree
 ## The soft ones a goalie should have, and what they do with the ball once they have it (playtest, R22).
-## godot --headless --path . -s tests/smart.gd -- [show] [n=400]
+## godot --headless --path . -s tests/smart.gd -- [show] [n=400] [part=soft|lurking|far|near]      no part = everything
 var bal := Sim.load_balance()
 var bad := 0
 
@@ -97,20 +97,35 @@ func cover(when_near: String, n: int) -> Dictionary:
 
 
 func _init() -> void:
-	var a := OS.get_cmdline_user_args(); var show := "show" in a; var n := 300
+	var a := OS.get_cmdline_user_args(); var show := "show" in a; var n := 300; var part := ""
 	for x in a:
 		if x.begins_with("n="): n = int(x.substr(2))
+		if x.begins_with("part="): part = x.substr(5)
+	if part in ["", "soft"]: _soft(n, show)
+	if part != "soft": _cover(part)
+	if part in ["", "near"]: _home()
+	print("SMART: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))
+
+
+func _soft(n: int, show: bool) -> void:
 	print("\n-- soft ones from far out")
 	check("rolling from far out", soft("roll", Vector2(-10, 9), Vector2(9, 16), n, show) <= 1.0)
 	check("rolling slowly from nearer", soft("roll", Vector2(9, 18), Vector2(5, 9), n, show) <= 2.0)
 	check("scooped down the ice", soft("scoop", Vector2(-10, 9), Vector2(0, 0), n, show) <= 1.5)
+
+
+func _cover(part: String) -> void:
 	print("\n-- once they've got it")
 	for w: String in ["close", "coming", "lurking", "far"]:
+		if part != "" and part != ("near" if w in ["close", "coming"] else w): continue
 		var o := cover(w, 160 if w == "lurking" else (120 if w == "far" else 60)); var sum := 0      # those two are shares, and 60 goes is mostly luck. Lurking is 12 to 13% over 680 goes, before round 40 and after
 		for k: String in o: sum += o[k]
 		if w == "far":                                  # nobody close: they have to play it (D198), so out of the ones they play. Over 300: 21%, and 20% before that rule
 			sum -= o.get("whistle", 0)
 		check("ball is safe with an opponent " + w, o.get("GOAL AGAINST", 0) + o.get("GIVEN AWAY", 0) + o.get("lost right after", 0) <= sum * ({"far": 0.3, "lurking": 0.16}.get(w, 0.0) as float))
+
+
+func _home() -> void:
 	print("\n-- staying in the net")
 	for c: Array in [["somebody near it", 5.0, false], ["nobody around", 16.0, true]]:       # a loose ball lying 2.8 m out
 		var g := Sim.new(bal, 3); g.rpos = Vector2(24.3 - c[1], 0); g.bpos = Vector3(24.3, 0.073, 0.6); g.bvel = Vector3.ZERO; var far := 0.0
@@ -118,4 +133,3 @@ func _init() -> void:
 		for k in 100:
 			g.rpos = Vector2(24.3 - c[1], 0); g.step(SimInput.new()); far = maxf(far, g.goalies[0].pos.distance_to(Vector2(27, 0)))
 		check("a loose ball in front of the crease, %s: %s" % [c[0], "goes and gets it" if c[2] else "stays home"], (far > 1.9) == c[2], "%.1f m from the goal" % far)
-	print("SMART: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

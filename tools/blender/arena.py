@@ -1,17 +1,19 @@
-"""The rink building: boards, glass, stands, benches, walls, roof and lights, with the light baked in. run.sh arena.py [old|lake] [quick] [keep]     The other rinks go to out/ unless you say keep
+"""The rink building: boards, glass, stands, benches, walls, roof and lights, with the light baked in. run.sh arena.py [old|lake|stclaude|minnedosa] [quick] [keep]     The other rinks go to out/ unless you say keep
 Blender x = the game's x (along the ice), Blender y = minus the game's z, Blender z = up. Rink sizes match sim/rink.gd."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import numpy as np, time
-t0 = time.time(); QUICK = "quick" in sys.argv; PLACE = next((p for p in ("old", "lake") if p in sys.argv), "home"); SUF = "" if PLACE == "home" else "_" + PLACE
+t0 = time.time(); QUICK = "quick" in sys.argv; PLACE = next((p for p in ("old", "lake", "stclaude", "minnedosa") if p in sys.argv), "home"); SUF = "" if PLACE == "home" else "_" + PLACE
 def log(*a): print("BUILD arena", round(time.time() - t0, 1), *a, flush=True)
 clear()
 HX, HY, CR, GT = 30.0, 12.5, 8.5, 3.2
 WX, WY, EAVE, APEX = 42.0, 24.0, 8.6, 14.6
 TALL = 1.5                                  # the wall behind the benches
 GONE = set()                                # parts this place does without
-def glass_at(p): return PLACE == "home" or PLACE == "old" and abs(p[0]) < HX - CR + .1        # the other two have wire or netting round the ends
-def fence_at(p): return PLACE != "home" and abs(p[0]) >= HX - CR - .1
+GLASSY = PLACE not in ("old", "lake")          # glass all the way round
+WALL_ADS = []                                  # signs on the walls: (which one, middle, along, facing, size)
+def glass_at(p): return GLASSY or PLACE == "old" and abs(p[0]) < HX - CR + .1        # the other two have wire or netting round the ends
+def fence_at(p): return not GLASSY and abs(p[0]) >= HX - CR - .1
 parts = {}                                  # material -> list of (verts, faces)
 def add(m, vs, fs): parts.setdefault(m, []).append((vs, fs))
 def box(m, x0, x1, y0, y1, z0, z1):
@@ -79,7 +81,7 @@ for s in (1, -1):                                         # door posts, the ends
     if PLACE != "lake": beam("alu" + w, (s * (GX0 + SLIT), HY + .07, GT), (s * (GX1 - SLIT), HY + .07, GT), .03, .04)
     for z in (.25, .85): pipe("steel_dark" + w, [(s * GX0, HY + .135, z - .06), (s * GX0, HY + .135, z + .06)], .022, 8); box("steel_dark" + w, s * (GX0 + .01), s * (GX0 + .30), HY + .12, HY + .132, z - .03, z + .03)
     box("steel_dark" + w, s * (GX1 - .24), s * (GX1 - .02), HY + .12, HY + .145, .93, .97); box("steel_dark" + w, s * (GX1 - .26), s * (GX1 - .23), HY + .12, HY + .18, .89, 1.01)
-# --- what is round the ice: hall_home.py, hall_old.py or hall_lake.py
+# --- what is round the ice: hall_home.py, hall_old.py and so on, one for each
 exec(compile(open(os.path.join(HERE, "hall_%s.py" % PLACE), encoding="utf8").read(), "hall_%s.py" % PLACE, "exec"))
 # --- benches (game's +z side = Blender -y) and penalty boxes with the timekeeper (other side)
 for s in (1, -1):
@@ -110,22 +112,25 @@ for m, lst in parts.items():
         nn = p.normal; ax = max(range(3), key=lambda i: abs(nn[i]))
         for c, li in enumerate(p.loop_indices):
             v = me.vertices[me.loops[li].vertex_index].co
-            if special: y0, y1, z0, z1, sd, k, n = special; u = (v.y - y0) / (y1 - y0); l.data[li].uv = ((k + (1 - u if sd > 0 else u)) / n, (v.z - z0) / (z1 - z0))   # reads the right way from the ice
+            if special and special[0] == "words": _, x0, x1, z0, z1, k, sd = special; q = v.x if abs(v.x - x0) < 9 and m == "mwords" and abs(nn[1]) > .5 else v.y; u = (q - x0) / (x1 - x0); l.data[li].uv = ((1 - u) if abs(nn[1]) > .5 and nn[1] > 0 else u, (3 - k + (v.z - z0) / (z1 - z0)) / 4)
+            elif special: y0, y1, z0, z1, sd, k, n = special; u = (v.y - y0) / (y1 - y0); l.data[li].uv = ((k + (1 - u if sd > 0 else u)) / n, (v.z - z0) / (z1 - z0))   # reads the right way from the ice
             else: l.data[li].uv = ((v.y, v.z) if ax == 0 else ((v.x, v.z) if ax == 1 else (v.x, v.y)))
     if m in ("rail", "duct", "bottle", "heater", "goal_light"): smooth(o)
     mat(o, m, TONE[base(m)], .6)
 if "lamp" in objs: objs["lamp"].data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 0
 # boards on straight parts: advert panels, uv = one slot of the sign sheet
 ads = []; NAD = 12; vs, fs, uvl = [], [], []
-def ad(k, c, along, n):
-    c, along, n = Vector(c), Vector(along), Vector(n); i = len(vs); w, h = 2.6, .36
+def ad(k, c, along, n, big=1.0):
+    c, along, n = Vector(c), Vector(along), Vector(n); i = len(vs); w, h = 2.6 * big, .36 * big
     for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): vs.append(tuple(c + along * a * w + Vector((0, 0, 1)) * b * h)); uvl.append(((a + 1) / 2, (NAD - 1 - k % NAD + (b + 1) / 2) / NAD))
     fs.append((i, i + 1, i + 2, i + 3))
 for s in (1, -1):
     for i in range(7):
+        if WALL_ADS: continue
         if PLACE != "home" and (i * 3 + (s > 0)) % (3 if PLACE == "old" else 4) != 0: continue             # a few of the boards were never sold
         ad(i * (1 if s > 0 else 5) + (0 if s > 0 else 3), ((-18.6 + i * 6.2) * s, s * (HY + .008), .63), (s, 0, 0), (0, -s, 0))
     if PLACE == "home": ad(4 if s > 0 else 9, (s * (HX + .008), 0, .63), (0, -s, 0), (-s, 0, 0))
+for e in WALL_ADS: ad(*e)
 me = bpy.data.meshes.new("ads"); me.from_pydata(vs, [], fs); objs["ads"] = o = link(me, "ads"); l = me.uv_layers.new(name="UVMap")
 for li, lp in enumerate(me.loops): l.data[li].uv = uvl[lp.vertex_index]
 mat(o, "ads", (.7, .7, .7))
@@ -146,7 +151,7 @@ for i in range(len(p)):
 me = bpy.data.meshes.new("glass"); me.from_pydata(vs, [], fs); objs["glass"] = g = link(me, "glass"); l = me.uv_layers.new(name="UVMap")
 for li, lp in enumerate(me.loops): l.data[li].uv = uvl[lp.vertex_index]
 smooth(g); mat(g, "glass", (.8, .9, 1)); g.hide_render = True
-if PLACE != "home":                                       # wire or netting round the ends: its uv is in metres
+if not GLASSY:                                            # wire or netting round the ends: its uv is in metres
     vs, fs, uvl = [], [], []; run = 0.0
     for i in range(len(p)):
         a, b = p[i], p[(i + 1) % len(p)]; w_ = math.dist(a, b)
@@ -180,7 +185,7 @@ GROUPS = {"hall": (["floor", "block", "block_blue", "band", "gable", "roof", "ga
     "rink": (["board", "kick", "cap", "boardback", "ads"], 1024), "ice": (["ice"], 1024)}
 if PLACE != "home":                                       # which parts there are depends on the place
     small = {"board", "kick", "cap", "boardback", "ads"}; sides = [n for n in objs if "_gate_" not in n and n not in SKIP | small | {"ice"} | UNLIT]
-    big = [n for n in HALL if n in sides]; GROUPS = {"hall": (big, 2048 if PLACE == "lake" else 1024), "stands": ([n for n in sides if n not in HALL], 1024), "rink": ([n for n in objs if n in small], 1024), "ice": (["ice"], 1024)}
+    big = [n for n in HALL if n in sides]; GROUPS = {"hall": (big, 2048 if PLACE in ("lake", "stclaude") else 1024), "stands": ([n for n in sides if n not in HALL], 1024), "rink": ([n for n in objs if n in small], 1024), "ice": (["ice"], 1024)}
 KEEP = PLACE == "home" or "keep" in sys.argv
 LM = os.path.join(HERE, "..", "..", "assets", "arena" + SUF) if KEEP else os.path.join(HERE, "out", "arena" + SUF); os.makedirs(LM, exist_ok=True); res = {}
 for g_, (names, size) in GROUPS.items():
@@ -192,7 +197,7 @@ for g_, (names, size) in GROUPS.items():
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     if g_ == "ice": bpy.ops.uv.reset()
     else:
-        bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.0008, scale_to_bounds=False); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0012, rotate=True)
+        bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.0008, scale_to_bounds=False); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0045, margin_method="FRACTION", rotate=True)      # further apart than the edges below reach, or a dark part leaves smudges on the next one
     bpy.ops.object.mode_set(mode="OBJECT")
     if PLACE == "lake" and g_ == "hall": [flat_uv(o) for o in os_]
     im = bpy.data.images.new("lm_" + g_, size, size, float_buffer=True, alpha=False); im.colorspace_settings.name = "Non-Color"
@@ -200,7 +205,7 @@ for g_, (names, size) in GROUPS.items():
         nt = o.data.materials[0].node_tree; n = nt.nodes.new("ShaderNodeTexImage"); n.image = im; nt.nodes.active = n
         for x in nt.nodes: x.select = x == n
     c.samples = (24 if QUICK else 220) if g_ != "ice" else (32 if QUICK else 300)
-    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=6, use_clear=True); res[g_] = im; log("baked", g_)
+    bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, margin=2, use_clear=True); res[g_] = im; log("baked", g_)
 px = {}
 for g_, im in res.items(): a = np.empty(im.size[0] * im.size[1] * 4, "f4"); im.pixels.foreach_get(a); px[g_] = a.reshape(im.size[1], im.size[0], 4)[::-1, :, :3]
 LEVEL = globals().get("BRIGHT", 1.0); ref = float(np.median(px["ice"])); log("ice level", ref)
@@ -211,8 +216,14 @@ def soft(a, n):                                       # small edge-keeping blur 
             b = np.roll(a, (dy, dx), (0, 1)); w = np.exp(-((b - a).sum(2, keepdims=True) / (.06 * ref)) ** 2); s += b * w; k += w
         a = s / k
     return a
+def grow(a, n):                                       # what caught nothing at all takes after what's beside it
+    for _ in range(n):
+        dark = a.sum(2) <= 0; s = np.zeros_like(a); k = np.zeros(a.shape[:2] + (1,), "f4")
+        for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0)): b = np.roll(a, (dy, dx), (0, 1)); w = (b.sum(2, keepdims=True) > 0).astype("f4"); s += b * w; k += w
+        a = np.where(dark[..., None], s / np.maximum(k, 1), a)
+    return a
 for g_, a in px.items():
-    a = soft(a, 3) / ref * LEVEL
+    a = soft(grow(a, 4), 3) / ref * LEVEL
     if g_ == "rink": a = np.maximum(a, .42)                       # tiny slivers catch no light in the bake
     e = np.clip(np.sqrt(np.clip(a, 0, 4) / 4), 0, 1)                 # stored as the root of light / 4
     out = bpy.data.images.new("o_" + g_, a.shape[1], a.shape[0], alpha=False); out.colorspace_settings.name = "Non-Color"

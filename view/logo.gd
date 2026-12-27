@@ -6,7 +6,7 @@ extends Control
 
 const R := 158.0                       # everything is drawn in a circle this big, then scaled
 const BADGES := 8
-const SIGNS := 16
+const SIGNS := 28
 
 var logo := {}
 var short := ""
@@ -14,6 +14,7 @@ var _word: Label
 
 
 func show_logo(what: Dictionary, letters: String) -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	logo = what
 	short = letters
 	_letter()
@@ -80,7 +81,10 @@ static func paint(on: CanvasItem, at: Vector2, k: float, g: Dictionary) -> void:
 		on.draw_set_transform(Vector2.ZERO)
 		return
 	var lift := Vector2(0, -26 if int(g.badge) == 5 else 0)
-	_sign(on, int(g.sign), at + lift * k, k, s, a, c, b)
+	if int(g.sign) >= 16:
+		LocalCrests.paint(on, at + lift * k, k * s, g)
+	else:
+		_sign(on, int(g.sign), at + lift * k, k, s, a, c, b)
 	on.draw_set_transform(Vector2.ZERO)
 
 

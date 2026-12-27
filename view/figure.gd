@@ -336,9 +336,11 @@ func _paint() -> void:
 		g.merge({"lid_c": Color(0.03, 0.032, 0.038), "face": "visor", "shoe_c": Color(0.03, 0.03, 0.035), "trim_c": Color(0.08, 0.08, 0.09), "sole_c": Color(0.04, 0.04, 0.045)}, true)
 	elif is_goalie:
 		g.face = "cage"
-	var jersey := shader_mat("jersey", {"crest_up": 0.075 if is_goalie else 0.03, "hem": 0.95 if is_goalie else 0.42, "shirt": shirt, "trim": trim, "dark": dark, "style": int(look.stripes), "referee": ref, "plain": role == "coach", "folds": load("res://assets/look/folds.png"), "knit": load("res://assets/look/knit.png"), "turned": 1.0 if (number + called.length()) % 2 else -1.0, "creased": 0.85 + 0.3 * fposmod(number * 0.37, 1.0), "bulk": _bulk(),
+	var jersey := shader_mat("jersey", {"crest_up": float(look.get("crest_up", 0.03)) + ((0.035 if look.has("crest_up") else 0.045) if is_goalie else 0.0), "crest_size": float(look.get("crest_size", 1.0)), "hem": 0.95 if is_goalie else 0.42, "shirt": shirt, "trim": trim, "dark": Color(look.third as String) if look.has("third") and not ref else dark, "neck": Color(look.neck as String) if look.has("neck") and not ref else trim, "style": int(look.stripes), "referee": ref, "plain": role == "coach", "folds": load("res://assets/look/folds.png"), "knit": load("res://assets/look/knit.png"), "turned": 1.0 if (number + called.length()) % 2 else -1.0, "creased": 0.85 + 0.3 * fposmod(number * 0.37, 1.0), "bulk": _bulk(),
 		"base_z": _hip_h - 0.14, "shoulder_z": _rest[_id.upperarm_l].origin.y - 0.02, "arm_line": Vector4(absf(_rest[_id.upperarm_l].origin.z), _rest[_id.upperarm_l].origin.y, absf(_rest[_id.lowerarm_l].origin.z), _rest[_id.lowerarm_l].origin.y)})
 	_jersey = jersey
+	if look.has("hem") and not ref:
+		jersey.set_shader_parameter("hem_words", load("res://assets/crests/%s.png" % look.hem))
 	var skins: Array = ["skin_f0.jpg", "skin_f1.jpg", "skin_f0.jpg", "skin_f2.jpg", "skin_f0.jpg"] if _body == "f" else ["skin_m0.jpg", "skin_m1.jpg", "skin_m2.jpg", "skin_m0.jpg", "skin_m1.jpg", "skin_m3.jpg"]
 	var hair: Array[Color] = [Color(0.12, 0.07, 0.04), Color(0.45, 0.3, 0.14), Color(0.03, 0.025, 0.02), Color(0.32, 0.13, 0.05), Color(0.6, 0.45, 0.25)]
 	var own_hair: Color = hair[int(person.get("hair", number)) % 5]

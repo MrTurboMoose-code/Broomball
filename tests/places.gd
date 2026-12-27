@@ -14,7 +14,7 @@ func _go() -> void:
 	print("this game: ", main._event, "  fans: ", main.arena.taken().size())
 	var s := Vector2i(960, 540); var sheet := Image.create(s.x * 2, s.y * 3, false, Image.FORMAT_RGB8)
 	for k in 420: await physics_frame
-	var eyes := [null, [Vector3(2, 3.6, 11.0), Vector3(-3, 1.0, -4)], [Vector3(-25, 5.5, -9), Vector3(6, 0.5, 5)], [Vector3(10, 1.7, 0), Vector3(-30, 2.2, 2)], [Vector3(-14, 2.0, -7), Vector3(-22, 1.6, -14)], [Vector3(6, 8.6, 18.5), Vector3(2, 0, 0)]]
+	var eyes := [null, [Vector3(2, 3.6, 11.0), Vector3(-3, 1.0, -4)], [Vector3(-25, 5.5, -9), Vector3(6, 0.5, 5)], [Vector3(10, 1.7, 0), Vector3(-30, 2.2, 2)], [Vector3(-14, 2.0, -7), Vector3(-22, 1.6, -14)], [main._under_roof(Vector3(6, 8.6, 18.5)), Vector3(2, 0, 0)]]
 	for k in eyes.size():
 		if k == 1: main.set_process(false); main.set_physics_process(false); main.hud.visible = false
 		if eyes[k]: main.cam.fov = 58.0; main.cam.position = eyes[k][0]; main.cam.look_at(eyes[k][1])

@@ -1523,7 +1523,7 @@
    ]
   }
  },
- "_clubs": "Said with the team's name. Teams you make yourself get the lines without one",
+ "_clubs": "Said with the team's name. Teams you make yourself get the lines without one. bare: said without \"the\"",
  "clubs": {
   "names": {
    "Grain Belt Threshers": "Threshers",
@@ -1533,8 +1533,22 @@
    "Pelican Narrows Paddlers": "Paddlers",
    "Buffalo Pound Stampede": "Stampede",
    "Northern Lights": "Northern Lights",
-   "Gravel Road Gophers": "Gophers"
+   "Gravel Road Gophers": "Gophers",
+   "St. Claude Stallions": "Stallions",
+   "Odessa Bandits": "Bandits",
+   "Estevan Raiders": "Raiders",
+   "Bruno Axemen": "Axemen",
+   "Tenby Stingers": "Stingers",
+   "Norgate Storm": "Storm",
+   "Riding Mountain Roughnecks": "Roughnecks",
+   "Haywood Nomads": "Nomads",
+   "Gold Diggers": "Gold Diggers",
+   "Dauphin Clippers": "Clippers",
+   "McCreary Missing Link": "Missing Link",
+   "Team Manitoba": "Manitoba",
+   "Glenella Jokers": "Jokers"
   },
+  "bare": ["Manitoba"],
   "goal": ["goal", "The {team} score!"],
   "lead": ["big", "The {team} take the lead!"],
   "tie_it": ["big", "The {team} have tied it up!"],

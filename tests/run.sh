@@ -17,7 +17,8 @@ sn() { timeout 75 "$G" --headless --path . -s tests/scenes_net.gd -- --no-settin
 for m in host join; do sn $m; done
 # the longest ones start early
 for k in a b; do slot; timeout 110 "$G" --headless --path . -s tests/test_extra.gd -- part=$k > "$O/extra_$k" 2>&1 & pids+=($!); names+=("extra_$k"); done
-for t in test_season sprint_out; do slot; timeout 170 "$G" --headless --path . -s tests/$t.gd > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for k in a b c0 c1 c2; do slot; timeout 170 "$G" --headless --path . -s tests/test_season.gd -- part=$k > "$O/season_$k" 2>&1 & pids+=($!); names+=("test_season $k"); done
+slot; timeout 170 "$G" --headless --path . -s tests/sprint_out.gd > "$O/sprint_out" 2>&1 & pids+=($!); names+=("sprint_out")
 for t in ref "replays part=a" "replays part=b"; do set -- $t; slot; timeout 130 "$G" --headless --fixed-fps 60 --path . -s tests/$1.gd -- --no-settings $2 > "$O/$1$2" 2>&1 & pids+=($!); names+=("$t"); done
 parts=("running dribbling shooting" "receiving rules moving_shots" "goalie_odds" "fuzz" "boards air_balls jumps dives" "big_swings" "knees scoops" "goalie_moves people solid behind_net boards_hits roof")
 for i in "${!parts[@]}"; do slot; timeout 75 "$G" --headless --path . -s tests/test_sim.gd -- ${parts[$i]} > "$O/$i" 2>&1 & pids+=($!); names+=("$i"); done
@@ -64,7 +65,7 @@ for k in 1 2; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s te
 slot; timeout 110 "$G" --headless --path . -s tests/smooth.gd -- --no-settings set=0 fps=60 > "$O/smooth" 2>&1 & pids+=($!); names+=("smooth")
 slot; timeout 75 "$G" --headless --path . -s tests/breaks.gd > "$O/breaks" 2>&1 & pids+=($!); names+=("breaks")
 slot; timeout 75 "$G" --headless --path . -s tests/rim.gd > "$O/rim" 2>&1 & pids+=($!); names+=("rim")
-slot; timeout 200 "$G" --headless --path . -s tests/smart.gd > "$O/smart" 2>&1 & pids+=($!); names+=("smart")
+for k in soft near lurking far; do slot; timeout 200 "$G" --headless --path . -s tests/smart.gd -- part=$k > "$O/smart_$k" 2>&1 & pids+=($!); names+=("smart_$k"); done
 slot; LOCALAPPDATA="$(cygpath -w "$O/throwaway")" timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/best.gd -- --no-settings --best > "$O/best" 2>&1 & pids+=($!); names+=("best")
 for k in 1 2 3; do slot; timeout 100 "$G" --headless --path . -s tests/net_push.gd -- seed=$k secs=200 > "$O/net_push$k" 2>&1 & pids+=($!); names+=("net_push$k"); done
 slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings --best 4000 24 > "$O/mash24" 2>&1 & pids+=($!); names+=("mash24 best")

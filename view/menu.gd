@@ -2,6 +2,7 @@ class_name Menu
 extends CanvasLayer
 ## The menus. A computer game plays behind them.
 
+var _films := []                           # the Save Video buttons: [button, which highlight]
 var main: Node3D
 var t: Dictionary
 var page := ""
@@ -124,8 +125,7 @@ func open(which: String) -> void:
 	_team_picks.clear()
 	_hits = {}
 	_col.add_theme_constant_override("separation", 5 if which == "home" else 4 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick"] else 7 if which in ["season", "cup", "couch"] else 12)      # the long ones
-	if which in TWO_TEAMS and main.opt.team == main.opt.foe:
-		main.opt.foe = (int(main.opt.foe) + 1) % main.teams.size()
+	main.fit_teams(which in TWO_TEAMS)
 	call("_" + which)
 	if main.phone:
 		_for_thumbs()
@@ -323,11 +323,13 @@ var _team_picks: Array[Dictionary] = []
 ## A team can't play itself. Your own team swaps with the other one; the other one is stepped over.
 func _not_twice(key: String, was: int) -> void:
 	var n: int = main.teams.size()
-	if key == "team":
+	if key == "team" and main.plays(was):
 		main.opt.foe = was
 	else:
 		var by := -1 if posmod(int(main.opt.foe) - was, n) == n - 1 else 1
 		main.opt.foe = posmod(int(main.opt.foe) + by, n)
+		while not main.plays(main.opt.foe) or main.opt.foe == main.opt.team:
+			main.opt.foe = posmod(int(main.opt.foe) + by, n)
 	_paint_teams()
 
 
@@ -520,7 +522,8 @@ func _sure(what: String, ask: String, act: Callable, into: Control = null) -> Bu
 func _team_list() -> Array:
 	var out := []
 	for k: int in main.teams.size():
-		out.append([k, Teams.called(main.teams[k]), Color(main.teams[k].shirt as String)])
+		if main.plays(k):
+			out.append([k, Teams.called(main.teams[k]), Color(main.teams[k].shirt as String)])
 	return out
 
 
@@ -580,12 +583,14 @@ func _kept() -> void:
 			var v := _button("", _video.bind(k), row)
 			row.move_child(v, no.get_index())
 			these.insert(1, v)
-			_video_word(v, k.file)
-			main.film.changed.connect(_video_word.bind(v, k.file))
+			_films.append([v, k.file])
 		for b: Button in these:
 			b.add_theme_font_size_override("font_size", 19)
 			b.custom_minimum_size = Vector2(105 if b == go or b == no else 150, 42)
 			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_video_words()
+	if not main.film.changed.is_connected(_video_words):
+		main.film.changed.connect(_video_words)
 	_button(t.back, open.bind("home"))
 
 
@@ -594,6 +599,13 @@ func _video(k: Dictionary) -> void:
 		main.film.show(k.file)
 	else:
 		main.film.start(k)
+
+
+## Every Save Video button says how its own highlight is doing.
+func _video_words() -> void:
+	_films = _films.filter(func(f: Array) -> bool: return is_instance_valid(f[0]) and not (f[0] as Button).is_queued_for_deletion())
+	for f: Array in _films:
+		_video_word(f[0], f[1])
 
 
 func _video_word(b: Button, file: String) -> void:
@@ -661,7 +673,12 @@ func _lengths() -> Array:
 
 ## Men's, women's or mixed. The teams beside the menu change with it, and so does whether there's any hitting.
 func _league_choice(changed: Callable) -> void:
-	_pick(t.league, "league", Teams.KINDS.map(func(k: String) -> Array: return [k, t.leagues[k]]), changed)
+	_pick(t.league, "league", Teams.KINDS.map(func(k: String) -> Array: return [k, t.leagues[k]]), func() -> void:
+		main.fit_teams(page in TWO_TEAMS)
+		for c: Dictionary in _team_picks:
+			c.opts.assign(_team_list())
+		_paint_teams()
+		changed.call())
 
 
 var _hits := {}                         # the hitting row: only one answer in a mixed game
@@ -688,7 +705,7 @@ func _game_choices(for_what: Callable) -> void:
 			main.opt.contact = v
 			main.save_options(), _hits.now)
 	_show_hits()
-	_pick(t.place, "place", [["mix", t.place_mix], ["arena", t.place_arena], ["old", t.place_old], ["lake", t.place_lake]])
+	_pick(t.place, "place", [["mix", t.place_mix], ["arena", t.place_arena], ["old", t.place_old], ["lake", t.place_lake], ["stclaude", t.place_stclaude], ["minnedosa", t.place_minnedosa]])
 	_pick(t.rink, "ice", [["mix", t.rink_mix], ["cold", t.rink_cold], ["warm", t.rink_warm], ["freezing", t.rink_freezing], ["humid", t.rink_humid], ["snowy", t.rink_snowy]])
 
 
@@ -700,8 +717,7 @@ func _quick() -> void:
 	_game_choices(_picked_league)
 	_stay_choice()
 	var start := _button(t.start, func() -> void:
-		if main.opt.team == main.opt.foe:
-			main.opt.foe = (main.opt.foe + 1) % main.teams.size()
+		main.fit_teams(true)
 		main.start_game())
 	_button(t.back, open.bind("home"))
 	if not main.phone:
@@ -734,8 +750,7 @@ func _couch() -> void:
 	if not ready:
 		_text(t.need_pad, 20)
 	var start := _button(t.start, func() -> void:
-		if main.opt.team == main.opt.foe:
-			main.opt.foe = (main.opt.foe + 1) % main.teams.size()
+		main.fit_teams(true)
 		main.start_couch())
 	start.name = "Go"
 	start.disabled = not ready
@@ -1104,7 +1119,7 @@ func _show_my_pick(d: Dictionary) -> void:
 	(_mine.row.get_child(0) as Label).text = t.your_team if d.people[d.you][1] == 1 else t.foe
 	(_mine.opts as Array).clear()
 	for k: int in d.teams.size():
-		if k != d.team:                     # that one's taken
+		if k != d.team and d.teams[k][0] != "":      # taken, or a club that doesn't play in this kind of game
 			_mine.opts.append([k, d.teams[k][0], Color(d.teams[k][1] as String)])
 	if Time.get_ticks_msec() - int(_mine.at) > 700:      # still clicking through them: the host's answer is a step behind
 		_mine.now[0] = d.foe

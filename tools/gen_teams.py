@@ -1,4 +1,4 @@
-"""Makes the eight made-up teams in data/teams.json. Running it again undoes anything edited by hand. Run: python tools/gen_teams.py"""
+"""Makes the eight made-up teams and the local ones (real clubs, made-up people) in data/teams.json. Running it again undoes anything edited by hand. Run: python tools/gen_teams.py"""
 import json, random
 from pathlib import Path
 D = Path(__file__).resolve().parent.parent / "data"
@@ -72,9 +72,24 @@ for k, t in enumerate(out):
     for j, x in enumerate(("men", "women")):
         p = t[x][10]; thin = k * 2 + j in skinny; g = x == "women"
         p["height"] = round((169 if g else 181) + size.gauss(0, 4)); p["weight"] = min(126, round((23.8 if g else 26.0) * (p["height"] / 100) ** 2 * (size.uniform(.76, .84) if thin else size.uniform(1.14, 1.40))))
-txt = '{\n  "_about": "The made-up teams, each with a men\'s and a women\'s team. Ratings run 1 to 5 and 3 is average. The first five players are line 1, the next five line 2 (centre, two wings, two defence), and the last one is the goalie. mixed: who is on the mixed team, spot by spot: M = the one from the men\'s team, F = from the women\'s. swing: drive or golf. shooter: a name from shooters.json. shoots: L or R. height in cm, weight in kg. defence: how they defend, mixed, man (man on man) or house (a square in front of the net).",\n  "teams": [\n'
+# Real local clubs (playtest, R41). Only the name, colours and crest are theirs: everybody on them is made up, and they all play the same way, nothing is meant by it
+LOCAL = [("St. Claude Stallions", "STC", "#cc2020", "#f4f4f2"), ("Odessa Bandits", "ODE", "#f0f0ee", "#131417"), ("Estevan Raiders", "EST", "#c4201f", "#24408e"), ("Bruno Axemen", "BRU", "#f0b41e", "#121214"),
+ ("Tenby Stingers", "TEN", "#131316", "#f7cf12"), ("Norgate Storm", "NGT", "#f0641e", "#f4f4f2"), ("Riding Mountain Roughnecks", "RMR", "#f5ae0c", "#131316"), ("Haywood Nomads", "HAY", "#2a93a6", "#f4f4f2"),
+ ("Gold Diggers", "GLD", "#f2bf1c", "#131316"), ("Dauphin Clippers", "CLP", "#121619", "#f2f2f0"), ("McCreary Missing Link", "MCC", "#efece2", "#2450a4"), ("Team Manitoba", "MAN", "#f3f3f1", "#f2a81c"), ("Glenella Jokers", "GLN", "#2344c4", "#d8262c")]
+ONLY = {"GLD": "women"}      # a women's team, so that's the only one they have (playtest)
+new = random.Random(41); odd2 = random.Random(4141)
+for full, short, c1, c2 in LOCAL:
+    t = dict(name=full, short=short, shirt=c1, trim=c2, style="all-round", local=True, defence="mixed", mixed="".join(odd2.sample("MMMMMFFFFF", 10)) + odd2.choice("MF"), men=[None] * 11, women=[None] * 11)
+    if short in ONLY: t["only"] = ONLY[short]; t["mixed"] = "F" * 11
+    for k in range(11):
+        for g in (True,) if short in ONLY else (False, True):
+            p = person(t, {}, k, g); p["name"] = p["name"].replace("Desrosiers", "Desjardins")      # the announcer has no recording of the first one
+            t["women" if g else "men"][k] = p
+            if k == 10: thin = odd2.random() < .3; p["height"] = round((169 if g else 181) + odd2.gauss(0, 4)); p["weight"] = min(126, round((23.8 if g else 26.0) * (p["height"] / 100) ** 2 * (odd2.uniform(.76, .84) if thin else odd2.uniform(1.14, 1.40))))
+    out.append(t)
+txt = '{\n  "_about": "The teams, each with a men\'s and a women\'s team. local: a real club, with made-up people. only: a club with just that one team. Ratings run 1 to 5 and 3 is average. The first five players are line 1, the next five line 2 (centre, two wings, two defence), and the last one is the goalie. mixed: who is on the mixed team, spot by spot: M = the one from the men\'s team, F = from the women\'s. swing: drive or golf. shooter: a name from shooters.json. shoots: L or R. height in cm, weight in kg. defence: how they defend, mixed, man (man on man) or house (a square in front of the net).",\n  "teams": [\n'
 rows = []
 for t in out:
-    head = json.dumps({k: t[k] for k in ("name", "short", "defence", "shirt", "trim", "style", "mixed")}, ensure_ascii=False)[1:-1]
-    rows.append("    {" + head + "".join(',\n    "%s": [\n' % x + ",\n".join("      " + json.dumps(p, ensure_ascii=False) for p in t[x]) + "\n    ]" for x in ("men", "women")) + "}")
+    head = json.dumps({k: t[k] for k in ("name", "short", "defence", "shirt", "trim", "style", "mixed", "local", "only") if k in t}, ensure_ascii=False)[1:-1]
+    rows.append("    {" + head + "".join(',\n    "%s": [\n' % x + ",\n".join("      " + json.dumps(p, ensure_ascii=False) for p in t[x]) + "\n    ]" for x in ("men", "women") if t[x][0]) + "}")
 (D/"teams.json").write_text(txt + ",\n".join(rows) + "\n  ]\n}\n", encoding="utf-8", newline="\n")

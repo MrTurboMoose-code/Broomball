@@ -1,5 +1,13 @@
 # Patch notes
 
+## 0.40.0 (2026-12-27)
+- Thirteen real local clubs, with their own jerseys and logos: St. Claude Stallions, Odessa Bandits, Estevan Raiders, Bruno Axemen, Tenby Stingers, Norgate Storm, Riding Mountain Roughnecks, Haywood Nomads, Gold Diggers (women's league), Dauphin Clippers, McCreary Missing Link, Team Manitoba and Glenella Jokers. The announcer knows them all. The players are made up.
+- Pick a local club for a season and you play the other local clubs.
+- Two real rinks: St. Claude and Minnedosa.
+- Save Video works on the phone too. The video is in your gallery, under Movies/Broomball (Android 10 or newer).
+- When both teams wear white, the visitors change their jerseys.
+- Fixed: with more than one highlight kept, only the first Save Video button showed how it was going.
+
 ## 0.39.0 (2026-12-27)
 - Computer players play more like a real broomball game: more along the boards, and more people in front of the net.
 - Fresh players go hard at whoever has the ball. Tired ones give more room. So watch your line changes.

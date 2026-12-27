@@ -3,7 +3,10 @@ shader_type spatial;
 render_mode cull_disabled;
 uniform vec3 shirt : source_color = vec3(0.1, 0.35, 0.75);
 uniform vec3 trim : source_color = vec3(0.95);
-uniform vec3 dark : source_color = vec3(0.03, 0.03, 0.04);
+uniform vec3 dark : source_color = vec3(0.03, 0.03, 0.04);      // the third colour: nearly black, unless the team has its own
+uniform vec3 neck : source_color = vec3(0.95);
+uniform sampler2D hem_words : source_color, filter_linear_mipmap_anisotropic, hint_default_transparent, repeat_disable;      // written low on the front, in the dark band of pattern 16
+uniform float crest_size = 1.0;
 uniform int style = 0;                 // stripe pattern
 uniform bool referee = false;
 uniform bool plain = false;              // a coach's jacket: one colour
@@ -79,6 +82,49 @@ void fragment() {
 		else if (style == 2) { t = band(h, 0.24, 0.36) * (1.0 - arm) + arm * band(s, 0.75, 1.15); d = (band(h, 0.215, 0.24) + band(h, 0.36, 0.385)) * (1.0 - arm) + arm * (band(s, 0.69, 0.75) + band(s, 1.15, 1.21)); }
 		else if (style == 4) { float k = UV.x + (UV.y - shoulder_z) * 0.62 + 0.17; t = band(k, -0.055, 0.055) * (1.0 - arm) + arm * band(s, 1.5, 3.0); d = (band(k, -0.072, -0.055) + band(k, 0.055, 0.072)) * (1.0 - arm) + arm * band(s, 1.43, 1.5); }
 		else if (style == 5) { d = 0.0; t = band(h, -1.0, 0.02) * (1.0 - arm) + arm * band(s, 1.86, 3.0); }
+		else if (style == 6) {                       // the sleeves fade into the third colour, then a wide band
+			c = mix(c, dark, arm * smoothstep(0.45, 1.25, s) * 0.92); c = mix(c, shirt, arm * band(s, 1.27, 1.62));
+			t = arm * band(s, 1.34, 1.54) + (1.0 - arm) * band(h, 0.05, 0.085) * step(0.13, abs(UV.x)); d = arm * band(s, 1.62, 3.0) + (1.0 - arm) * band(h, -1.0, 0.03);
+		}
+		else if (style == 7) { t = band(h, 0.045, 0.125) * (1.0 - arm) + arm * band(s, 0.86, 1.30); d = (band(h, 0.02, 0.045) + band(h, 0.125, 0.15)) * (1.0 - arm) + arm * (band(s, 0.76, 0.86) + band(s, 1.30, 1.40)); }
+		else if (style == 8) { t = 0.0; }              // plain
+		else if (style == 9) {                         // the shoulders in the second colour, edged in the third
+			float k = UV.y - (shoulder_z + 0.056 - 0.12 * abs(UV.x) - 2.6 * max(abs(UV.x) - 0.125, 0.0));
+			t = (1.0 - arm) * step(0.0, k) + arm * (1.0 - smoothstep(0.60, 0.61, s)); d = (1.0 - arm) * band(k, -0.016, 0.0) + arm * band(s, 0.61, 0.68);
+			t += (1.0 - arm) * band(h, 0.095, 0.125) + arm * (band(s, 1.22, 1.36) + band(s, 1.66, 3.0)); d += (1.0 - arm) * (band(h, 0.065, 0.085) + band(h, 0.135, 0.155)) + arm * (band(s, 1.10, 1.20) + band(s, 1.38, 1.48));
+		}
+		else if (style == 10) { t = arm * (band(s, 0.92, 1.08) + band(s, 1.34, 1.50)); d = arm * band(s, 1.13, 1.29); }      // three bands on the sleeves, nothing else
+		else if (style == 11) {                        // light shoulders and arms edged in the third colour, dark from the elbows
+			float k = UV.y - (shoulder_z + 0.060 - 0.10 * abs(UV.x) - 2.6 * max(abs(UV.x) - 0.125, 0.0));
+			t = (1.0 - arm) * step(0.0, k) + arm; d = (1.0 - arm) * band(k, -0.024, 0.0) + arm * step(1.02, s) * (1.0 - band(s, 1.12, 1.19) - band(s, 1.26, 1.33));
+		}
+		else if (style == 12) {                        // torn edges: shoulder caps, forearms and hem in the second colour
+			float jag = abs(fract((arm > 0.5 ? (UV.x * (UV.x < 0.0 ? -1.0 : 1.0) * 0.6 - UV.y) : UV.x) * 13.0) - 0.5) * 0.16;
+			float cap = arm > 0.5 ? 0.17 + jag * 0.6 - s : min(abs(UV.x) - 0.095 - jag * 0.12, UV.y - shoulder_z - 0.012 + 0.35 * max(abs(UV.x) - 0.12, 0.0) - jag * 0.12) * 5.0;
+			t = max(step(0.0, cap), max(arm * step(1.30 + jag, s), (1.0 - arm) * (1.0 - step(0.022 + jag * 0.16, h))));
+			d = max(band(cap, -0.07, 0.0), max(arm * band(s - jag, 1.20, 1.30), (1.0 - arm) * band(h - jag * 0.16, 0.022, 0.034)));
+		}
+		else if (style == 13) {                        // light, black, third, black, light
+			float x = arm > 0.5 ? (s - 0.98) / 0.62 : (0.185 - h) / 0.185;
+			c = mix(c, trim, band(x, 0.0, 1.01)); c = mix(c, vec3(0.012), band(x, 0.16, 0.72)); c = mix(c, dark, band(x, 0.29, 0.59));
+		}
+		else if (style == 14 || style == 19) {         // the shoulders, and one band edged in the third colour. 14 has dark cuffs, 19 a line under the shoulders
+			float k = UV.y - (shoulder_z + 0.038 - 0.05 * abs(UV.x) - 1.6 * max(abs(UV.x) - 0.125, 0.0));
+			t = (1.0 - arm) * (step(0.0, k) + band(h, 0.065, 0.135)) + arm * (1.0 - smoothstep(0.42, 0.43, s) + band(s, 1.16, 1.44)); d = (1.0 - arm) * (band(h, 0.04, 0.065) + band(h, 0.135, 0.16)) + arm * (band(s, 1.07, 1.16) + band(s, 1.44, 1.53));
+			if (style == 14) t += arm * step(1.80, s); else d += (1.0 - arm) * band(k, -0.014, 0.0) + arm * band(s, 0.43, 0.48);
+		}
+		else if (style == 15) { t = band(h, 0.062, 0.128) * (1.0 - arm) + arm * band(s, 0.98, 1.30); d = (band(h, 0.030, 0.050) + band(h, 0.140, 0.160)) * (1.0 - arm) + arm * (band(s, 0.84, 0.93) + band(s, 1.35, 1.44)); }
+		else if (style == 16) {                        // second, third, black with words, third, white, and the rest in the second colour. Low in the middle, up to the sides. Higher in front, where the shirt folds when they bend (not on goalies: hem)
+			float x = arm > 0.5 ? (s - 1.05) / 0.50 : (mix(hem > 0.6 ? 0.225 : 0.300, 0.232, back) + mix(0.10, 0.30, back) * (sqrt(UV.x * UV.x + 0.0009) - 0.03) - h) / 0.138;
+			c = mix(c, vec3(0.90), arm * band(x, -0.07, 0.0)); c = mix(c, trim, step(0.0, x)); c = mix(c, dark, band(x, 0.17, 0.29) + band(x, 0.70, 0.82)); c = mix(c, vec3(0.012), band(x, 0.29, 0.70)); c = mix(c, vec3(0.90), band(x, 0.82, 0.97));
+			vec4 said = texture(hem_words, vec2(0.5 + UV.x / 0.42, clamp((x - 0.29) / 0.41, 0.0, 1.0)));
+			c = mix(c, said.rgb, said.a * (1.0 - arm) * (1.0 - back) * step(abs(UV.x), 0.20));
+		}
+		else if (style == 17) {                        // shoulders and forearms in the second colour, dark lines between
+			float k = UV.y - (shoulder_z + 0.056 - 0.12 * abs(UV.x) - 2.6 * max(abs(UV.x) - 0.125, 0.0));
+			t = (1.0 - arm) * (step(0.0, k) + band(h, -1.0, 0.055)) + arm * (1.0 - smoothstep(0.52, 0.53, s) + step(1.42, s)); d = (1.0 - arm) * (band(k, -0.030, -0.014) + band(h, 0.085, 0.130)) + arm * (band(s, 0.60, 0.68) + band(s, 1.12, 1.32));
+		}
+		else if (style == 18) { t = band(h, 0.095, 0.155) * (1.0 - arm) + arm * band(s, 1.14, 1.36); }      // one band
 		else { t = band(h, -1.0, 0.085) * (1.0 - arm) + arm * band(s, 1.5, 3.0); d = band(h, 0.085, 0.105) * (1.0 - arm) + arm * band(s, 1.42, 1.5); }
 		c = mix(c, trim, clamp(t, 0.0, 1.0)); c = mix(c, dark, clamp(d, 0.0, 1.0));
 	}
@@ -106,7 +152,7 @@ void fragment() {
 	if (arm < 0.5 && s > -0.5 && !plain && !referee) {
 		float past = max(abs(UV.x) * max(grown, 1.0) - 0.095, 0.0);
 		float x = UV.x * max(grown, 0.95) + sg * past * past * 14.0;                    // measured round the body, as the cloth lies: further than straight across once it curves away
-		vec2 q = back > 0.5 ? vec2(0.5 - x / 0.42, 0.5 * (shoulder_z + 0.015 - UV.y) * (1.0 + bent) / 0.42) : vec2(0.5 + x / 0.40, 0.5 + 0.5 * (shoulder_z + crest_up - UV.y) * (1.0 - 0.5 * bent) / 0.40);
+		vec2 q = back > 0.5 ? vec2(0.5 - x / 0.42, 0.5 * (shoulder_z + 0.015 - UV.y) * (1.0 + bent) / 0.42) : vec2(0.5 + x / (0.40 * crest_size), 0.5 + 0.5 * (shoulder_z + crest_up - UV.y) * (1.0 - 0.5 * bent) / (0.40 * crest_size));
 		vec2 soft = (textureLod(folds, (clamp(fq, 0.012, 0.988) + vec2(back, arm)) * 0.5, 3.0).rg * 2.0 - 1.0) * creased * square_on;      // only the big ones, or its edge frays
 		q += vec2(across.x * soft.x * (back > 0.5 ? 1.0 : -1.0), soft.y * 0.5) * 0.016;                  // and it goes in and out of the creases with it
 		bool on = q.x > 0.0 && q.x < 1.0 && (back > 0.5 ? (q.y > 0.0 && q.y < 0.5) : (q.y > 0.5 && q.y < 1.0));
@@ -120,7 +166,7 @@ void fragment() {
 			sewn = p.a;
 		}
 	}
-	c = mix(referee ? vec3(0.02) : trim, c, band_in);       // the band round the neck
+	c = mix(referee ? vec3(0.02) : neck, c, band_in);       // the band round the neck
 	c *= 1.0 + (deep < 0.0 ? deep * 1.05 : deep * 0.22);
 	// shade in the armpit, down the side of the body and on the inside of the sleeve
 	float under = smoothstep(shoulder_z - 0.03, shoulder_z - 0.12, UV.y) * step(-0.5, s);

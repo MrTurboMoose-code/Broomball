@@ -13,6 +13,6 @@ Everything here is free to use in a game, including a sold one. Made for this ga
 | Crowd counting down | Made for this game on this PC with Qwen3-TTS: its ready-made computer voices, many on top of each other | Apache 2.0 |
 | Arena music | Made for this game on this PC with Stable Audio 3 small-music (Stability AI) | Stability AI Community License: what you make is yours. Free under US$1M a year, but register at stability.ai/community-license before ever selling the game |
 
-Jerseys, helmets, cages, brooms, the ball, nets, the rink building, signs, banners, team crests and sounds are original, made by the scripts in `tools/`.
-The Canadian flag is drawn from its public outline. All team names, people and sponsors are made up.
-Photos of real broomball were only looked at for reference; none are in the game.
+Jerseys, helmets, cages, brooms, the ball, nets, the rink building, signs, banners, the made-up teams' crests and sounds are original, made by the scripts in `tools/`.
+The Canadian flag is drawn from its public outline. The logos of the thirteen real clubs (`assets/crests`) belong to those clubs. They were cleaned up from photos of their jerseys.
+All other team names, all people and all sponsors are made up. Other photos of real broomball were only looked at.

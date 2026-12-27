@@ -23,7 +23,8 @@ It's free, with no ads and no accounts. To update, download the new file. Your s
 - Your own players and teams: faces (also from a photo), jerseys, logos.
 - Body checks, penalties and a penalty box, face-offs, line changes, pulled goalies, and fights if you want them. Hitting can be turned off.
 - Keep your best plays, and on a PC save them as videos to share.
-- Three rinks: a big arena, an old small-town rink, and one outside on a lake.
+- Five rinks: a big arena, an old small-town rink, one outside on a lake, and two real ones, St. Claude and Minnedosa.
+- 21 teams, 13 of them real prairie clubs: St. Claude Stallions, Odessa Bandits, Estevan Raiders, Bruno Axemen, Tenby Stingers, Norgate Storm, Riding Mountain Roughnecks, Haywood Nomads, Gold Diggers (women), Dauphin Clippers, McCreary Missing Link, Team Manitoba and Glenella Jokers.
 
 | | |
 |---|---|
@@ -104,4 +105,4 @@ If the code doesn't work: turn off any VPN, or both use Tailscale and type the a
 - `sim/` is the game with no graphics; `view/` shows it.
 
 ## About
-A hobby project, made with [Godot](https://godotengine.org). All teams, players, sponsors and brands in the game are made up; a name that matches a real person is a coincidence. Who made what: [CREDITS.md](CREDITS.md). Found a bug? Open an issue.
+A hobby project, made with [Godot](https://godotengine.org). Thirteen teams have the name, colours and logo of real clubs, and two rinks are drawn after real ones. That's a fan's nod: the logos belong to the clubs, and the clubs and towns have nothing to do with this game. All players, sponsors, brands and other teams are made up; a name that matches a real person is a coincidence. Who made what: [CREDITS.md](CREDITS.md). Found a bug? Open an issue.

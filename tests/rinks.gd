@@ -44,7 +44,7 @@ func _go() -> void:
 	check("humid and snowy ice are a lot more slippery", humid > cold * 1.5 and snowy > cold * 1.4 and humid < cold * 3.5, "%.2f %.2f %.2f" % [cold, humid, snowy])
 	check("and the numbers for a normal game stay as they were", game("arena", "cold").n("brake") == Sim.load_balance().brake)
 	var fans := {}; var first: Node = main.arena
-	for p: String in ["old", "lake", "arena"]:
+	for p: String in ["old", "lake", "stclaude", "minnedosa", "arena"]:
 		main.opt.place = p; main.opt.ice = "snowy"; main.start_game(); main.menu.close(); fans[p] = main.arena.taken().size()
 		check("a game in: " + p, main.arena.place == p and main.sim.m.r.place == p and main.sim.open_air == (p == "lake") and main.hats.seats.size() == fans[p] and main._event.ends_with(main.text.scenes.ice.snowy), "%s, %d fans" % [main._event, fans[p]])
 		for k in 40: await physics_frame
@@ -53,11 +53,12 @@ func _go() -> void:
 	# different every time
 	main.save_settings = true; main.opt.place = "mix"; main.opt.ice = "mix"; var places := {}; var ices := {}
 	for k in 400: var r := {"mix_place": main.rules.mix_place, "mix_ice": main.rules.mix_ice}; main.where_to(r); places[r.place] = places.get(r.place, 0) + 1; ices[r.rink] = ices.get(r.rink, 0) + 1
-	check("all of them turn up", places.size() == 3 and ices.size() == 5 and places.old > places.lake, "%s %s" % [places, ices])
+	check("all of them turn up", places.size() == 5 and ices.size() == 5 and places.old > places.lake, "%s %s" % [places, ices])
 	var same := {}
 	for k in 20: var r := {"mix_place": main.rules.mix_place, "mix_ice": main.rules.mix_ice}; main.where_to(r, "Elevator City Crew"); same[r.place] = 1
 	check("a home team always has the same rink", same.size() == 1, str(same.keys())); var homes := {}
 	for t: Dictionary in main.teams.slice(0, 8): var r := {"mix_place": main.rules.mix_place, "mix_ice": main.rules.mix_ice}; main.where_to(r, t.name); homes[t.short] = r.place
+	var barn := {"mix_place": main.rules.mix_place, "mix_ice": main.rules.mix_ice}; main.where_to(barn, "St. Claude Stallions"); check("St. Claude plays at home in St. Claude", barn.place == "stclaude", str(barn.place))
 	check("and not all teams the same one", homes.values().has("old") and homes.values().has("arena") and homes.values().has("lake"), str(homes)); main.save_settings = false
 	for m: String in ["quick"]:
 		main.opt.place = "mix"; main.show_menu(); check("the menu still works after", main.menu.visible)

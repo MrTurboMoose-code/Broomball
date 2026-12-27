@@ -13,7 +13,7 @@
   "hairs": 5,
   "signs": 16,
   "badges": 8,
-  "stripes": 6,
+  "stripes": 10,
   "_random": "New players start from these averages, give or take spread. The job numbers are added on top",
   "random": {"base": 3.15, "second_line": 2.85, "spread": 0.7,
     "C": {"control": 0.7, "speed": 0.3, "aim": 0.2, "shot": -0.2}, "LW": {"speed": 0.8, "control": 0.4, "shot": -0.2, "check": -0.2}, "RW": {"speed": 0.6, "control": 0.4, "aim": 0.3, "check": -0.2},

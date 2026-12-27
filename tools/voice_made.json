@@ -975,6 +975,22 @@
 "secs": 0.94,
 "heard": "They're coming back."
 },
+"club_ball_axemen": {
+"of": "2ea0afcfca",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.11,
+"heard": "Here come the Axemen!"
+},
+"club_ball_bandits": {
+"of": "d929fb5e44",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.31,
+"heard": "Here come the bandits!"
+},
 "club_ball_blizzard": {
 "of": "10659a7986",
 "alt": 0,
@@ -982,6 +998,22 @@
 "same": 0.51,
 "secs": 1.03,
 "heard": "Here come the blizzard!"
+},
+"club_ball_clippers": {
+"of": "5f56a9f4b3",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.07,
+"heard": "Here come the Clippers!"
+},
+"club_ball_golddiggers": {
+"of": "20b58a577a",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.41,
+"heard": "Here come the gold diggers."
 },
 "club_ball_gophers": {
 "of": "ec3068582a",
@@ -999,6 +1031,38 @@
 "secs": 1.69,
 "heard": "Here come the ironworks!"
 },
+"club_ball_jokers": {
+"of": "00fdbb2ef6",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.18,
+"heard": "Here come the jokers."
+},
+"club_ball_manitoba": {
+"of": "0ec725eb24",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.22,
+"heard": "Here come Manitoba!"
+},
+"club_ball_missinglink": {
+"of": "b4fdf36b4e",
+"alt": 0,
+"right": 0.98,
+"same": 0.55,
+"secs": 1.1,
+"heard": "Here come the missing links!"
+},
+"club_ball_nomads": {
+"of": "7d79fc11e6",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.4,
+"heard": "Here come the nomads!"
+},
 "club_ball_northernlights": {
 "of": "8637cd072d",
 "alt": 0,
@@ -1015,6 +1079,14 @@
 "secs": 1.34,
 "heard": "Here come the paddlers!"
 },
+"club_ball_raiders": {
+"of": "dfbb54bab6",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.22,
+"heard": "Here come the Raiders!"
+},
 "club_ball_rattlers": {
 "of": "7a70ba25c6",
 "alt": 0,
@@ -1022,6 +1094,22 @@
 "same": 0.6,
 "secs": 1.16,
 "heard": "Here come the Rattlers!"
+},
+"club_ball_roughnecks": {
+"of": "66925814fe",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 1.29,
+"heard": "Here come the roughnecks."
+},
+"club_ball_stallions": {
+"of": "c0d5ca4139",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.36,
+"heard": "Here come the stallions!"
 },
 "club_ball_stampede": {
 "of": "20542bf322",
@@ -1031,6 +1119,22 @@
 "secs": 1.17,
 "heard": "Here come the stampede."
 },
+"club_ball_stingers": {
+"of": "e82c297063",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.22,
+"heard": "Here come the stingers!"
+},
+"club_ball_storm": {
+"of": "9dc156f0b7",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.19,
+"heard": "Here come the storm!"
+},
 "club_ball_threshers": {
 "of": "81f5c19f66",
 "alt": 0,
@@ -1039,6 +1143,22 @@
 "secs": 1.33,
 "heard": "Here come the Threshers!"
 },
+"club_goal_axemen": {
+"of": "60b8ee04b7",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.39,
+"heard": "The Axemen score!"
+},
+"club_goal_bandits": {
+"of": "58d3d6a4d8",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.53,
+"heard": "The Bandits Score!"
+},
 "club_goal_blizzard": {
 "of": "f5f656a7e8",
 "alt": 0,
@@ -1046,6 +1166,22 @@
 "same": 0.51,
 "secs": 1.38,
 "heard": "the Blizzard score!"
+},
+"club_goal_clippers": {
+"of": "5b1675bcc4",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.3,
+"heard": "The Clippers score!"
+},
+"club_goal_golddiggers": {
+"of": "5d99371d57",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.66,
+"heard": "The Gold Diggers score."
 },
 "club_goal_gophers": {
 "of": "1bd74a01f5",
@@ -1063,6 +1199,38 @@
 "secs": 1.69,
 "heard": "The Ironworks score."
 },
+"club_goal_jokers": {
+"of": "580c0e777e",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.39,
+"heard": "the Joker's score!"
+},
+"club_goal_manitoba": {
+"of": "b6b2ec114e",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.37,
+"heard": "Manitoba score!"
+},
+"club_goal_missinglink": {
+"of": "0aa1fa460b",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.46,
+"heard": "The Missing Link score!"
+},
+"club_goal_nomads": {
+"of": "311b628bb7",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.43,
+"heard": "The nomads score!"
+},
 "club_goal_northernlights": {
 "of": "ef46dfc96c",
 "alt": 0,
@@ -1079,6 +1247,14 @@
 "secs": 1.2,
 "heard": "The paddlers score!"
 },
+"club_goal_raiders": {
+"of": "940966ead6",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.34,
+"heard": "The Raiders score!"
+},
 "club_goal_rattlers": {
 "of": "f9c255ed65",
 "alt": 0,
@@ -1086,6 +1262,22 @@
 "same": 0.53,
 "secs": 1.37,
 "heard": "The Rattlers score!"
+},
+"club_goal_roughnecks": {
+"of": "c456b3c2eb",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.38,
+"heard": "The Roughnecks score."
+},
+"club_goal_stallions": {
+"of": "f6d274cb63",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.71,
+"heard": "The Stallions score!"
 },
 "club_goal_stampede": {
 "of": "ebcc7279c3",
@@ -1095,6 +1287,22 @@
 "secs": 1.61,
 "heard": "The Stampede score!"
 },
+"club_goal_stingers": {
+"of": "97d445b9ad",
+"alt": 0,
+"right": 0.87,
+"same": 0.42,
+"secs": 1.69,
+"heard": "Get the Stinger score!"
+},
+"club_goal_storm": {
+"of": "ef890fed2b",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.33,
+"heard": "The Storm Score!"
+},
 "club_goal_threshers": {
 "of": "77415b45e3",
 "alt": 0,
@@ -1103,6 +1311,22 @@
 "secs": 1.55,
 "heard": "The Threshers score."
 },
+"club_lead_axemen": {
+"of": "32270e68c1",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.76,
+"heard": "The Axemen take the lead."
+},
+"club_lead_bandits": {
+"of": "2c65d9c022",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.59,
+"heard": "The bandits take the lead."
+},
 "club_lead_blizzard": {
 "of": "3b984f22ab",
 "alt": 0,
@@ -1110,6 +1334,22 @@
 "same": 0.57,
 "secs": 1.54,
 "heard": "The Blizzard take the lead!"
+},
+"club_lead_clippers": {
+"of": "6446571ee3",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.27,
+"heard": "The Clippers take the lead."
+},
+"club_lead_golddiggers": {
+"of": "1e5892d18c",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.79,
+"heard": "The gold diggers take the lead."
 },
 "club_lead_gophers": {
 "of": "4da755e223",
@@ -1127,6 +1367,38 @@
 "secs": 1.79,
 "heard": "The Ironworks take the lead."
 },
+"club_lead_jokers": {
+"of": "50f8a26a9a",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.68,
+"heard": "The Joker's take the lead!"
+},
+"club_lead_manitoba": {
+"of": "63032854a6",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.7,
+"heard": "Manitoba take the lead!"
+},
+"club_lead_missinglink": {
+"of": "a6540327c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.69,
+"heard": "The missing link, take the lead."
+},
+"club_lead_nomads": {
+"of": "355575c7f6",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.72,
+"heard": "The Nomads take the lead!"
+},
 "club_lead_northernlights": {
 "of": "883339dcdd",
 "alt": 0,
@@ -1143,6 +1415,14 @@
 "secs": 1.69,
 "heard": "The paddlers take the lead!"
 },
+"club_lead_raiders": {
+"of": "80828bc2dd",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.47,
+"heard": "The Raiders take the lead."
+},
 "club_lead_rattlers": {
 "of": "ee362d98a4",
 "alt": 0,
@@ -1150,6 +1430,22 @@
 "same": 0.42,
 "secs": 1.44,
 "heard": "The Rattlers take the lead."
+},
+"club_lead_roughnecks": {
+"of": "42de1557d4",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.53,
+"heard": "The Roughnecks take the lead."
+},
+"club_lead_stallions": {
+"of": "9a2ff151cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.74,
+"heard": "The Stallions take the lead."
 },
 "club_lead_stampede": {
 "of": "b4dfa79074",
@@ -1159,6 +1455,22 @@
 "secs": 1.81,
 "heard": "The Stampede, take the lead!"
 },
+"club_lead_stingers": {
+"of": "6c0bf16d43",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.48,
+"heard": "The Stingers take the lead."
+},
+"club_lead_storm": {
+"of": "495087f92f",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.56,
+"heard": "The storm take the lead."
+},
 "club_lead_threshers": {
 "of": "51fddd4f1f",
 "alt": 0,
@@ -1167,6 +1479,22 @@
 "secs": 1.53,
 "heard": "The Threshers take the lead."
 },
+"club_power_play_axemen": {
+"of": "5145a9dd1c",
+"alt": 0,
+"right": 0.98,
+"same": 0.43,
+"secs": 1.42,
+"heard": "Powerplay for the Axemen."
+},
+"club_power_play_bandits": {
+"of": "372e8fe430",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.31,
+"heard": "Power Play for the Bandits."
+},
 "club_power_play_blizzard": {
 "of": "742db173fd",
 "alt": 0,
@@ -1174,6 +1502,22 @@
 "same": 0.41,
 "secs": 1.44,
 "heard": "Power Play for the Blizzard."
+},
+"club_power_play_clippers": {
+"of": "3447f8ec2a",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.54,
+"heard": "Power Play for the Clippers."
+},
+"club_power_play_golddiggers": {
+"of": "60e5d638af",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.99,
+"heard": "Power play for the gold diggers."
 },
 "club_power_play_gophers": {
 "of": "c93204ea41",
@@ -1191,6 +1535,38 @@
 "secs": 1.64,
 "heard": "Power Play for the Ironworks."
 },
+"club_power_play_jokers": {
+"of": "5688afae4a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.56,
+"heard": "Power Play for the Jokers."
+},
+"club_power_play_manitoba": {
+"of": "63e17e4e1b",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.4,
+"heard": "Power Play for Manitoba."
+},
+"club_power_play_missinglink": {
+"of": "6d405c895e",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.77,
+"heard": "Power Play for The Missing Link."
+},
+"club_power_play_nomads": {
+"of": "25044ab1f8",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.55,
+"heard": "Power Play for the Nomads."
+},
 "club_power_play_northernlights": {
 "of": "d74ddc3f75",
 "alt": 0,
@@ -1207,6 +1583,14 @@
 "secs": 1.6,
 "heard": "Power play for the paddlers."
 },
+"club_power_play_raiders": {
+"of": "0e14770164",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.43,
+"heard": "Power Play for the Raiders."
+},
 "club_power_play_rattlers": {
 "of": "99742cc2d7",
 "alt": 0,
@@ -1214,6 +1598,22 @@
 "same": 0.52,
 "secs": 1.65,
 "heard": "Powerplay for the Rattlers."
+},
+"club_power_play_roughnecks": {
+"of": "c549ec555c",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.5,
+"heard": "power play for the Roughnecks."
+},
+"club_power_play_stallions": {
+"of": "b8d3569545",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.71,
+"heard": "Power Play for the Stallions."
 },
 "club_power_play_stampede": {
 "of": "4668735d4e",
@@ -1223,6 +1623,22 @@
 "secs": 1.58,
 "heard": "Power Play for the Stampede."
 },
+"club_power_play_stingers": {
+"of": "50847dcf19",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.51,
+"heard": "Power Play for the Stingers."
+},
+"club_power_play_storm": {
+"of": "d4623d35e3",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.42,
+"heard": "Power Play for the Storm."
+},
 "club_power_play_threshers": {
 "of": "b1fb8bfbc9",
 "alt": 0,
@@ -1231,6 +1647,22 @@
 "secs": 1.49,
 "heard": "Power Play for the Threshers."
 },
+"club_tie_it_axemen": {
+"of": "e958bedb7d",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.6,
+"heard": "The Axemen have tied it up."
+},
+"club_tie_it_bandits": {
+"of": "f3ba3d189c",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.42,
+"heard": "The bandits have tied it up."
+},
 "club_tie_it_blizzard": {
 "of": "8f086fee36",
 "alt": 0,
@@ -1238,6 +1670,22 @@
 "same": 0.54,
 "secs": 1.42,
 "heard": "The blizzard have tied it up!"
+},
+"club_tie_it_clippers": {
+"of": "08291a963b",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.44,
+"heard": "The clippers have tied it up!"
+},
+"club_tie_it_golddiggers": {
+"of": "39c11f9c89",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.77,
+"heard": "The gold diggers have tied it up!"
 },
 "club_tie_it_gophers": {
 "of": "f9d14e35a6",
@@ -1255,6 +1703,38 @@
 "secs": 1.62,
 "heard": "The Ironworks have tied it up."
 },
+"club_tie_it_jokers": {
+"of": "142c9344e3",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.53,
+"heard": "The jokers have tied it up!"
+},
+"club_tie_it_manitoba": {
+"of": "1ec5793774",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.59,
+"heard": "Manitoba have tied it up."
+},
+"club_tie_it_missinglink": {
+"of": "496c322a1e",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.54,
+"heard": "The missing link have tied it up."
+},
+"club_tie_it_nomads": {
+"of": "7b40699e4a",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.42,
+"heard": "the nomads have tied it up."
+},
 "club_tie_it_northernlights": {
 "of": "a15c2bc71b",
 "alt": 0,
@@ -1271,6 +1751,14 @@
 "secs": 1.51,
 "heard": "The paddlers have tied it up."
 },
+"club_tie_it_raiders": {
+"of": "c9a356319b",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.31,
+"heard": "The Raiders have tied it up!"
+},
 "club_tie_it_rattlers": {
 "of": "d6fed6fae5",
 "alt": 0,
@@ -1278,6 +1766,22 @@
 "same": 0.56,
 "secs": 1.66,
 "heard": "The Rattlers have tied it up!"
+},
+"club_tie_it_roughnecks": {
+"of": "cac14a8744",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.55,
+"heard": "The Roughnecks have tied it up."
+},
+"club_tie_it_stallions": {
+"of": "56c8467129",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.77,
+"heard": "The stallions have tied it up!"
 },
 "club_tie_it_stampede": {
 "of": "6c433121f9",
@@ -1287,6 +1791,22 @@
 "secs": 1.71,
 "heard": "The stampede have tied it up!"
 },
+"club_tie_it_stingers": {
+"of": "4dbf2de2e0",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.44,
+"heard": "The stingers have tied it up."
+},
+"club_tie_it_storm": {
+"of": "f1ee655908",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.28,
+"heard": "The storm have tied it up."
+},
 "club_tie_it_threshers": {
 "of": "c0d0dfb29c",
 "alt": 0,
@@ -1295,6 +1815,22 @@
 "secs": 1.36,
 "heard": "The threshers have tied it up."
 },
+"club_win_axemen": {
+"of": "cbe583cb3b",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.32,
+"heard": "The Axemen win it!"
+},
+"club_win_bandits": {
+"of": "8bc58b4765",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.08,
+"heard": "The bandits win it!"
+},
 "club_win_blizzard": {
 "of": "770d9979d8",
 "alt": 0,
@@ -1302,6 +1838,22 @@
 "same": 0.43,
 "secs": 1.11,
 "heard": "The Blizzard win it!"
+},
+"club_win_clippers": {
+"of": "bd7158b559",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.18,
+"heard": "the Clippers win it"
+},
+"club_win_golddiggers": {
+"of": "57c9204de3",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.31,
+"heard": "The gold diggers win it."
 },
 "club_win_gophers": {
 "of": "736de47319",
@@ -1319,6 +1871,38 @@
 "secs": 1.38,
 "heard": "The Ironworks win it!"
 },
+"club_win_jokers": {
+"of": "4e191372c6",
+"alt": 0,
+"right": 0.91,
+"same": 0.45,
+"secs": 1.07,
+"heard": "the joker's when it"
+},
+"club_win_manitoba": {
+"of": "b052dcf456",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.31,
+"heard": "Manitoba win it!"
+},
+"club_win_missinglink": {
+"of": "be63fedf74",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.2,
+"heard": "The missing link win it!"
+},
+"club_win_nomads": {
+"of": "7db92f9167",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.21,
+"heard": "The Nomads win it!"
+},
 "club_win_northernlights": {
 "of": "c120b14494",
 "alt": 0,
@@ -1335,6 +1919,14 @@
 "secs": 1.21,
 "heard": "The paddlers win it!"
 },
+"club_win_raiders": {
+"of": "8f107d5255",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 0.93,
+"heard": "The Raiders win it!"
+},
 "club_win_rattlers": {
 "of": "98ae5856ea",
 "alt": 0,
@@ -1343,6 +1935,22 @@
 "secs": 1.24,
 "heard": "The Rattlers win it!"
 },
+"club_win_roughnecks": {
+"of": "5d60b29a9e",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 1.34,
+"heard": "The Roughnecks win it!"
+},
+"club_win_stallions": {
+"of": "ddff3fd513",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.5,
+"heard": "The stallions win it!"
+},
 "club_win_stampede": {
 "of": "778a278dd4",
 "alt": 0,
@@ -1350,6 +1958,22 @@
 "same": 0.51,
 "secs": 1.39,
 "heard": "The Stampede win it!"
+},
+"club_win_stingers": {
+"of": "4e40d850a7",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 1.07,
+"heard": "The Stingers win it!"
+},
+"club_win_storm": {
+"of": "2e2d17c3c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.2,
+"heard": "The storm win it!"
 },
 "club_win_threshers": {
 "of": "2e0932c28d",

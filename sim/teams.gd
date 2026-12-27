@@ -35,6 +35,8 @@ static func load_all() -> Array:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/teams.json"))
 	for t: Dictionary in raw.teams:
 		for k: String in ["men", "women"]:
+			if not t.has(k):
+				continue
 			var all: Array = t[k]
 			for p: Dictionary in all:
 				p.body = "m" if k == "men" else "f"
@@ -50,10 +52,11 @@ static func load_all() -> Array:
 const KINDS: Array[String] = ["men", "women", "mixed"]
 static var _women := []
 
-## The club's men's, women's or mixed team. A team somebody made has only the one.
+## The club's men's, women's or mixed team. A team somebody made has only the one, and so do a few clubs (only).
 static func of_kind(t: Dictionary, kind: String) -> Dictionary:
-	if not t.has("men"):
+	if not t.has("women"):
 		return t
+	kind = t.get("only", kind)
 	var out := t.duplicate()
 	for k: String in KINDS:
 		out.erase(k)
@@ -239,10 +242,20 @@ static func clean_team(raw: Variant) -> Dictionary:
 		"defence": d.defence if d.get("defence") is String and d.defence in Match.DEFENCES else "mixed"}
 	var l: Dictionary = d.look if d.get("look") is Dictionary else {}
 	var g: Dictionary = l.logo if l.get("logo") is Dictionary else {}
-	t.look = {"stripes": int(_num(l.get("stripes"), 0, 5, 0)), "helmet": _colour(l.get("helmet"), "#eceef1"), "pants": _colour(l.get("pants"), "#0b0d12"),
-		"logo": {"badge": int(_num(g.get("badge"), 0, 7, 0)), "sign": int(_num(g.get("sign"), 0, 15, 0)), "letters": g.get("letters", true) == true,
+	t.look = {"stripes": int(_num(l.get("stripes"), 0, 19, 0)), "helmet": _colour(l.get("helmet"), "#eceef1"), "pants": _colour(l.get("pants"), "#0b0d12"),
+		"logo": {"badge": int(_num(g.get("badge"), 0, 7, 0)), "sign": int(_num(g.get("sign"), 0, 27, 0)), "letters": g.get("letters", true) == true,
 			"a": _colour(g.get("a"), t.trim), "b": _colour(g.get("b"), "#0b0d12"), "c": _colour(g.get("c"), "#e85a14")}}
 	t.look.logo.merge(_pic(g))
+	for k: String in ["third", "neck"]:
+		if l.get(k) is String:
+			t.look[k] = _colour(l[k], t.trim)
+	if g.get("under") is String and g.under != "":         # the letters across some chests
+		t.look.logo.under = _word(g.under, 12, "").to_upper()
+	if l.has("crest_size"):                                # a real club's crest has its own size and height
+		t.look.crest_size = _num(l.crest_size, 0.5, 1.0, 1.0)
+		t.look.crest_up = _num(l.get("crest_up"), -0.15, 0.03, 0.03)
+	if l.get("hem") is String and l.hem == "mcc_hem":
+		t.look.hem = "mcc_hem"
 	t.players = []
 	var list: Array = d.players if d.get("players") is Array else []
 	for k in 10:

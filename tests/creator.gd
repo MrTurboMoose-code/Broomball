@@ -117,7 +117,7 @@ func _go() -> void:
 	var junk := {"players": [5, null, {"name": 7, "number": "x", "speed": 900, "shot": NAN, "control": INF, "gear": {"head": "../../x", "head_c": "zzz", "shoes": 4}, "job": [], "skin": -4}, {"name": "A".repeat(4000), "speed": 5, "shot": 5, "control": 5, "aim": 5, "defend": 5, "check": 5}],
 		"teams": ["no", {"name": "", "short": "TOOLONG", "shirt": 12, "look": {"stripes": 99, "logo": {"sign": -3, "badge": "x", "a": "red;"}}, "players": "none", "goalie": 3}]}
 	var ok: Dictionary = main.clean_made(junk, 10, 8)
-	check("rubbish is tidied up", ok.players.size() == 2 and ok.teams.size() == 1 and ok.teams[0].players.size() == 10 and ok.players[1].name.length() == Teams.NAME_MOST and ok.teams[0].look.stripes <= 5)
+	check("rubbish is tidied up", ok.players.size() == 2 and ok.teams.size() == 1 and ok.teams[0].players.size() == 10 and ok.players[1].name.length() == Teams.NAME_MOST and ok.teams[0].look.stripes <= 19)
 	check("nobody can cheat on ratings", ok.players.all(func(q: Dictionary) -> bool: return Teams.total(q) <= 21.01))
 	check("a list that's far too long is cut", main.clean_made({"players": range(5000).map(func(_i: int) -> Dictionary: return {"name": "x"})}, 10, 8).players.size() == 10)
 	var again: Dictionary = Teams.clean_team(bytes_to_var(var_to_bytes(Wardrobe.full(main.teams[3]))))

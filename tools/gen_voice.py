@@ -38,7 +38,9 @@ def wanted(d):
                 w[f"{k}_{n}"] = (m["mood"], [t], None)
     for team in d["clubs"]["names"].values():
         for k, v in d["clubs"].items():
-            if k != "names": w[f"club_{k}_{slug(team)}"] = (v[0], [v[1].replace("{team}", team)], None)
+            if k not in ("names", "bare"):
+                line = re.sub("the \\{", "{", v[1], flags=re.I) if team in d["clubs"].get("bare", []) else v[1]
+                w[f"club_{k}_{slug(team)}"] = (v[0], [line.replace("{team}", team)], None)
     for k, t in d["scores"].items(): w["score_" + k] = ("calm", [t], None)
     for k, t in list(d["names"].items()) + [("#" + a, [b]) for a, b in d["numbers"].items()]:
         for mood in ("quick", "goal"):
@@ -120,7 +122,7 @@ def check(ids, maker):
 def run(ids, out, book):
     import soundfile as sf
     os.makedirs(TAKES, exist_ok=True); os.makedirs(out, exist_ok=True)
-    for f in glob.glob(TAKES + "/*"): os.remove(f)
+    for f in filter(os.path.isfile, glob.glob(TAKES + "/*")): os.remove(f)      # folders in there are kept
     todo, kept = dict(ids), {}
     for go in range(TRIES):
         if not todo: break
@@ -134,7 +136,7 @@ def run(ids, out, book):
             if j["fine"] and i in todo:
                 sf.write(f"{out}/{i}.ogg", a, sr, format="OGG", subtype="VORBIS"); book[i] = {"of": mark(ids[i]), **{k: j[k] for k in ("alt", "right", "same", "secs", "heard")}}
         todo = {i: v for i, v in todo.items() if not kept.get(i, [{"fine": 0}])[0]["fine"]}
-        for f in glob.glob(TAKES + "/*"): os.remove(f)
+        for f in filter(os.path.isfile, glob.glob(TAKES + "/*")): os.remove(f)      # folders in there are kept
         print(f"   {len(todo)} not good enough yet", flush=True); yield
     for i in todo:                             # a name is better a bit off than not there: playtest listens to those
         j, a, sr = kept.get(i, (None, None, None))

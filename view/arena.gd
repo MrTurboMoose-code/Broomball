@@ -1,7 +1,7 @@
 class_name Arena
 extends Node3D
 ## The rink building (made in Blender, see tools/blender/arena.py) with its light already worked out, plus the ice, nets, scoreboards and crowd.
-## There are three: the big arena, an old rink, and a rink on a lake. `place` says which.
+## There are five: the big arena, an old rink, a rink on a lake, and two real ones, St. Claude and Minnedosa. `place` says which.
 
 const HOME := "res://assets/arena/"
 const LOOK := "res://assets/look/"
@@ -48,6 +48,22 @@ const LAKE := {
 	"board": ["rink", "boards.jpg", Color(1.0, 0.96, 0.88), Vector2(4.0, 1.0), 0.7, 0.2, "", 1.0], "kick": ["rink", "boards.jpg", Color(0.72, 0.60, 0.46), Vector2(4.0, 1.0), 0.8, 0.2, "", 1.0],
 	"cap": ["rink", "", Color(0.72, 0.56, 0.38), 1.0, 0.8, 0.2, "", 1.0], "boardback": ["rink", "boards.jpg", Color(0.84, 0.74, 0.60), Vector2(4.0, 1.0), 0.8, 0.2, "", 1.0]}
 
+## St. Claude and Minnedosa, after photos of the real ones (research/LOCAL_TEAMS.md).
+const STCLAUDE := {
+	"ofloor": ["hall", "concrete.jpg", Color(0.52, 0.51, 0.49), 3.0, 0.75, 0.35, "", 1.0], "deck": ["hall", "planks.jpg", Color(0.86, 0.80, 0.70), 2.4, 0.85, 0.15, "", 1.0], "arch": ["hall", "wood.jpg", Color(0.52, 0.36, 0.25), 1.2, 0.6, 0.3, "", 1.0],
+	"purlin": ["hall", "wood.jpg", Color(0.72, 0.58, 0.44), 1.2, 0.7, 0.3, "", 1.0], "gplank": ["hall", "planks.jpg", Color(0.50, 0.38, 0.27), 2.4, 0.8, 0.2, "", 1.0], "gtin": ["hall", "ribs.jpg", Color(0.62, 0.62, 0.60), 2.0, 0.6, 0.4, "", 1.0],
+	"white": ["hall", "", Color(0.84, 0.84, 0.80), 1.0, 0.6, 0.3, "", 1.0], "room": ["hall", "", Color(0.80, 0.76, 0.68), 1.0, 0.7, 0.2, "", 1.0], "stick": ["hall", "stick.jpg", Color(1, 1, 1), -1.0, 0.6, 0.3, "", 1.0],
+	"oflag": ["hall", "flag.jpg", Color(1, 1, 1), -1.0, 0.95, 0.1, "", 1.0], "olddark": ["hall", "", Color(0.04, 0.04, 0.04), 1.0, 0.6, 0.3, "", 1.0], "bleach": ["stands", "wood.jpg", Color(0.62, 0.52, 0.40), 1.2, 0.8, 0.2, "", 1.0],
+	"orail": ["stands", "", Color(0.72, 0.72, 0.70), 1.0, 0.5, 0.4, "", 1.0], "post": ["stands", "", Color(0.50, 0.51, 0.52), 1.0, 0.4, 0.6, "", 1.0], "rubber": ["stands", "", Color(0.04, 0.04, 0.04), 1.0, 0.8, 0.2, "", 1.0],
+	"cap": ["rink", "", Color(0.88, 0.58, 0.06), 1.0, 0.35, 0.5, "", 1.0]}
+const MINNEDOSA := {
+	"mfloor": ["hall", "concrete_c.jpg", Color(0.78, 0.78, 0.78), 3.0, 0.6, 0.4, "", 1.0], "mroof": ["hall", "ribs.jpg", Color(0.96, 0.97, 0.97), 2.0, 0.6, 0.4, "", 1.0], "mwall": ["hall", "ribs.jpg", Color(1.05, 1.06, 1.07), 2.0, 0.6, 0.4, "", 1.0],
+	"mblock": ["hall", "", Color(0.88, 0.89, 0.90), 1.0, 0.6, 0.3, "", 1.0], "mbaffle": ["hall", "", Color(0.92, 0.92, 0.92), 1.0, 0.8, 0.2, "", 1.0], "mline": ["hall", "", Color(0.05, 0.05, 0.055), 1.0, 0.5, 0.4, "", 1.0],
+	"mdeck": ["hall", "concrete_c.jpg", Color(0.60, 0.60, 0.62), 2.5, 0.8, 0.3, "", 1.0], "mwords": ["hall", "words.jpg", Color(1, 1, 1), 0.0, 0.5, 0.3, "", 1.0], "room": ["hall", "", Color(0.55, 0.55, 0.56), 1.0, 0.7, 0.2, "", 1.0],
+	"olddark": ["hall", "", Color(0.03, 0.03, 0.035), 1.0, 0.5, 0.4, "", 1.0], "mseat": ["stands", "", Color(0.03, 0.13, 0.72), 1.0, 0.75, 0.15, "", 1.0], "mrail": ["stands", "", Color(0.04, 0.04, 0.045), 1.0, 0.4, 0.5, "", 1.0],
+	"mblue": ["stands", "", Color(0.04, 0.12, 0.50), 1.0, 0.4, 0.5, "", 1.0], "mred": ["stands", "", Color(0.62, 0.05, 0.06), 1.0, 0.4, 0.5, "", 1.0], "post": ["stands", "", Color(0.50, 0.51, 0.52), 1.0, 0.4, 0.6, "", 1.0],
+	"cap": ["rink", "", Color(0.86, 0.87, 0.88), 1.0, 0.3, 0.5, "", 1.0]}
+
 ## The curved stands in the corners: rows, how far the first one is from the middle of the corner, and from which angle to which. Same as in arena.py.
 const CORNER_ROWS := 4
 const CORNER_AT := 12.0
@@ -83,7 +99,7 @@ func home() -> String:
 func _ready() -> void:
 	look = Figure.looks().places[place]
 	var parts := PARTS.duplicate()
-	parts.merge({"old": OLD, "lake": LAKE}.get(place, {}), true)
+	parts.merge({"old": OLD, "lake": LAKE, "stclaude": STCLAUDE, "minnedosa": MINNEDOSA}.get(place, {}), true)
 	var whole := (load("res://assets/models/arena%s.glb" % ("" if place == "arena" else "_" + place)) as PackedScene).instantiate()
 	add_child(whole)
 	for s: float in [-1.0, 1.0]:
@@ -118,7 +134,7 @@ func _ready() -> void:
 		elif nm == "daylight":                               # small dirty windows up high
 			mi.material_override = _glow(Color(0.80, 0.90, 1.0), 1.6)
 		elif nm == "glow":                                   # the heaters over the bleachers
-			mi.material_override = _glow(Color(1.0, 0.33, 0.10), 2.2)
+			mi.material_override = _glow(Color(look.get("glow_tint", "#ff541a") as String), 2.2)
 		elif nm == "lit":                                    # the fronts of the drinks machines
 			mi.material_override = _glow(Color(0.78, 0.88, 1.0), 1.1)
 		elif nm == "lobby":
@@ -339,6 +355,19 @@ func _few(rng: RandomNumberGenerator, spots: Array, full: float) -> void:
 					put.call(Vector3(x, 0.04, 21.5), PI)
 				x += rng.randf_range(0.6, 1.4)
 		return
+	if place == "stclaude":                            # benches along the ice, and most people warm behind the windows. Same numbers as hall_stclaude.py
+		for s: float in [-1.0, 1.0]:
+			for part: Array in [[-26.6, -16.9], [16.9, 26.6]]:
+				_row(rng, put, part, full * 0.8, func(x: float) -> Vector3: return Vector3(x, 0.03, s * 15.55), PI if s > 0.0 else 0.0)
+		for up: Array in [[0.24, -8.2, 8.0], [2.88, -6.2, 6.3]]:
+			for back in 2:
+				_row(rng, put, [up[1], up[2]], full * (1.2 - back * 0.4), func(y: float) -> Vector3: return Vector3(-34.7 - back * 1.1, up[0] + back * 0.2, -y), PI * 0.5)
+		return
+	if place == "minnedosa":                           # the blue seats. Same numbers as hall_minnedosa.py
+		for row in 3:
+			for part: Array in [[-28.7, -18.7], [-16.7, -6.7], [-4.7, 4.7], [6.7, 16.7], [18.7, 28.7]]:
+				_row(rng, put, part, full, func(x: float) -> Vector3: return Vector3(x, 3.62 + row * 0.42, 17.85 + row * 1.15), PI)
+		return
 	var ring := Vector2(Rink.HALF_LEN - Rink.CORNER, Rink.HALF_WID - Rink.CORNER)
 	for line in 2:
 		var off := 0.95 + line * 0.75
@@ -356,6 +385,15 @@ func _few(rng: RandomNumberGenerator, spots: Array, full: float) -> void:
 						var at := Vector2(s * ring.x, t * ring.y) + out * (Rink.CORNER + off)
 						put.call(Vector3(at.x, 0.03, at.y), atan2(-out.x, -out.y))
 					a += rng.randf_range(0.08, 0.2)
+
+
+## People next to each other from part[0] to part[1], each place taken as often as `share` says.
+func _row(rng: RandomNumberGenerator, put: Callable, part: Array, share: float, where: Callable, turn: float) -> void:
+	var x: float = part[0] + rng.randf() * 0.4
+	while x < part[1]:
+		if rng.randf() < share:
+			put.call(where.call(x), turn)
+		x += rng.randf_range(0.56, 0.7)
 
 
 ## MultiMeshes can't use blend shapes, so the standing shape rides along as extra data on each point.

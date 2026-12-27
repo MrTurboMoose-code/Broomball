@@ -711,7 +711,7 @@ func update(_from: Node3D, dt: float) -> void:
 	_hint.text = text.hint_pad if pad else text.hint_keys
 	_hint.visible = practice and not touch.on
 	_lab_line.text = main.lab.showing.capitalize()
-	_skip.visible = main.replay_on() and Filming.filming() == "" and not main.scene and not main.menu.visible and not pause.visible
+	_skip.visible = main.replay_on() and Filming.filming() == "" and not main.film.on_phone() and not main.scene and not main.menu.visible and not pause.visible
 	if _skip.visible:
 		_skip.size = Vector2(150, touch.set_up.row_height) if touch.on or main.phone else Vector2(130, 46)
 		_skip.position = Vector2(get_viewport().get_visible_rect().size.x - _skip.size.x - 28.0 - touch.inset.z, 24.0 + touch.inset.y)

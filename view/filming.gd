@@ -1,6 +1,6 @@
 class_name Filming
 extends Node
-## A kept highlight as a video file (playtest, R39). Windows only: a second copy of the game, off the screen, plays it and films itself (Godot's movie maker), and
+## A kept highlight as a video file (playtest, R39). On Android it plays once while the phone makes the video (view/phone_film.gd, R41). On Windows a second copy of the game, off the screen, plays it and films itself (Godot's movie maker), and
 ## Windows makes the .mp4 (data/make_mp4.txt). Nothing to install. It lands in Videos\Broomball.
 
 signal changed                             # what to show for a highlight is different now
@@ -13,10 +13,12 @@ var _step := 0                             # 1 filming, 2 making the .mp4
 var _to := ""
 var _title := ""
 var _t := 0.0
+var _videos := {}                          # highlight -> where Android keeps it
+var phone: PhoneFilm                       # on Android
 
 
 static func can() -> bool:
-	return OS.get_name() == "Windows"
+	return OS.get_name() == "Windows" or PhoneFilm.there()
 
 
 func _tmp(what: String) -> String:
@@ -29,6 +31,9 @@ func start(k: Dictionary) -> void:
 	busy = k.file
 	done.erase(busy)
 	_title = "Broomball %s %s" % [k.date, " ".join((k.name as String).split(" ", false))]
+	if PhoneFilm.there():
+		_on_phone(k.file)
+		return
 	DirAccess.make_dir_recursive_absolute(_tmp("").trim_suffix("/"))
 	for f: String in ["film.avi", "film.mp4"]:
 		DirAccess.remove_absolute(_tmp(f))
@@ -46,8 +51,46 @@ func start(k: Dictionary) -> void:
 	changed.emit()
 
 
+## It plays right here, once, and that's what gets filmed.
+func _on_phone(file: String) -> void:
+	if phone == null:
+		phone = PhoneFilm.new()
+		add_child(phone)
+	AudioServer.set_bus_mute(0, false)              # turned off, nothing would reach the video
+	main.watch_kept(file)
+	if main.mode != "kept" or not phone.start():
+		if main.mode == "kept":
+			main._stop_replay()                 # and the button says Try Again
+		else:
+			over_on_phone(true)
+
+
+## The highlight on the phone has ended, or somebody stopped it.
+func over_on_phone(whole: bool) -> void:
+	var ok := whole and phone != null and phone.finish(_title)
+	if phone:
+		phone.stop_all()
+	main.sounds.set_volume(main.opt.volume, main.opt.crowd)
+	if whole:
+		if ok:
+			_videos[busy] = phone.uri
+		_over("phone" if ok else "")
+	else:
+		busy = ""
+		changed.emit()
+
+
+func on_phone() -> bool:
+	return busy != "" and _pid < 0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and on_phone():      # off to another app: there'd be a hole in it
+		main.skip_reel()
+
+
 func _process(dt: float) -> void:
-	if busy == "":
+	if busy == "" or on_phone():
 		return
 	_t += dt
 	if OS.is_process_running(_pid) and _t < 600.0:
@@ -95,6 +138,9 @@ func _over(at: String) -> void:
 
 
 func show(file: String) -> void:
+	if _videos.has(file):
+		PhoneFilm.show(_videos[file])
+		return
 	OS.shell_show_in_file_manager(str(done[file]).replace("/", "\\"))
 
 

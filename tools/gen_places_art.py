@@ -60,13 +60,13 @@ def wire(place, name, cells, thick, slant):
 wire("old", "wire.png", 5, 26, True); wire("lake", "wire.png", 6, 20, False)
 # --- the ice
 S = 50; W, H = 60 * S, 25 * S; SS = 2; K = S * SS
-def ice(place, base, red, blue, crest, fade):
+def ice(place, base, red, blue, crest, fade, crease=(128, 178, 214)):
     im = Image.new("RGB", (W * SS, H * SS), base); d = ImageDraw.Draw(im); PX = lambda x: (x + 30) * K; PZ = lambda z: (z + 12.5) * K
     vl = lambda x, w, c: d.rectangle([PX(x - w / 2), 0, PX(x + w / 2), H * SS], fill=c); ring = lambda x, z, r, w, c: d.ellipse([PX(x - r), PZ(z - r), PX(x + r), PZ(z + r)], outline=c, width=max(1, int(w * K))); spot = lambda x, z, r, c: d.ellipse([PX(x - r), PZ(z - r), PX(x + r), PZ(z + r)], fill=c)
     vl(0, .3, red)
     if crest: spot(0, 0, .3, red)
     for s in (-1, 1):
-        d.pieslice([PX(s * 27 - 1.8), PZ(-1.8), PX(s * 27 + 1.8), PZ(1.8)], 90 if s > 0 else 270, 270 if s > 0 else 450, fill=(128, 178, 214) if crest else None, outline=red, width=int(.06 * K)); vl(s * 27, .06, red); vl(s * 9, .3, blue)
+        d.pieslice([PX(s * 27 - 1.8), PZ(-1.8), PX(s * 27 + 1.8), PZ(1.8)], 90 if s > 0 else 270, 270 if s > 0 else 450, fill=crease if crest else None, outline=red, width=int(.06 * K)); vl(s * 27, .06, red); vl(s * 9, .3, blue)
         for z in (-6.6, 6.6):
             spot(s * 21, z, .3, red); spot(s * 7.35, z, .3, red)
             if crest: ring(s * 21, z, 4.5, .05, red)
@@ -103,7 +103,15 @@ if f.exists():
     cl = np.clip((cl - .25) / 2.2, 0, 1) * np.clip((z[:, None] - .05) / .16, 0, 1) * .55; sky = sky * (1 - cl[..., None]) + np.array([240, 243, 246]) * cl[..., None]
     row = np.clip((24 - up) / 28 * bh - .5, 0, bh - 1); r0 = row.astype(int); r1 = np.minimum(r0 + 1, bh - 1); fr = (row - r0)[:, None, None]; b = band[r0] * (1 - fr) + band[r1] * fr; al = (b[..., 3:] / 255) * (up < 24)[:, None, None]; out = sky * (1 - al) + b[..., :3] * al
     save(pic(out), "lake", "view.jpg")
-for p in ("old", "lake"):
+# --- the real ones (playtest, R41): research/LOCAL_TEAMS.md. Fresh paint, a bright blue crease, and the giant hockey stick that hangs in St. Claude
+random.seed(41); rng = np.random.default_rng(41); ice("stclaude", (233, 235, 235), (150, 44, 50), (52, 78, 140), True, .45, (74, 142, 210)); ice("minnedosa", (240, 243, 246), (186, 40, 48), (40, 74, 160), True, .15, (112, 176, 224))
+from PIL import ImageFont
+st = Image.new("RGB", (2048, 96), (222, 212, 188)); d = ImageDraw.Draw(st); f_ = ImageFont.truetype(str(A / "fonts/Graduate-Regular.ttf"), 62); t_ = "ST-CLAUDE AND HAYWOOD ARENA   1967-1992"; d.text((1024, 46), t_, font=f_, fill=(40, 34, 30), anchor="mm"); save(st, "stclaude", "stick.jpg")
+st = Image.new("RGB", (1024, 512), (238, 240, 242)); d = ImageDraw.Draw(st)
+for k_, (t_, s_, fg, bg) in enumerate((("MINNEDOSA ARENA", 92, (240, 243, 247), (26, 30, 38)), ("HOME", 100, (28, 30, 36), (238, 240, 242)), ("AWAY", 100, (28, 30, 36), (238, 240, 242)), ("", 10, (0, 0, 0), (238, 240, 242)))):
+    d.rectangle([0, k_ * 128, 1024, k_ * 128 + 127], fill=bg); d.text((512, k_ * 128 + 62), t_, font=ImageFont.truetype(str(A / "fonts/Graduate-Regular.ttf"), s_), fill=fg, anchor="mm")
+save(st, "minnedosa", "words.jpg")
+for p in ("old", "lake", "stclaude", "minnedosa"):
     o = A / ("arena_" + p); hd = o / "around.hdr.import"
     if not hd.exists(): hd.write_text((IMPORT % ("around.hdr", 2, 2)).replace("assets/look", "assets/arena_" + p))
     for g in ("hall", "stands", "rink", "ice"):

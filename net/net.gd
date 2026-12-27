@@ -359,7 +359,7 @@ func pick_team(k: int) -> void:
 func _picked(d: Variant, from: Guest) -> void:
 	if in_game() or from != picker() or not d is Array or d.size() != 2 or not d[0] is int or d[0] < 0 or d[0] >= main.teams.size():
 		return
-	if d[0] != main.opt.team and Teams.called(main.teams[d[0]]) == d[1]:
+	if d[0] != main.opt.team and main.plays(d[0]) and Teams.called(main.teams[d[0]]) == d[1]:
 		main.opt.foe = d[0]
 		main.menu.friend_teams()
 	lobby_changed()
@@ -393,7 +393,7 @@ func _send_lobby(dt: float) -> void:
 	var o: Dictionary = main.opt
 	var all := people().map(func(p: Array) -> Array: return [p[0], p[1]])
 	var say := {"home": Teams.without_photos(Wardrobe.full(main.side(o.team, true, _own(0)))), "away": Teams.without_photos(Wardrobe.full(main.side(o.foe, false, _own(1)))), "people": all,
-		"team": o.team, "foe": o.foe, "teams": main.teams.map(func(x: Dictionary) -> Array: return [Teams.called(x), x.shirt])}
+		"team": o.team, "foe": o.foe, "teams": range(main.teams.size()).map(func(k: int) -> Array: return [Teams.called(main.teams[k]) if main.plays(k) else "", main.teams[k].shirt])}
 	for k in guests.size():
 		say.you = k + 1
 		say.pick = guests[k] == picker()

@@ -75,8 +75,9 @@ func _draw(v: SubViewport, j: Array) -> void:
 		_word(v, j[2], thin, px, ink, edge, 10 if px > 60 else 6, Rect2(-60, 18, 504, 84), room / maxf(room, thin.get_string_size(j[2], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x))
 	if j[4] != "":
 		var badge := Logo.new()
-		badge.position = Vector2(64, 384 + 46)
-		badge.size = Vector2(256, 256)
+		var wide := 352.0 if int((j[7] as Dictionary).sign) == 19 else 296.0 if (j[7] as Dictionary).has("under") else 256.0      # words need the room
+		badge.position = Vector2(192 - wide * 0.5, 384 + 174 - wide * 0.5)
+		badge.size = Vector2(wide, wide)
 		v.add_child(badge)
 		badge.show_logo(j[7], j[4])
 	if j[8] != "":                                 # captain and assistants

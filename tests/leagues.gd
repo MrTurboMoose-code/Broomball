@@ -75,15 +75,37 @@ func _go() -> void:
 	for which: String in ["season", "cup"]:
 		for k: String in Teams.KINDS:
 			o.league = k; o.team = 4; main.new_season(which); var s: Season = main.get(which); o.league = "men"
-			s = Season.from(JSON.parse_string(JSON.stringify(s.d)), main.teams.slice(0, 8)); main.set(which, s)
+			s = Season.from(JSON.parse_string(JSON.stringify(s.d)), main.teams.slice(0, main.built_in)); main.set(which, s)
 			var all := "".join(s.d.teams.map(func(n: String) -> String: return bodies(s.book[n])))
 			main.start_season_game(which); var w: Sim = main.sim
 			check("%s, %s: stays that way after loading" % [which, k], s.league() == k and Teams.together(w.m.teams[0], w.m.teams[1]) == k and w.contact == ("none" if k == "mixed" else "book") and all.length() == 80, "%s %s" % [w.contact, all.count("f")])
 			main.show_menu()
-	o.team = own["Own mixed"]; o.league = "men"; main.new_season("season"); check("your mixed team in a men's season: no hitting in your games", main.season.league() == "mixed")
+	# the local clubs: they only turn up in a season if you pick one, and then it's only them
+	var near := func(s: Season) -> int: return main.teams.slice(0, main.built_in).filter(func(t: Dictionary) -> bool: return t.get("local", false) and t.name in s.d.teams).size()
+	for k in main.built_in:
+		o.league = main.teams[k].get("only", "men")
+		o.team = k; main.new_season("season"); main.new_season("cup"); var at_home: bool = main.teams[k].get("local", false)
+		if main.season.d.teams.size() != 8 or main.cup.d.teams.size() != 8 or near.call(main.season) != (8 if at_home else 0) or not main.teams[k].name in main.season.d.teams or not main.teams[k].name in main.cup.d.teams: check("a season with " + main.teams[k].name, false, str(main.season.d.teams))
+	check("a season has the local clubs in it only when you pick one", true)
+	var gold := range(main.built_in).filter(func(k: int) -> bool: return main.teams[k].has("only")); check("one club only has a women's team", gold.size() == 1 and Teams.kind(Teams.of_kind(main.teams[gold[0]], "men")) == "women")
+	var turned_up := 0
+	for n in 12:
+		for kind: String in Teams.KINDS:
+			o.league = kind; o.team = 8; main.new_season("season"); main.new_season("cup")
+			if kind != "women" and (main.teams[gold[0]].name in main.season.d.teams or main.teams[gold[0]].name in main.cup.d.teams): check("only in women's seasons", false, kind)
+			turned_up += int(kind == "women" and main.teams[gold[0]].name in main.season.d.teams)
+	check("it's in some women's seasons", turned_up > 0, str(turned_up))
+	o.league = "women"; o.team = gold[0]; o.foe = 0; main.menu.open("quick"); check("you can pick it for a women's game", o.team == gold[0] and main.league_of(o.team, o.foe) == "women")
+	press(words.league); check("not for a mixed one: the next club is picked", o.league == "mixed" and o.team != gold[0] and o.team != o.foe, "%s %d %d" % [o.league, o.team, o.foe])
+	var been := []; for n in main.teams.size(): been.append(o.team); press(words.your_team)
+	check("and it's not in the list then", not gold[0] in been and been.size() > 15)
+	o.league = "women"; main.menu.open("quick"); o.foe = gold[0] - 1; o.team = 0; main.menu.open("quick"); press(words.foe); check("back in the list for women's games", o.foe == gold[0], str(o.foe)); main.menu.open("home")
+	var white: Array = main.shirts(main.teams[19], main.teams[18])
+	check("two teams in white: the visitors wear their other colour", absf((white[0][0] as Color).get_luminance() - (white[1][0] as Color).get_luminance()) > 0.3, str(white))
+	o.team = own["Own mixed"]; o.league = "men"; main.new_season("season"); check("with your own team: the eight and yours", main.season.d.teams.size() == 9 and near.call(main.season) == 0, str(main.season.d.teams.size())); check("your mixed team in a men's season: no hitting in your games", main.season.league() == "mixed")
 	while main.season.foe() == "": main.season.play_round()
 	main.start_season_game("season"); check("really", main.sim.contact == "none"); main.show_menu()
-	o.team = 0; main.new_season("season"); main.season.d.erase("league"); main.season = Season.from(JSON.parse_string(JSON.stringify(main.season.d)), main.teams.slice(0, 8)); main.start_season_game("season")
+	o.team = 0; main.new_season("season"); main.season.d.erase("league"); main.season = Season.from(JSON.parse_string(JSON.stringify(main.season.d)), main.teams.slice(0, main.built_in)); main.start_season_game("season")
 	check("a season from before goes on as it was", main.sim.contact == "book" and Teams.kind(main.sim.m.teams[0]) == "mixed"); main.show_menu()
 	# pressing Hit in a mixed game goes for the ball
 	for how: String in ["none", "big"]:
