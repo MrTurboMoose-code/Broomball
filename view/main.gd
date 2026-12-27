@@ -102,6 +102,8 @@ var _drawn_at := 0.0
 var between := -1.0                     # tests: how far the picture is between two steps of the game, instead of asking the engine
 var _called := false                    # this whistle has had its scene
 var _foul_at := 0
+var _off_seen := {}                    # the same for an offside that may still be waved off
+var _hand_n := -999                     # when somebody last had a hand on the ball
 var _foul_on := -1                      # who it was done to
 var _mark := 80                         # which tick of the tape it happened on
 var _foul := {}                         # the last foul: who, when on the tape, and the tape of it once there's enough
@@ -769,6 +771,8 @@ func _build_world() -> void:
 	ball_mesh.scale = Vector3.ONE * 1.2      # drawn a touch bigger than real so it's easy to follow
 	broken = Broken.new()
 	add_child(broken)
+	add_child(loose)
+	loose.sound = func(hard: float) -> void: sounds.play("tap", hard)
 	hats = Hats.new()
 	add_child(hats)
 	puffs = _snow(26, 0.55, 65.0, 2.8, 0.07)
@@ -1154,11 +1158,12 @@ func after_step(events: Array) -> void:
 	if _goal_who >= 0 and boss and mode == "game" and opt.replay and _tape.size() > 120 and sim.dead_t > 0.0 and (sim.dead_t < Actor.fun.replay_at or _skip_party):
 		_goal_to_tape()
 		_start_replay(0.0, randi() % 3)
-	elif _goal_who < 0 and not _foul.is_empty() and sim.m.phase in [Match.Ph.STOP, Match.Ph.BREAK] and (sim.m.foul_who >= 0 or sim.m.hurt_who >= 0 or int(_foul.who) < 0 or sim.m.why == "no_goal_crease") and sim.m.why != "goal" and boss and opt.replay and mode == "game" and sim.dead_t < 0.75:
+	elif _goal_who < 0 and not _foul.is_empty() and sim.m.phase in [Match.Ph.STOP, Match.Ph.BREAK] and (sim.m.foul_who >= 0 or sim.m.hurt_who >= 0 or int(_foul.who) < 0 or _foul.has("call") or sim.m.why == "no_goal_crease") and sim.m.why != "goal" and boss and opt.replay and mode == "game" and sim.dead_t < 0.75:
 		var hurt: bool = _foul.get("hurt", false)
+		var call: String = _foul.get("call", "")
 		if _foul_to_tape():
 			_save = {}
-			_start_replay(0.0, 5 if hurt else (3 if _foul_at >= 0 else 4))
+			_start_replay(0.0, {"offside": 10, "hand_pass": 11}[call] if call != "" else (5 if hurt else (3 if _foul_at >= 0 else 4)))
 	elif _goal_who < 0 and not _save.is_empty() and not (best_on() and sim.m.why == "half_time") and sim.m.phase in [Match.Ph.STOP, Match.Ph.BREAK] and sim.m.why != "goal" and boss and opt.replay and opt.save_replay and mode == "game" and sim.dead_t < 0.75:
 		if _save_to_tape():
 			_save_way = randi() % (goals.save_replay.angles as Array).size()      # which angle: the friend online gets the same one
@@ -1215,7 +1220,7 @@ func friend_replay(d: Array) -> void:
 	if int(d[0]) == 9:                                                 # one of the best plays of the half
 		_friend_reel(int(d[2]), int(d[3]), 1.0 if float(d[1]) > 0.0 else -1.0)
 		return
-	var view := clampi(int(d[0]), 0, 8)
+	var view := clampi(int(d[0]), 0, 11)
 	if view == 6 or view == 7:                                         # not a replay: the scene after it
 		var who := clampi(int(d[2]), -1, actors.size() - 1)
 		var hurt := clampi(int(d[3]), -1, actors.size() - 1)
@@ -1232,7 +1237,7 @@ func friend_replay(d: Array) -> void:
 		return
 	if _tape.size() < 11:
 		return
-	if view == 3 or view == 5:
+	if view in [3, 5, 10, 11]:
 		_foul_at = clampi(int(d[2]), 0, actors.size() - 1)
 		_foul_on = clampi(int(d[3]), -1, actors.size() - 1)
 	_start_replay(0.0, view)
@@ -1277,6 +1282,8 @@ func _react(type: String, power: float, who: int) -> void:
 		at = Vector3(sim.runners[who].pos.x, 0.05, sim.runners[who].pos.y)
 	match type:
 		"tap", "tip", "whiff", "board", "glass", "net", "hand", "body", "bounce", "squeak":
+			if type == "hand":
+				_hand_n = _taped - _ago
 			if type != "squeak" or mine:             # only your own shoes
 				sounds.play(type, power * loud * (0.4 if type == "squeak" else 1.0), 350 if type == "squeak" else 40)
 			if type == "net":
@@ -1302,6 +1309,10 @@ func _react(type: String, power: float, who: int) -> void:
 				sounds.stands("ooh" if randf() < 0.6 else "clap", power * 0.6)
 		"smother":
 			sounds.play("save", 0.4 * loud)
+		"goalie_swing":
+			sounds.play("whiff", power * loud)
+		"swat":                                          # stopped with the broom
+			sounds.play("strike", power * 0.7 * loud)
 		"body_board":
 			sounds.play("board", power * loud, 200)
 			if mine:
@@ -1408,6 +1419,7 @@ func _react(type: String, power: float, who: int) -> void:
 			if _hurt and mode == "game":                     # a hand for whoever is being helped off
 				sounds.stands("clap", 0.7)
 			_hurt = false
+			_off_seen = {}
 			best.hurry()
 			_tape.clear()
 			_new_numbers(true)
@@ -1486,11 +1498,25 @@ func _react(type: String, power: float, who: int) -> void:
 			if mode == "game":
 				_foul = {"who": who, "on": sim.m.foul_on, "n": _taped - _ago, "tape": [], "at": clampi(_tape.size() - _ago, 0, FOUL_LEAD)}
 		"hurt_seen":                                     # the hit that did it. If it's a penalty too, that comes right after and shows the same thing
+			if who >= 0:
+				if power > 0.8:
+					sounds.stands("ooh", 1.0)
+				_lose_gear(who, power > 0.8)
 			if mode == "game" and _foul.is_empty():
 				_foul = {"who": who, "on": sim.m.hurt_by, "n": _taped - _ago, "tape": [], "at": clampi(_tape.size() - _ago, 0, FOUL_LEAD), "hurt": true}
+		"offside_seen":                                  # where they were as the ball went over the line, in case it's called
+			if mode == "game":
+				_off_seen = {"who": who, "on": -1, "n": _taped - _ago, "tape": [], "at": clampi(_tape.size() - _ago, 0, FOUL_LEAD), "call": "offside"}
+		"hand_seen":                                     # the hand on the ball, and the teammate who got it
+			var since := _taped - _hand_n
+			if mode == "game" and _foul.is_empty() and since < 220 and _tape.size() > since + 10:
+				_foul = {"who": who, "on": sim.last_by if sim.last_by != who else -1, "n": _hand_n, "tape": [], "at": clampi(_tape.size() - since, 0, FOUL_LEAD), "until": _taped + 30, "call": "hand_pass"}
 		"no_goal_kick", "no_goal_crease", "own_goal", "out", "roof", "high_broom", "offside", "icing", "frozen", "hand_pass", "tripping", "interference", \
 		"from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "half_time", "overtime", "penalty_over", "delayed_penalty", "too_early", "ball_broke", "shot_over", "hurt", "fighting":
 			_hurt = _hurt or type == "hurt"
+			if type == "offside" and _foul.is_empty():
+				_foul = _off_seen
+				_off_seen = {}
 			if type == "no_goal_crease" and who >= 0 and mode == "game" and _foul.is_empty():      # show who was in there
 				_foul = {"who": who, "on": -1, "n": _taped - _ago, "tape": [], "at": clampi(_tape.size() - _ago, 0, FOUL_LEAD)}
 			if mode != "demo" and (type != "too_early" or mine):
@@ -1529,53 +1555,36 @@ func _pick_up() -> void:
 	for n in _dropped:
 		n.queue_free()
 	_dropped.clear()
-	if _lid:
-		_lid.queue_free()
-		_lid = null
+	loose.clear()
 	for a in actors:
 		a.empty = false
-		a.fig.lid_on()
 
 
-## A helmet flying off at the end of a fight. It bounces, rolls and lies there.
-var _lid: Node3D
-var _lid_v := Vector3.ZERO
-var _lid_spin := Vector3.ZERO
+## Helmets and brooms that came off.
+var loose := Loose.new()
 
+## The last punch of a fight takes the helmet off.
 func _lose_lid(who: int) -> void:
-	if who < 0 or _lid:
+	if who < 0 or loose.has_lid(actors[who].fig):
 		return
-	_lid = actors[who].fig.loose_lid()
-	if _lid == null:
-		return
-	add_child(_lid)
 	var away := sim.m.fight.way + (0.0 if sim.m.fight.won == 0 else PI)
 	var v := Vector2.from_angle(away) * 1.7 + Vector2.from_angle(sim.m.fight.look) * 0.55
-	_lid_v = Vector3(v.x, 3.1, v.y)
-	_lid_spin = Vector3(v.y, 1.5, -v.x) * 4.5
+	loose.throw(actors[who].fig, true, Vector3(v.x, 3.1, v.y), Vector3(v.y, 1.5, -v.x) * 4.5)
 
 
-func _fly_lid(dt: float) -> void:
-	if _lid == null:
-		return
-	dt *= actors[sim.m.fight.a]._pace if sim.m and sim.m.fight.on else 1.0
-	_lid_v.y -= 9.8 * dt
-	_lid.position += _lid_v * dt
-	if _lid_spin.length() > 0.05:
-		_lid.basis = Basis(_lid_spin.normalized(), _lid_spin.length() * dt) * _lid.basis
-	if _lid.position.y < 0.13:
-		_lid.position.y = 0.13
-		if _lid_v.y < -0.8:
-			sounds.play("tap", 0.8)
-		_lid_v = Vector3(_lid_v.x * 0.72, -_lid_v.y * 0.42 if _lid_v.y < -0.8 else 0.0, _lid_v.z * 0.72)
-		_lid_spin *= 0.6
-	if _lid_v.y == 0.0:                                      # sliding to a stop
-		_lid_v = _lid_v.move_toward(Vector3.ZERO, dt * 1.5)
-		_lid_spin = _lid_spin.move_toward(Vector3.ZERO, dt * 6.0)
-	var over := Rink.edge(Vector2(_lid.position.x, _lid.position.z)) + 0.16
-	if over > 0.0:
-		var wall := Rink.edge_normal(Vector2(_lid.position.x, _lid.position.z))
-		_lid.position -= Vector3(wall.x, 0, wall.y) * over
+## Hurt: the broom drops out of their hands. After a huge hit it flies, and the helmet too.
+func _lose_gear(who: int, huge: bool) -> void:
+	var p: Runner = sim.runners[who]
+	var way := Vector2.from_angle(p.fall_a)
+	if sim.m.hurt_by >= 0:
+		way = (p.pos - sim.runners[sim.m.hurt_by].pos).normalized()
+	var turn := way.orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+	var go := way * (4.2 if huge else 1.0) + turn * (2.4 if huge else 0.9)
+	loose.throw(actors[who].fig, false, Vector3(go.x, 3.4 if huge else 0.9, go.y), Vector3(go.y * 0.8, 7.0 if huge else 1.5, -go.x * 0.8))
+	actors[who].empty = true
+	if huge:
+		var v := way * 3.4 - turn * 1.3
+		loose.throw(actors[who].fig, true, Vector3(v.x, 3.6, v.y), Vector3(v.y, 1.2, -v.x) * 3.2)
 
 
 func _puff(at: Vector3, power: float) -> void:
@@ -1663,7 +1672,7 @@ func _process(dt: float) -> void:
 		bp = officials.held_ball(sim, bp, dt)
 		benches.update(sim, bp, dt, on_screen)
 		_big_board()
-	_fly_lid(dt)
+	loose.step(dt * (actors[sim.m.fight.a]._pace if sim.m and sim.m.fight.on else 1.0))
 	if mode == "game":
 		_rings()
 		_draw_signs()
@@ -2035,7 +2044,7 @@ const GOAL_TAIL := 72                   # ticks kept after a goal
 func _record() -> void:
 	if mode != "game" or sim.m.phase == Match.Ph.DRAW:
 		return
-	var f := {"b": sim.bpos, "a": [], "g": [], "k": broken.where(), "n": arena.goals_now()}
+	var f := {"b": sim.bpos, "a": [], "g": [], "k": broken.where(), "n": arena.goals_now(), "o": loose.where()}
 	for p: Runner in sim.runners:                          # exactly as they are at this step, not as they were last drawn: that's never at even moments, and in slow motion it shows
 		f.a.append(actors[p.idx].picture(sim, p, sim.bpos, 1.0) if not p.out else {})
 	for k in keepers.size():
@@ -2044,8 +2053,9 @@ func _record() -> void:
 	f.r = officials.at_step((_ticks - _drawn_at) * Sim.DT)
 	_tape.append(f)
 	_taped += 1
-	if not _foul.is_empty() and _taped == int(_foul.n) + 75:          # keep the foul, however long the ref waits for the whistle
-		_foul.tape = _tape.slice(maxi(_tape.size() - 75 - FOUL_LEAD, 0))
+	for seen: Dictionary in [_foul, _off_seen]:                        # keep the foul, however long the ref waits for the whistle
+		if not seen.is_empty() and _taped == int(seen.get("until", int(seen.n) + 75)):
+			seen.tape = _tape.slice(maxi(_tape.size() - (_taped - int(seen.n)) - FOUL_LEAD, 0))
 	if not _save.is_empty() and (_save.tape as Array).is_empty() and _taped >= int(_save.n) + int(float(goals.save_replay.tail) * 60.0):      # the save itself, before it's too long ago
 		var since := _taped - int(_save.n)
 		var lead := int(float(goals.save_replay.lead) * 60.0)
@@ -2069,6 +2079,16 @@ func _start_replay(from: float, view: int) -> void:
 		_angles = [goals.save_replay.angles[posmod(_save_way, (goals.save_replay.angles as Array).size())]]
 	_angle = -1
 	_next_angle()
+	if view == 10:
+		var f: Dictionary = _tape[clampi(_mark, 0, _tape.size() - 1)]
+		var at: Vector2 = f.a[_foul_at].get("pos", Vector2.ZERO)
+		_seen_from = Vector3(at.x, 0, (f.b as Vector3).z)
+		_seen_side = -signf(at.y + _seen_from.z) if absf(at.y + _seen_from.z) > 2.0 else _replay_side      # from the side with more room
+		_replay_end = minf(_replay_end, _mark + 40.0)
+		hud.seen(sim, "offside", _foul_at, _shirts_on(), maxi(roundi(absf(at.x) * 3.28), 1))
+	elif view == 11:
+		hud.seen(sim, "hand_pass", _foul_at, _shirts_on(), _foul_on)
+	loose.hold()
 	broken.held = true
 	arena.held = true
 	hud.replay(true)
@@ -2103,6 +2123,7 @@ func _stop_replay() -> void:
 		sim.dead_t = minf(sim.dead_t, 0.4)
 	if not _tape.is_empty():
 		_show_broken(_tape.back().k, _tape.back().k, 0.0)
+	loose.let_go()
 	broken.held = false
 	arena.held = false
 	arena.calm_goals()
@@ -2125,6 +2146,10 @@ func _show_replay(dt: float) -> void:
 			pace = pace * 0.5 + 0.5 * float(Highlights.num.hit_pace)
 	if _replay_cam == 4:                                                  # the ball breaking: nearly stopped as it's hit
 		pace = 0.12 if _replay > _mark - 6.0 and _replay < _mark + 12.0 else (0.3 if _replay > _mark - 18.0 and _replay < _mark + 45.0 else 0.9)
+	elif _replay_cam == 10:                                               # and nearly stopped as the ball goes over the line
+		pace = 0.06 if _replay > _mark - 3.0 and _replay < _mark + 2.0 else (0.35 if _replay > _mark - 20.0 and _replay < _mark + 14.0 else 0.9)
+	elif _replay_cam == 11:
+		pace = 0.35 if _replay > _mark - 14.0 and _replay < _mark + 12.0 or _replay > _replay_end - 45.0 else 0.8
 	_replay += dt * 60.0 * pace
 	if _replay >= _replay_end and _next_angle():
 		pass
@@ -2145,6 +2170,7 @@ func _show_replay(dt: float) -> void:
 	arena.goals_as(f.n, a * Sim.DT)
 	_show_ball(bp)
 	_show_broken(f.k, nx.k, a)
+	loose.put(f.get("o", []), nx.get("o", []), a)
 	land_ring.visible = false
 	aim_mark.visible = false
 	aim_mark2.visible = false
@@ -2186,6 +2212,21 @@ func _show_replay(dt: float) -> void:
 			p = p.lerp(q, 0.5) if p.distance_to(q) < 5.0 else p
 		to = Vector3(p.x, 0.8, p.z)
 		eye = Vector3(p.x + _replay_side * 3.2, 2.2, p.z - (signf(p.z) if absf(p.z) > 0.5 else 1.0) * 4.6)
+	if _replay_cam == 10:                                                 # offside: along the red line, so you see how far over they were
+		var p := actors[_foul_at].fig.position
+		_ring_red(_foul_at)
+		var mid := (_seen_from.z + p.z) * 0.5
+		var away := _seen_side
+		eye = Vector3(_seen_from.x * 0.25, 3.4, clampf(mid + away * clampf(absf(_seen_from.z - p.z) * 0.5 + absf(_seen_from.x) * 0.5 + 6.0, 6.5, 13.0), -12.5, 12.5))
+		to = Vector3(_seen_from.x * 0.5, 0.5, mid)
+	if _replay_cam == 11:                                                 # a hand pass: whose hand it was, then who got it
+		var from := actors[_foul_at].fig.position
+		var got := actors[_foul_on if _foul_on >= 0 else _foul_at].fig.position
+		_ring_red(_foul_at)
+		var over := smoothstep(_mark + 10.0, _mark + 40.0, _replay)
+		var mid := Vector3(bp.x, 1.0, bp.z).lerp(Vector3(from.x, 1.1, from.z), 0.8 * (1.0 - over)).lerp(Vector3(got.x, 0.9, got.z), 0.35 * over)
+		to = mid
+		eye = Vector3(mid.x + _replay_side * 2.6, 2.1, mid.z - (signf(mid.z) if absf(mid.z) > 0.5 else 1.0) * 4.0)
 	if _replay_cam == 4:                                                  # close beside the ball, then on the pieces
 		if broken.visible:
 			bp = (broken.where()[0].origin + broken.where()[1].origin) * 0.5
@@ -2197,8 +2238,19 @@ func _show_replay(dt: float) -> void:
 	_replay_fresh = false
 	_look = _look.lerp(to, 1.0 - exp(-dt * 9.0))
 	cam.position = cam.position.lerp(eye, 1.0 - exp(-dt * 4.0))
-	cam.fov = clampf(70.0 - cam.position.distance_to(_look) * 2.0, 28.0, 60.0 if _replay_cam != 8 else float(goals.save_replay.wide))
+	cam.fov = 40.0 if _replay_cam == 10 else clampf(70.0 - cam.position.distance_to(_look) * 2.0, 28.0, 60.0 if _replay_cam != 8 else float(goals.save_replay.wide))
 	cam.look_at(_look, Vector3.UP)
+
+
+var _seen_side := 1.0
+var _seen_from := Vector3.ZERO           # an offside: how far over they were (x), and where the ball went over (z)
+
+## A red ring under whoever it's about.
+func _ring_red(who: int) -> void:
+	var ring := actors[who].ring
+	ring.visible = true
+	(ring.material_override as StandardMaterial3D).albedo_color = Color(0.95, 0.12, 0.08, 0.9)
+	ring.scale = Vector3.ONE
 
 
 ## The two halves where they were at that moment, or the whole ball if it hadn't broken yet.

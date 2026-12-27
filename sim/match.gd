@@ -5,7 +5,7 @@ extends RefCounted
 enum Ph { DRAW, PLAY, STOP, BREAK, OVER }
 
 const STATE := {"phase": "i", "clock": "F", "half": "i", "spot": "p", "drop_t": "f", "since_drop": "f", "ice": "i", "why": "k",
-	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i"}
+	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
 const SPOT_X := 21.0
 const SPOT_Z := 6.6
 const NEUTRAL_X := 7.35
@@ -114,9 +114,7 @@ static func create(balance: Dictionary, rules: Dictionary, home: Dictionary, awa
 			w.runners.append(p)
 		var gl := Goalie.new()
 		gl.team = team
-		var info: Dictionary = g.teams[team].get("goalie", {})
-		gl.tall = float(info.get("height", 178.0)) / GoalieBody.TALL
-		gl.hand = -1.0 if info.get("shoots", "R") == "L" else 1.0
+		gl.build(g.teams[team].get("goalie", {}))
 		w.goalies.append(gl)
 	for team in 2:                             # one more each, for when the goalie comes off
 		var p := Runner.new()
@@ -657,15 +655,18 @@ func _watch_line(w: Sim) -> void:
 		var a := att[team]
 		if _zone == a and was != a:                  # the ball has just gone into this team's attacking half
 			if w.last_team == team and not (w.last_touch == "body" and was == 0.0):
+				var most: Runner = null                 # whoever is furthest past it
 				for p: Runner in w.runners:
-					if p.team == team and not p.out and p.idx != w.carrier and p.idx != w.last_by and p.pos.x * a > 0.35:
-						offs[team] = true
-						off_from[team] = w.touches
-						if w.carrier >= 0 and w.runners[w.carrier].team == team:
-							_call_offside(w, team)
-							return
-						w.say("delayed_offside")
-						break
+					if p.team == team and not p.out and p.idx != w.carrier and p.idx != w.last_by and p.pos.x * a > 0.35 and (most == null or p.pos.x * a > most.pos.x * a):
+						most = p
+				if most:
+					offs[team] = true
+					off_from[team] = w.touches
+					w.say("offside_seen", 1.0, most)
+					if w.carrier >= 0 and w.runners[w.carrier].team == team:
+						_call_offside(w, team)
+						return
+					w.say("delayed_offside")
 		elif _zone == -a and offs[team]:
 			offs[team] = false
 		if offs[team]:
@@ -694,6 +695,9 @@ func _icing(w: Sim) -> void:
 	var x := w.bpos.x * a
 	if x > Rink.GOAL_X - Rink.CREASE_R and Rink.in_crease(w.ball2()):
 		ice = -1
+	elif x > 0.0 and _out_of_crease(w, 1 - ice):   # once it's over centre, a goalie out of the crease waves it off (Art. 63 b 4 and 5)
+		ice = -1
+		w.say("icing_off")
 	elif x > Rink.GOAL_X + 0.1:
 		var team := ice
 		ice = -1
@@ -702,6 +706,13 @@ func _icing(w: Sim) -> void:
 				w.say("icing_off")
 				return
 		_whistle(w, "icing", Vector2(-att[team] * SPOT_X, _near_z(w.bpos.z)))
+
+
+func _out_of_crease(w: Sim, team: int) -> bool:
+	for g: Goalie in w.goalies:
+		if g.team == team:
+			return g.off == Goalie.IN and g.pos.distance_to(Vector2(Rink.GOAL_X * g.side, 0)) > Rink.CREASE_R + 0.25
+	return false
 
 
 ## Every time someone plays the ball.
@@ -714,6 +725,7 @@ func on_touch(w: Sim, p: Runner, how: String) -> void:
 		return
 	var own_half := w.bpos.x * p.att < 0.0
 	if w.last_touch == "hand" and w.last_team == p.team and w.last_by != p.idx and how != "body" and not own_half:
+		w.say("hand_seen", 1.0, w.runners[w.last_by])
 		_whistle(w, "hand_pass", _nearest_spot(w.ball2()))
 		return
 	ice = p.team if own_half and how != "body" and since_drop > 0.0 and drawn else -1
@@ -770,11 +782,19 @@ func _outlet(w: Sim, g: Goalie) -> Vector3:
 			to = Vector3(at.x, at.y, room)
 	if to.z > 0.0:
 		return to
-	for s: float in [-1.0, 1.0]:                   # nobody: into the corner with the most room, away from the front of the net
-		var at := Vector2(g.side * 23.0, 11.0 * s)
-		var room := _lane(w, g, at)
-		if room > to.z or to == Vector3.ZERO:
-			to = Vector3(at.x, at.y, minf(room, 0.0))      # never as good as a teammate
+	best = -99.0
+	for at0: Vector2 in [Vector2(23.0, 11.0), Vector2(17.0, 11.6), Vector2(10.0, 11.6)]:      # nobody: along the boards, wherever our side gets to it first. Never across the front of the net
+		for s: float in [-1.0, 1.0]:
+			var at := Vector2(g.side * at0.x, at0.y * s)
+			var ours := 99.0
+			for p: Runner in w.runners:
+				if p.team == g.team and not p.out and not p.lying():
+					ours = minf(ours, (p.pos + p.vel * 0.4).distance_to(at))
+			var room := _lane(w, g, at)
+			var good := minf(room, 1.0) * 2.0 + clampf(_elbow_room(w, g, at, 1.0) - ours, -8.0, 8.0)
+			if good > best:
+				best = good
+				to = Vector3(at.x, at.y, minf(room, 0.0))      # never as good as a teammate
 	return to
 
 
@@ -1232,7 +1252,10 @@ func may_hurt(w: Sim, p: Runner, power: float, by := -1) -> void:
 		hurt_who = p.idx
 		hurt_by = by
 		hurt_t = r.hurt_wait
-		w.say("hurt_seen", 1.0, p)
+		w.say("hurt_seen", 1.0 if power >= float(r.hurt_huge) else 0.5, p)
+		for h in w.human_team.size():              # nobody wants to play somebody who's lying there
+			if w.ctrl_of(h) == p.idx and not stays(w, h):
+				w.swap_to_ball(h)
 
 
 func _fit(team: int) -> int:
@@ -1246,11 +1269,21 @@ func _stay_down(w: Sim) -> void:
 	if phase != Ph.PLAY or w.dead_t > 0.0:
 		return
 	hurt_t -= Sim.DT
-	if hurt_t <= 0.0:
+	if hurt_t <= 0.0 and (hurt_t <= -float(r.hurt_most) or _safe_to_stop(w)):
 		if foul_who >= 0:                          # the penalty for it, or for something else, is called at the same time
 			_whistle(w, foul_kind, _nearest_spot(w.ball2()))
 		else:
 			_whistle(w, "hurt", _nearest_spot(w.ball2()))
+
+
+## For somebody who's hurt: right away between the blue lines. In an end, once the team defending it has the ball, so nobody loses a chance (playtest, R37).
+func _safe_to_stop(w: Sim) -> bool:
+	if absf(w.bpos.x) <= float(r.hurt_zone):
+		return true
+	var there := 0 if att[0] * w.bpos.x < 0.0 else 1      # whose end it is
+	if w.held():
+		return true
+	return w.carrier >= 0 and w.runners[w.carrier].team == there
 
 
 ## Broomballs go hard in the cold, and a big enough swing can split one. A new ball comes in at the nearest dot.

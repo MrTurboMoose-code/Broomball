@@ -7,7 +7,7 @@ extends RefCounted
 enum Msg { HELLO, WELCOME, REFUSE, START, AGAIN, EVENTS, INPUT, STATE, REPLAY, REPLAY_OVER, SKIP, PAUSE, LOBBY, SIDE, GONE, PICK }
 const TOLD := ["goal", "lineup", "game_over", "buzzer", "whistle", "no_goal_kick", "no_goal_crease", "out", "high_broom", "offside", "icing", "frozen",
 	"hand_pass", "tripping", "interference", "from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "fight", "punch", "punch_miss", "knockout", "fight_over", "fighting", "half_time", "overtime", "penalty_over", "delayed_penalty", "too_early", "ball_broke", "hurt",
-	"sub", "change", "goalie_off", "penalty_shot", "foul_seen", "roof", "big_save"]
+	"sub", "change", "goalie_off", "penalty_shot", "foul_seen", "hurt_seen", "offside_seen", "hand_seen", "roof", "big_save"]
 
 ## Host: one of the people who've joined.
 class Guest extends RefCounted:

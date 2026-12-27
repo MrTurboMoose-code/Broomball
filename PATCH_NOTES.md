@@ -1,5 +1,20 @@
 # Patch notes
 
+## 0.36.0 (2026-12-27)
+- Goalies use their brooms: they swing at low shots, sweep loose balls away and poke at a ball carried past them.
+- Goalies don't sit on the ball any more. With nobody close they play it within two seconds.
+- Goalies come out for a loose ball when nobody is anywhere near it.
+- Goalies are big and heavy and fill the net, or skinny, quick and all over the place.
+- Hurt players hold a knee or their ribs and roll around. A huge hit sends the helmet and broom flying.
+- With somebody hurt and the ball in an end, play goes on until the defending team has it.
+- Shooting near the net no longer turns into a hit on the goalie.
+- Replays of offsides, with how far offside it was, and of hand passes.
+- It says Delayed Offside, Delayed Icing or Delayed Penalty under the score for as long as the referee's arm is up.
+- Icing is waved off when the goalie comes out of the crease for the ball.
+- Fixed: walking through somebody sitting in the penalty box.
+- Fixed: an opponent could get stuck beside somebody standing still with the ball at the boards.
+- Everybody in an online game needs this version.
+
 ## 0.35.2 (2026-12-27)
 - The delayed offside call just says "Delayed Offside".
 - Everybody in an online game needs the same version.

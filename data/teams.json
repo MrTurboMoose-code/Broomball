@@ -13,7 +13,7 @@
       {"name": "Curtis Nault", "number": 26, "job": "RW", "speed": 3.4, "control": 2.6, "shot": 2.8, "aim": 2.4, "defend": 3.2, "check": 3.3, "shoots": "R", "height": 174, "weight": 76, "swing": "golf", "shooter": "launcher"},
       {"name": "Grant Martens", "number": 38, "job": "LD", "speed": 2.5, "control": 2.7, "shot": 2.9, "aim": 2.5, "defend": 3.6, "check": 4.0, "shoots": "L", "height": 177, "weight": 84, "swing": "drive", "shooter": "wild"},
       {"name": "Ross Gauthier", "number": 89, "job": "RD", "speed": 1.5, "control": 2.1, "shot": 3.7, "aim": 3.4, "defend": 2.6, "check": 4.5, "shoots": "L", "height": 174, "weight": 96, "swing": "golf", "shooter": "wild"},
-      {"name": "Trent McTavish", "number": 68, "shoots": "L", "height": 178, "weight": 97}
+      {"name": "Trent McTavish", "number": 68, "shoots": "L", "height": 182, "weight": 70}
     ],
     "women": [
       {"name": "Carla Penner", "number": 94, "job": "C", "speed": 3.3, "control": 3.8, "shot": 3.3, "aim": 3.9, "defend": 3.3, "check": 3.6, "shoots": "L", "height": 171, "weight": 69, "swing": "drive", "shooter": "wild"},
@@ -26,7 +26,7 @@
       {"name": "Rachel Kowalchuk", "number": 67, "job": "RW", "speed": 2.6, "control": 2.6, "shot": 2.7, "aim": 3.4, "defend": 3.2, "check": 3.4, "shoots": "L", "height": 157, "weight": 71, "swing": "drive", "shooter": "puller"},
       {"name": "Olivia Funk", "number": 3, "job": "LD", "speed": 2.0, "control": 2.8, "shot": 2.8, "aim": 2.5, "defend": 2.8, "check": 4.5, "shoots": "L", "height": 164, "weight": 56, "swing": "golf", "shooter": "puller"},
       {"name": "Nicole Olafson", "number": 52, "job": "RD", "speed": 1.8, "control": 2.0, "shot": 4.0, "aim": 2.5, "defend": 3.2, "check": 4.4, "shoots": "L", "height": 156, "weight": 57, "swing": "drive", "shooter": "launcher"},
-      {"name": "Kelsey Lagimodiere", "number": 77, "shoots": "R", "height": 178, "weight": 65}
+      {"name": "Kelsey Lagimodiere", "number": 77, "shoots": "R", "height": 177, "weight": 95}
     ]},
     {"name": "Whitemud Blizzard", "short": "WHI", "defence": "man", "shirt": "#7fc4ff", "trim": "#0f2d55", "style": "fast", "mixed": "MFFMFFFMMFM",
     "men": [
@@ -40,7 +40,7 @@
       {"name": "Derek Ostrowski", "number": 34, "job": "RW", "speed": 4.1, "control": 3.2, "shot": 3.0, "aim": 2.5, "defend": 2.6, "check": 2.4, "shoots": "L", "height": 181, "weight": 66, "swing": "drive", "shooter": "launcher"},
       {"name": "Travis Kehler", "number": 13, "job": "LD", "speed": 5, "control": 3.5, "shot": 3.2, "aim": 2.2, "defend": 3.0, "check": 2.5, "shoots": "L", "height": 186, "weight": 77, "swing": "drive", "shooter": "launcher"},
       {"name": "Scott Carriere", "number": 52, "job": "RD", "speed": 3.6, "control": 2.4, "shot": 3.3, "aim": 3.0, "defend": 3.4, "check": 2.7, "shoots": "L", "height": 177, "weight": 78, "swing": "drive", "shooter": "grounder"},
-      {"name": "Grant Dueck", "number": 79, "shoots": "L", "height": 187, "weight": 110}
+      {"name": "Grant Dueck", "number": 79, "shoots": "L", "height": 186, "weight": 111}
     ],
     "women": [
       {"name": "Megan Braun", "number": 93, "job": "C", "speed": 4.8, "control": 3.3, "shot": 2.8, "aim": 3.1, "defend": 3.7, "check": 2.3, "shoots": "R", "height": 177, "weight": 59, "swing": "drive", "shooter": "puller"},
@@ -53,7 +53,7 @@
       {"name": "Lindsay Funk", "number": 57, "job": "RW", "speed": 4.1, "control": 3.2, "shot": 2.3, "aim": 2.9, "defend": 3.0, "check": 2.4, "shoots": "R", "height": 159, "weight": 60, "swing": "drive", "shooter": "grounder"},
       {"name": "Michelle Yaremko", "number": 40, "job": "LD", "speed": 3.8, "control": 3.1, "shot": 2.6, "aim": 3.3, "defend": 3.3, "check": 2.5, "shoots": "L", "height": 168, "weight": 63, "swing": "golf", "shooter": "grounder"},
       {"name": "Amy Fehr", "number": 9, "job": "RD", "speed": 3.8, "control": 2.5, "shot": 3.8, "aim": 2.1, "defend": 3.9, "check": 1.9, "shoots": "L", "height": 177, "weight": 66, "swing": "drive", "shooter": "wild"},
-      {"name": "Colette Thiessen", "number": 15, "shoots": "L", "height": 178, "weight": 60}
+      {"name": "Colette Thiessen", "number": 15, "shoots": "L", "height": 177, "weight": 61}
     ]},
     {"name": "Red Coulee Rattlers", "short": "RCR", "defence": "mixed", "shirt": "#c3282d", "trim": "#22191a", "style": "shoots a lot", "mixed": "FMMFFFFMFMF",
     "men": [
@@ -67,7 +67,7 @@
       {"name": "Grant Danyluk", "number": 33, "job": "RW", "speed": 2.1, "control": 1.8, "shot": 5, "aim": 2.8, "defend": 2.9, "check": 3.0, "shoots": "R", "height": 179, "weight": 100, "swing": "drive", "shooter": "grounder"},
       {"name": "Luc Lafreniere", "number": 55, "job": "LD", "speed": 2.4, "control": 1.9, "shot": 3.8, "aim": 3.1, "defend": 3.2, "check": 2.8, "shoots": "L", "height": 185, "weight": 91, "swing": "golf", "shooter": "grounder"},
       {"name": "Derek Boychuk", "number": 95, "job": "RD", "speed": 2.7, "control": 2.9, "shot": 5, "aim": 2.7, "defend": 2.2, "check": 2.6, "shoots": "R", "height": 185, "weight": 107, "swing": "drive", "shooter": "launcher"},
-      {"name": "Mitch Lagimodiere", "number": 79, "shoots": "R", "height": 181, "weight": 88}
+      {"name": "Mitch Lagimodiere", "number": 79, "shoots": "R", "height": 181, "weight": 70}
     ],
     "women": [
       {"name": "Erin Dueck", "number": 86, "job": "C", "speed": 3.6, "control": 3.4, "shot": 4.5, "aim": 2.7, "defend": 2.2, "check": 3.7, "shoots": "L", "height": 170, "weight": 85, "swing": "golf", "shooter": "launcher"},
@@ -80,7 +80,7 @@
       {"name": "Dana Gauthier", "number": 76, "job": "RW", "speed": 3.8, "control": 3.7, "shot": 3.4, "aim": 3.3, "defend": 2.5, "check": 2.5, "shoots": "R", "height": 164, "weight": 85, "swing": "golf", "shooter": "steady"},
       {"name": "Holly Thiessen", "number": 72, "job": "LD", "speed": 2.0, "control": 2.0, "shot": 4.4, "aim": 2.7, "defend": 2.4, "check": 3.4, "shoots": "R", "height": 165, "weight": 57, "swing": "drive", "shooter": "launcher"},
       {"name": "Jill Dyck", "number": 90, "job": "RD", "speed": 2.2, "control": 2.4, "shot": 4.2, "aim": 2.5, "defend": 3.2, "check": 3.6, "shoots": "L", "height": 165, "weight": 56, "swing": "golf", "shooter": "grounder"},
-      {"name": "Erin Guenther", "number": 59, "shoots": "L", "height": 177, "weight": 117}
+      {"name": "Erin Guenther", "number": 59, "shoots": "L", "height": 168, "weight": 83}
     ]},
     {"name": "Elevator City Ironworks", "short": "ELV", "defence": "house", "shirt": "#6d7886", "trim": "#1b2027", "style": "stays at home", "mixed": "FFFMMFFFFFF",
     "men": [
@@ -94,7 +94,7 @@
       {"name": "Paul Toews", "number": 63, "job": "RW", "speed": 2.4, "control": 2.0, "shot": 2.8, "aim": 3.1, "defend": 4.7, "check": 2.4, "shoots": "L", "height": 173, "weight": 64, "swing": "drive", "shooter": "steady"},
       {"name": "Dale Dueck", "number": 90, "job": "LD", "speed": 1.6, "control": 2.5, "shot": 2.6, "aim": 2.5, "defend": 4.4, "check": 2.9, "shoots": "R", "height": 177, "weight": 114, "swing": "drive", "shooter": "wild"},
       {"name": "Neil Kehler", "number": 37, "job": "RD", "speed": 1.7, "control": 1.8, "shot": 2.5, "aim": 3.4, "defend": 3.6, "check": 2.7, "shoots": "L", "height": 190, "weight": 80, "swing": "drive", "shooter": "launcher"},
-      {"name": "Grant Loewen", "number": 83, "shoots": "L", "height": 173, "weight": 78}
+      {"name": "Grant Loewen", "number": 83, "shoots": "L", "height": 183, "weight": 114}
     ],
     "women": [
       {"name": "Dana Harder", "number": 2, "job": "C", "speed": 2.1, "control": 2.4, "shot": 4.2, "aim": 3.1, "defend": 5, "check": 4.0, "shoots": "L", "height": 165, "weight": 67, "swing": "golf", "shooter": "wild"},
@@ -107,7 +107,7 @@
       {"name": "Megan Ostrowski", "number": 86, "job": "RW", "speed": 3.8, "control": 3.4, "shot": 2.0, "aim": 2.8, "defend": 3.2, "check": 2.5, "shoots": "L", "height": 159, "weight": 53, "swing": "golf", "shooter": "wild"},
       {"name": "Tara Guenther", "number": 44, "job": "LD", "speed": 1.8, "control": 2.5, "shot": 2.8, "aim": 3.4, "defend": 4.5, "check": 2.7, "shoots": "L", "height": 168, "weight": 70, "swing": "drive", "shooter": "puller"},
       {"name": "Nicole Hrycak", "number": 29, "job": "RD", "speed": 2.2, "control": 2.1, "shot": 2.5, "aim": 2.8, "defend": 3.9, "check": 3.1, "shoots": "L", "height": 169, "weight": 83, "swing": "golf", "shooter": "grounder"},
-      {"name": "Angela Unrau", "number": 70, "shoots": "R", "height": 182, "weight": 113}
+      {"name": "Angela Unrau", "number": 70, "shoots": "R", "height": 168, "weight": 82}
     ]},
     {"name": "Pelican Narrows Paddlers", "short": "PEL", "defence": "mixed", "shirt": "#1a9c8b", "trim": "#08332f", "style": "moves the ball", "mixed": "MMFMFFMMFMM",
     "men": [
@@ -121,7 +121,7 @@
       {"name": "Cody Ostrowski", "number": 63, "job": "RW", "speed": 3.1, "control": 3.2, "shot": 2.8, "aim": 3.7, "defend": 3.0, "check": 2.4, "shoots": "L", "height": 176, "weight": 69, "swing": "golf", "shooter": "grounder"},
       {"name": "Scott Sawatzky", "number": 77, "job": "LD", "speed": 3.1, "control": 3.8, "shot": 2.9, "aim": 4.3, "defend": 2.7, "check": 2.3, "shoots": "R", "height": 179, "weight": 82, "swing": "golf", "shooter": "wild"},
       {"name": "Trent Thiessen", "number": 40, "job": "RD", "speed": 4.0, "control": 3.6, "shot": 2.6, "aim": 3.3, "defend": 2.2, "check": 1.5, "shoots": "L", "height": 184, "weight": 69, "swing": "drive", "shooter": "steady"},
-      {"name": "Neil Epp", "number": 68, "shoots": "R", "height": 177, "weight": 88}
+      {"name": "Neil Epp", "number": 68, "shoots": "R", "height": 173, "weight": 97}
     ],
     "women": [
       {"name": "Rachel Chartrand", "number": 58, "job": "C", "speed": 3.6, "control": 4.3, "shot": 2.6, "aim": 4.1, "defend": 3.5, "check": 2.4, "shoots": "L", "height": 164, "weight": 65, "swing": "drive", "shooter": "grounder"},
@@ -134,7 +134,7 @@
       {"name": "Robyn Fehr", "number": 64, "job": "RW", "speed": 3.6, "control": 2.9, "shot": 2.3, "aim": 4.2, "defend": 3.4, "check": 2.7, "shoots": "R", "height": 160, "weight": 59, "swing": "golf", "shooter": "steady"},
       {"name": "Tanya Pruden", "number": 94, "job": "LD", "speed": 2.5, "control": 2.0, "shot": 2.8, "aim": 3.1, "defend": 2.7, "check": 2.6, "shoots": "L", "height": 170, "weight": 66, "swing": "drive", "shooter": "puller"},
       {"name": "Lindsay Hrycak", "number": 37, "job": "RD", "speed": 3.0, "control": 3.1, "shot": 2.5, "aim": 4.4, "defend": 3.2, "check": 1.7, "shoots": "R", "height": 167, "weight": 64, "swing": "golf", "shooter": "launcher"},
-      {"name": "Janelle Loewen", "number": 17, "shoots": "L", "height": 165, "weight": 62}
+      {"name": "Janelle Loewen", "number": 17, "shoots": "L", "height": 168, "weight": 88}
     ]},
     {"name": "Buffalo Pound Stampede", "short": "BUF", "defence": "house", "shirt": "#7a4a26", "trim": "#f0dfc0", "style": "big and slow", "mixed": "FFMMFMMFFFM",
     "men": [
@@ -148,7 +148,7 @@
       {"name": "Blair Pruden", "number": 7, "job": "RW", "speed": 2.3, "control": 3.1, "shot": 3.3, "aim": 3.4, "defend": 3.0, "check": 3.9, "shoots": "R", "height": 202, "weight": 126, "swing": "drive", "shooter": "wild"},
       {"name": "Garth Sigurdson", "number": 39, "job": "LD", "speed": 1.7, "control": 2.9, "shot": 4.2, "aim": 2.6, "defend": 3.5, "check": 4.5, "shoots": "L", "height": 189, "weight": 111, "swing": "golf", "shooter": "wild"},
       {"name": "Ty Bergen", "number": 17, "job": "RD", "speed": 2.0, "control": 2.6, "shot": 4.8, "aim": 2.4, "defend": 3.9, "check": 3.7, "shoots": "R", "height": 186, "weight": 105, "swing": "golf", "shooter": "wild"},
-      {"name": "Brody Guenther", "number": 10, "shoots": "L", "height": 171, "weight": 118}
+      {"name": "Brody Guenther", "number": 10, "shoots": "L", "height": 177, "weight": 109}
     ],
     "women": [
       {"name": "Amy Rempel", "number": 60, "job": "C", "speed": 1.7, "control": 2.3, "shot": 4.3, "aim": 3.2, "defend": 4.3, "check": 5, "shoots": "L", "height": 169, "weight": 97, "swing": "drive", "shooter": "puller"},
@@ -161,7 +161,7 @@
       {"name": "Leanne Lafreniere", "number": 19, "job": "RW", "speed": 3.6, "control": 3.7, "shot": 3.1, "aim": 2.8, "defend": 2.7, "check": 4.3, "shoots": "L", "height": 170, "weight": 98, "swing": "golf", "shooter": "wild"},
       {"name": "Riley Epp", "number": 97, "job": "LD", "speed": 1.2, "control": 1.7, "shot": 3.4, "aim": 2.1, "defend": 3.3, "check": 4.2, "shoots": "L", "height": 180, "weight": 88, "swing": "drive", "shooter": "steady"},
       {"name": "Tara McTavish", "number": 74, "job": "RD", "speed": 1.3, "control": 2.6, "shot": 4.5, "aim": 3.3, "defend": 3.8, "check": 3.8, "shoots": "L", "height": 179, "weight": 93, "swing": "golf", "shooter": "steady"},
-      {"name": "Jill Hnatiuk", "number": 5, "shoots": "L", "height": 179, "weight": 63}
+      {"name": "Jill Hnatiuk", "number": 5, "shoots": "L", "height": 163, "weight": 84}
     ]},
     {"name": "Northern Lights", "short": "NOR", "defence": "house", "shirt": "#6b3fc4", "trim": "#aef25b", "style": "tricky", "mixed": "FMMFMFMMMFF",
     "men": [
@@ -175,7 +175,7 @@
       {"name": "Grant Neufeld", "number": 52, "job": "RW", "speed": 2.8, "control": 3.9, "shot": 3.4, "aim": 2.9, "defend": 2.9, "check": 3.0, "shoots": "L", "height": 186, "weight": 126, "swing": "drive", "shooter": "wild"},
       {"name": "Ross McTavish", "number": 69, "job": "LD", "speed": 3.7, "control": 4.8, "shot": 2.4, "aim": 3.0, "defend": 1.9, "check": 2.6, "shoots": "L", "height": 172, "weight": 101, "swing": "golf", "shooter": "puller"},
       {"name": "Murray Danyluk", "number": 30, "job": "RD", "speed": 2.5, "control": 2.7, "shot": 3.4, "aim": 2.5, "defend": 3.1, "check": 2.4, "shoots": "L", "height": 179, "weight": 72, "swing": "drive", "shooter": "steady"},
-      {"name": "Scott Rempel", "number": 31, "shoots": "R", "height": 182, "weight": 71}
+      {"name": "Scott Rempel", "number": 31, "shoots": "R", "height": 181, "weight": 108}
     ],
     "women": [
       {"name": "Kim Dueck", "number": 11, "job": "C", "speed": 3.6, "control": 4.3, "shot": 2.6, "aim": 3.2, "defend": 3.1, "check": 2.9, "shoots": "R", "height": 165, "weight": 75, "swing": "drive", "shooter": "launcher"},
@@ -188,7 +188,7 @@
       {"name": "Michelle Hnatiuk", "number": 76, "job": "RW", "speed": 3.5, "control": 4.6, "shot": 2.6, "aim": 2.6, "defend": 2.5, "check": 2.7, "shoots": "R", "height": 172, "weight": 86, "swing": "golf", "shooter": "launcher"},
       {"name": "Candace Cole", "number": 38, "job": "LD", "speed": 3.1, "control": 3.6, "shot": 2.9, "aim": 3.3, "defend": 2.9, "check": 2.6, "shoots": "L", "height": 163, "weight": 92, "swing": "drive", "shooter": "steady"},
       {"name": "Brenda Gauthier", "number": 70, "job": "RD", "speed": 3.0, "control": 4.6, "shot": 3.2, "aim": 2.4, "defend": 2.2, "check": 3.3, "shoots": "L", "height": 172, "weight": 59, "swing": "drive", "shooter": "wild"},
-      {"name": "Jill Klassen", "number": 9, "shoots": "R", "height": 170, "weight": 71}
+      {"name": "Jill Klassen", "number": 9, "shoots": "R", "height": 174, "weight": 58}
     ]},
     {"name": "Gravel Road Gophers", "short": "GOP", "defence": "mixed", "shirt": "#4d8f3a", "trim": "#f4f1e6", "style": "never quits", "mixed": "FMMMMMMFFFF",
     "men": [
@@ -202,7 +202,7 @@
       {"name": "Brody Lagimodiere", "number": 59, "job": "RW", "speed": 3.3, "control": 3.3, "shot": 3.8, "aim": 2.7, "defend": 3.3, "check": 3.1, "shoots": "R", "height": 195, "weight": 94, "swing": "drive", "shooter": "steady"},
       {"name": "Curtis Stefansson", "number": 30, "job": "LD", "speed": 3.3, "control": 3.2, "shot": 3.9, "aim": 3.2, "defend": 3.1, "check": 3.3, "shoots": "L", "height": 185, "weight": 91, "swing": "golf", "shooter": "grounder"},
       {"name": "Blair Kowalchuk", "number": 94, "job": "RD", "speed": 3.3, "control": 3.1, "shot": 4.2, "aim": 3.2, "defend": 2.7, "check": 2.5, "shoots": "L", "height": 184, "weight": 71, "swing": "drive", "shooter": "steady"},
-      {"name": "Evan Chartrand", "number": 21, "shoots": "R", "height": 177, "weight": 66}
+      {"name": "Evan Chartrand", "number": 21, "shoots": "R", "height": 180, "weight": 67}
     ],
     "women": [
       {"name": "Carla Peters", "number": 41, "job": "C", "speed": 4.4, "control": 3.7, "shot": 3.5, "aim": 3.1, "defend": 3.7, "check": 3.6, "shoots": "L", "height": 165, "weight": 64, "swing": "golf", "shooter": "puller"},
@@ -215,7 +215,7 @@
       {"name": "Shauna Hiebert", "number": 71, "job": "RW", "speed": 4.4, "control": 3.7, "shot": 2.5, "aim": 2.7, "defend": 2.9, "check": 2.8, "shoots": "R", "height": 169, "weight": 55, "swing": "golf", "shooter": "steady"},
       {"name": "Tara Epp", "number": 5, "job": "LD", "speed": 2.3, "control": 3.3, "shot": 3.9, "aim": 2.5, "defend": 3.4, "check": 3.4, "shoots": "R", "height": 173, "weight": 58, "swing": "drive", "shooter": "puller"},
       {"name": "Jodi Guenther", "number": 12, "job": "RD", "speed": 2.4, "control": 3.0, "shot": 3.6, "aim": 2.5, "defend": 2.8, "check": 3.3, "shoots": "L", "height": 174, "weight": 58, "swing": "drive", "shooter": "grounder"},
-      {"name": "Brenda Ostrowski", "number": 81, "shoots": "L", "height": 177, "weight": 66}
+      {"name": "Brenda Ostrowski", "number": 81, "shoots": "L", "height": 168, "weight": 84}
     ]}
   ]
 }

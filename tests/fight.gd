@@ -81,8 +81,8 @@ func began_by() -> void:
 			if not p.out: p.pos = Vector2((14.0 + p.idx % 5 * 1.4) * g.side, -5.0 + p.idx)
 		w.runners[0].pos = g.pos - Vector2(1.7 * g.side, 0); g._hold(w); var br := Brain.new(main.skills.medium, main.skills.medium, n)
 		for k in 60 * 12:
-			var i := SimInput.new(); i.move = Vector2(g.side, 0); i.aim = i.move; i.wrist = k == 6
-			if k > 20: i = SimInput.new()
+			var i := SimInput.new(); i.move = Vector2(g.side, 0); i.aim = i.move; i.wrist = k == 18      # not sooner: just after they get it that is a shot (D203)
+			if k > 32: i = SimInput.new()
 			w.step([i], br.think(w))
 			if w.m.fight.on: began += 1; break
 	check("hit a goalie who has it: usually a fight, not always", began > tries * 0.4 and began < tries, "%d of %d" % [began, tries])

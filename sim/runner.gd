@@ -460,8 +460,10 @@ func _other(w: Sim, i: SimInput) -> int:
 			var g: Goalie = w.goalies[k]
 			if g.team == team or g.off == Goalie.OFF or g.off == Goalie.WANTED or g.flat_t > 0.0:
 				continue
-			if not theirs and g.hold <= 0.0 and w.ball2().distance_to(pos) < w.n("hit_other_ball"):
-				continue                       # that's a shot
+			if g.hold > 0.0 and g.kept < w.n("hit_goalie_held"):
+				continue                       # they've only just got it: that press was a shot
+			if g.hold <= 0.0 and (w.ball2().distance_to(g.pos) < w.n("hit_goalie_ball") or not theirs and w.ball2().distance_to(pos) < w.n("hit_other_ball")):
+				continue                       # the ball's around the net, whoever has it: that's a shot too (playtest, R37)
 			at = g.pos
 		else:
 			var f: Ref = w.refs[k - 2]

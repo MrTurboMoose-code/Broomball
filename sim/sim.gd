@@ -227,6 +227,8 @@ func goalie_touch(g: Goalie) -> void:
 	last_by = -1
 	last_team = g.team
 	touches += 1
+	if m:
+		m.ice = -1
 
 
 func free_ball(_by: Runner) -> void:
@@ -241,10 +243,19 @@ func shot_away(by: Runner) -> void:
 		tip_try = by.idx
 	shot_by = by.idx
 	var sharp := n("goalie_sharp") * float(m.ease[1 - by.team]) if m else 1.0
+	sharp *= 1.0 - n("goalie_light_react") * maxf(_keeper_against(by.team), 0.0)
 	shot_react = (n("goalie_react") + rnd() * n("goalie_react_vary")) * sharp
 	var far := Vector2(Rink.GOAL_X, 0).distance_to(Vector2(absf(bpos.x), bpos.z))
 	shot_far = smoothstep(12.0, 20.0, far)
 	shot_read = Vector2(spread(), spread()) * n("goalie_misread") * sharp * lerpf(1.0, n("goalie_far_read"), clampf((far - 10.0) / 14.0, 0.0, 1.0))      # there's time to read a long one
+
+
+## How light the goalie is that this team shoots at.
+func _keeper_against(team: int) -> float:
+	for g: Goalie in goalies:
+		if g.team != team:
+			return g.light
+	return 0.0
 
 
 func count_shot(team: int) -> void:
@@ -261,7 +272,7 @@ func swap_to_ball(h: int) -> void:
 	var pick := now if now >= 0 and not runners[now].out else -1
 	var b := ball2() + ballv2() * 0.4
 	for p: Runner in runners:
-		if h >= human_team.size() or p.team != human_team[h] or p.out or person(p.idx):
+		if h >= human_team.size() or p.team != human_team[h] or p.out or person(p.idx) or m and m.hurt_who == p.idx:
 			continue
 		var d := p.pos.distance_to(b) + (4.0 if p.lying() or p.on_t > 0.0 else 0.0)
 		if d < best:

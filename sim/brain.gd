@@ -23,6 +23,7 @@ var _as: Array[int] = []                 # whose place each player is filling ri
 var _man: Array[int] = []                # man on man: who each player has, or -1
 var _had := -1                           # who has the ball, and for how long
 var _had_t := 0.0
+var _way := {}                         # who is going round somebody, which way (1, -1) and until when: so they do not keep changing their mind
 var _stood := 0.0                       # how long the one with the ball has been standing around
 var _camp: Array[Dictionary] = [{"who": -1, "by": -1, "until": 0, "on": false}, {"who": -1, "by": -1, "until": 0, "on": false}]      # who's waiting in front of that team's net, and who goes at them
 var _step: Array[Dictionary] = [{"who": -1, "cover": -1, "at": Vector2.ZERO, "until": 0, "next": 0}, {"who": -1, "cover": -1, "at": Vector2.ZERO, "until": 0, "next": 0}]      # the defender stepping up to keep it in, and who covers
@@ -1515,12 +1516,26 @@ func _round_to_ball(w: Sim, p: Runner, c: Runner) -> Vector2:
 	var turn := signf(out.cross(b))
 	if turn == 0.0:
 		turn = 1.0
-	for k in 2:                                          # the short way, or the other one if the boards or a net are there
-		var next := c.pos + out.rotated(turn * 0.9) * 1.0
-		if Rink.edge(next) < -0.35 and not (absf(absf(next.x) - GOAL - 0.5) < 0.9 and absf(next.y) < 1.3):
-			break
-		turn = -turn
+	var was: Dictionary = _way.get(p.idx, {})
+	if not was.is_empty() and was.c == c.idx and w.tick < was.until:
+		turn = was.turn
+	else:                                                # the short way, or the other one if the boards or a net are in it
+		if _in_the_way(c.pos, out, b, turn) > _in_the_way(c.pos, out, b, -turn):
+			turn = -turn
+		_way[p.idx] = {"c": c.idx, "turn": turn, "until": w.tick + 90}
 	return (out.orthogonal() * -turn + out * (1.0 - p.pos.distance_to(c.pos)) * 1.5).limit_length(1.0)
+
+
+## Going round somebody at c from `out` until the ball is in reach: how much of the way is boards or net.
+func _in_the_way(c: Vector2, out: Vector2, b: Vector2, turn: float) -> int:
+	var n := 0
+	for k in 12:
+		var dir := out.rotated(turn * 0.4 * (k + 1))
+		if absf(dir.angle_to(b)) < 0.9:
+			break
+		var at := c + dir
+		n += int(Rink.edge(at) > -0.35 or absf(absf(at.x) - GOAL - 0.5) < 0.9 and absf(at.y) < 1.3)
+	return n
 
 
 func _go(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:

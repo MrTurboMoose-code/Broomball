@@ -53,7 +53,7 @@ func _calls() -> void:
 	var right: Vector3 = o.people[o._caller].last.hands[1]
 	check("tripping: a hand at the side of the leg", right.y < 0.8, str(right))
 	var tick := g.tick; check("they walk to the box", await scene_named("to_box")); var from: float = main.scene._spot[main.actors[6]].pos.y
-	check("and sit down in it", await scene_named("sit") and main.scene._spot[main.actors[6]].pos.y < from - 2.5 and main.benches._box[1][0].hold.visible)
+	check("and sit down in it", await scene_named("sit") and main.scene._spot[main.actors[6]].pos.y < from - 2.5 and main.benches._box[1][1].hold.visible)
 	check("the game waits", g.tick == tick)
 	k = 0
 	while main.scene and k < 400: k += 1; await process_frame
@@ -64,7 +64,7 @@ func _calls() -> void:
 		for n in 5: await process_frame
 		var fans := 0
 		for c: MultiMeshInstance3D in main.arena.crowd: fans += c.multimesh.visible_instance_count if c.is_visible_in_tree() else 0
-		check("on %s you see them in the box, and a crowd" % q, main.benches._box[1][0].hold.is_visible_in_tree() and main.benches._box[1][0].fig.called == g.m.teams[1].players[g.runners[6].who].name and fans > 150, "%d people" % fans)
+		check("on %s you see them in the box, and a crowd" % q, main.benches._box[1][1].hold.is_visible_in_tree() and main.benches._box[1][1].fig.called == g.m.teams[1].players[g.runners[6].who].name and fans > 150, "%d people" % fans)
 		check("  the bench only if the PC can take it", main.benches._seats[0].hold.is_visible_in_tree() == (q != "low"))
 	# --- the quality only goes down if it stays slow
 	main._timed = 0; main._slow = 0.0; main._slow_times = 0; var down := 0

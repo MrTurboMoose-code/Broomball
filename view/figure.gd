@@ -240,10 +240,7 @@ func _dress() -> void:
 
 ## How much bigger or smaller round than usual for their height, in metres.
 func _bulk() -> float:
-	if not person.has("weight"):
-		return 0.0
-	var bmi := float(person.weight) / pow(float(person.height) / 100.0, 2.0)
-	return clampf((bmi - (23.8 if _body == "f" else 26.0)) * 0.0062, -0.024, 0.060)
+	return Teams.roundness(person, 23.8 if _body == "f" else 26.0)
 
 
 func _take(from: Node, nm: String) -> MeshInstance3D:
@@ -711,6 +708,13 @@ func lid_on() -> void:
 	_lid_off.clear()
 
 
+## In a replay, before it came off and after.
+func lid_shows(on: bool) -> void:
+	for mi in _lid_off:
+		if is_instance_valid(mi):
+			mi.visible = on
+
+
 func pose(raw: Dictionary, dt: float) -> void:
 	var d := _own(raw)
 	var p: Vector2 = d.pos
@@ -880,12 +884,20 @@ func pose(raw: Dictionary, dt: float) -> void:
 	var on_back := cos(_fall_way) < -0.5
 	var on_side := absf(cos(_fall_way)) <= 0.5
 	_on_back = on_back
-	var sits := on_back and _fall_no % 3 == 1                # lands on the seat of their pants
+	var ache := float(d.get("ache", 0.0))                    # hurt: seconds since they went down
+	_ache = smoothstep(0.35, 1.0, ache) * flat * (1.0 - smoothstep(0.0, 0.3, rises))
+	_ache_t = ache
+	var sits := on_back and _fall_no % 3 == 1 and ache <= 0.0                # lands on the seat of their pants
 	_flat = flat if not sits else 0.0
 	var spun := _fall_way + turned + (0.3 if _fall_no >= 3 else -0.3) * flat * (0.0 if d.get("dive", false) else 1.0)
 	var down_way := Vector3(cos(spun), 0, sin(spun))      # from the feet toward the head, along the ice
 	var over := 0.42 if sits else (1.36 if _fall_no % 3 == 2 and not on_back else 1.5)
 	var roll := 0.0 if sits else ((0.28 if _fall_no >= 3 else -0.28) if _fall_no % 3 != 0 else 0.0)
+	if _ache > 0.0:                                          # rolling from side to side. Off their front, onto that shoulder
+		var turns := 0.50 * sin(ache * 1.9) + 0.18 * sin(ache * 4.3 + 1.0)
+		var side := 1.0 if _fall_no >= 3 else -1.0
+		roll = lerpf(roll, turns if on_back else side * (0.15 if on_side else 1.15) + turns * 0.35, _ache)
+		over = lerpf(over, 1.5, _ache)
 	if _diving:
 		over = 1.5 + float(dv.nose) * aloft + 0.05 * rock
 		roll = float(dv.roll) * smoothstep(-0.10, 0.22, since) + 0.10 * rock * signf(float(dv.roll))
@@ -967,6 +979,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 		bow += 0.35 * sin(PI * clampf(rises * 1.4 - 0.4, 0.0, 1.0))
 	elif rises > 0.0:                                     # curls up to sit, then leans in over the front foot
 		bow += 0.62 * sin(PI * smoothstep(0.15, 1.0, rises)) + (0.45 * sin(PI * clampf(rises * 2.2, 0.0, 1.0)) if on_back else 0.0)
+	bow += _ache * (0.34 + 0.16 * sin(_ache_t * 2.7))          # curls up and lets go again
 	bow += 0.45 * _down + 0.60 * _low + _knees * (0.18 + 0.75 * _cover) * (1.0 - side_on)
 	var shoulders := sin(_phase * TAU) * float(_gait.roll) * (1.0 + _slack) * _go * _m * float(d.ball == null)      # they rock from side to side a little
 	var last := "pelvis"
@@ -1001,8 +1014,11 @@ func pose(raw: Dictionary, dt: float) -> void:
 		_mimic.step(d, dt, speed, ahead_of, maxf(_cheer, float(d.get("joy", 0.0))), maxf(_sad, _slump), cam != null and cam.global_position.distance_to(global_position) < float(looks().faces.far))
 	var snap: Vector2 = d.get("snap", Vector2.ZERO)              # a punch turns their head
 	var facing := Basis(Vector3.UP, body_yaw + _look.x + snap.x * _m) * Basis(Vector3.BACK, _look.y + 0.05 + snap.y)
+	if _ache > 0.0:                                       # the head goes from side to side
+		chest = chest * Basis(Vector3.UP, 0.55 * sin(_ache_t * 3.1) * _ache) * Basis(Vector3.BACK, 0.22 * sin(_ache_t * 2.2) * _ache)
 	if flat > 0.01:
 		facing = Basis(facing.get_rotation_quaternion().slerp((chest * Basis(Vector3.BACK, 1.0)).get_rotation_quaternion(), flat))
+	chest = _spin("spine_03")
 	var twist := chest.get_rotation_quaternion().inverse() * facing.get_rotation_quaternion()
 	twist = twist if twist.w >= 0.0 else -twist
 	if twist.get_angle() > NECK:                          # no further than a neck goes, and never there in one jump
@@ -1133,6 +1149,9 @@ func pose(raw: Dictionary, dt: float) -> void:
 			foot = foot.lerp(lie.foot, lies)
 		elif _fall > 0.0:
 			lie = _legs_down(k, hip, hip_turn, -down_way, on_back, on_side, sits)
+			if _ache > 0.0:
+				var hurts := _legs_ache(k, hip, hip_turn, on_back)
+				lie = {"knee": (lie.knee as Vector3).lerp(hurts.knee, _ache), "foot": (lie.foot as Vector3).lerp(hurts.foot, _ache)}
 			if rises > 0.0:                                   # the left foot is planted out in front, the right leg goes by way of the knee
 				if k == 0:
 					lies = 1.0 - smoothstep(0.06, 0.50, rises)
@@ -1344,6 +1363,44 @@ func _legs_down(k: int, hip: Vector3, turn: Basis, back_way: Vector3, on_back: b
 	return {"knee": knee, "foot": _along(knee, s, _shin, 0.085)}
 
 
+var _ache := 0.0                       # writhing on the ice, 0 to 1
+var _ache_t := 0.0
+
+## Hurt: one knee pulled up to the chest, the other heel digging at the ice.
+func _legs_ache(k: int, hip: Vector3, turn: Basis, on_back: bool) -> Dictionary:
+	var sg := -1.0 if k == 0 else 1.0
+	var sore := (k == 0) == (_fall_no < 3)
+	var dig := 0.5 + 0.5 * sin(_ache_t * 3.3 + (0.0 if sore else 1.4))
+	var up := turn.x                                       # the way their front faces
+	var head := turn.y
+	var t: Vector3
+	var s: Vector3
+	if sore:
+		t = up * 0.95 + head * (0.30 + 0.12 * dig)
+		s = -head * 0.75 - up * (0.62 - 0.25 * dig)
+	else:
+		var bent := lerpf(0.10, 0.62, dig * dig) if on_back else lerpf(0.35, 0.80, dig)
+		t = up * bent - head * 0.85 + turn.z * sg * 0.12
+		s = -head - up * bent * 0.8
+	var knee := _along(hip, t, _thigh, 0.095)
+	return {"knee": knee, "foot": _along(knee, s, _shin, 0.085)}
+
+
+## And where the hands are: round that knee if they're on their back, or on their ribs with the other fist beating the ice.
+func _hands_ache(k: int, chest: Basis) -> Vector3:
+	var sore := "l" if _fall_no < 3 else "r"
+	var sg := -1.0 if k == 0 else 1.0
+	if _on_back:
+		var knee: Vector3 = _now[_id["calf_" + sore]].origin
+		var hip: Vector3 = _now[_id["thigh_" + sore]].origin
+		return knee + (knee - hip).normalized() * 0.03 + chest.z * sg * 0.085 - chest.y * 0.02 + chest.x * 0.03
+	if (k == 0) == (sore == "l"):
+		return _now[_id["spine_03"]].origin + chest * Vector3(0.20 + maxf(_fat, 0.0), -0.16 + 0.03 * sin(_ache_t * 5.0), sg * 0.02)
+	var beat := pow(maxf(sin(_ache_t * 7.5), 0.0), 2.0) * smoothstep(-0.2, 0.4, sin(_ache_t * 1.3))
+	var at := _carry("spine_03", "upperarm_l" if k == 0 else "upperarm_r") + chest * Vector3(0.42, 0.16, 0.0)
+	return Vector3(at.x, 0.07 + 0.24 * beat, at.z)
+
+
 ## The same for a dive: trailing in the air, whipping up as the chest lands, then settling on the ice.
 func _legs_dive(dv: Dictionary, pushes: bool, sg: float, hip: Vector3, turn: Basis, back_way: Vector3, in_air: float, since: float) -> Dictionary:
 	var across := Vector3(turn.z.x, 0, turn.z.z) * sg
@@ -1420,6 +1477,9 @@ func _own(raw: Dictionary) -> Dictionary:
 		for k: String in ["kick", "dive", "post"]:
 			if raw.keep.has(k):
 				d.keep[k] = float(raw.keep[k]) * _m
+		if raw.keep.has("swing_at"):
+			d.keep.swing_at = Vector2(raw.keep.swing_at.x, raw.keep.swing_at.y * _m) / _size
+			d.keep.swing_way = float(raw.keep.swing_way) * _m
 		if raw.keep.has("save_at"):
 			d.keep.save_at = Vector2(raw.keep.save_at.x * _m, raw.keep.save_at.y / _size)
 		if raw.keep.get("grab") != null:
@@ -2001,6 +2061,9 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 			var out := smoothstep(0.0, 0.35, _fall) * (1.0 - smoothstep(0.05, 0.6, _rises))
 			h1 = h1.lerp(_arm_out(0, chest), out)
 			h2 = h2.lerp(_arm_out(1, chest), out)
+			if _ache > 0.0:
+				h1 = h1.lerp(_hands_ache(0, chest), _ache)
+				h2 = h2.lerp(_hands_ache(1, chest), _ache)
 	if not free and not is_goalie and vault.is_empty():      # an arm that's too short for its place on the handle holds it a bit further along
 		if not loose[1]:
 			h2 = _slide_grip(h2, ax, _carry("spine_03", "upperarm_r"), arm, -maxf(low + top - 0.12, 0.0), maxf(len - low - 0.25, 0.0))
@@ -2420,7 +2483,9 @@ func _party(d: Dictionary, how: String) -> Array:
 ## Both of a goalie's hands and the broom's head. The game works out its own from the same rules, so the ball hits the arm you see.
 func _goalie_hands(d: Dictionary, mid: Vector3) -> Array:
 	var see: Vector3 = d.look if d.get("look") != null else Vector3(5, 0, 0)
-	var h := GoalieBody.hands(mid, {"st": _body_of.st, "t": _body_of.t, "alert": _alert, "see": see, "wide": _big, "knees": _knees, "kick": _kick, "post": _post, "limb": d.limb, "cover": _cover, "dive": _dive})
+	var keep: Dictionary = d.get("keep", {})
+	var h := GoalieBody.hands(mid, {"st": _body_of.st, "t": _body_of.t, "alert": _alert, "see": see, "wide": _big, "knees": _knees, "kick": _kick, "post": _post, "limb": d.limb, "cover": _cover, "dive": _dive,
+		"swing": keep.get("swing", 0.0), "swing_at": keep.get("swing_at", Vector2.ZERO), "swing_way": keep.get("swing_way", 0.0), "swing_up": keep.get("swing_up", 0.0)})
 	if not _still:                                   # never quite still: the arms ride along with the weight, and tap the ice when it's quiet
 		var calm := (1.0 - _knees) * (1.0 - absf(_dive))
 		h[0] += Vector3(0.0, sin(_clock * 3.1) * 0.014 + sin(_clock * 5.2) * 0.012 * _alert, _sway * 0.03) * calm

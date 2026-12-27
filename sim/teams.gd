@@ -81,6 +81,16 @@ static func body_by_name(whole: String) -> String:
 	return "f" if whole.get_slice(" ", 0) in _women else "m"
 
 
+## Body mass index over or under what's usual. Same for the picture and for how much net a goalie fills.
+static func over_usual(p: Dictionary, usual := 26.0) -> float:
+	return float(p.weight) / pow(float(p.height) / 100.0, 2.0) - usual if p.has("weight") and p.has("height") else 0.0
+
+
+## How much bigger or smaller round than usual for their height, in metres.
+static func roundness(p: Dictionary, usual := 26.0) -> float:
+	return clampf(over_usual(p, usual) * 0.0062, -0.024, 0.060)
+
+
 ## "5' 11"   190 lb"
 static func size_words(p: Dictionary, words: Dictionary) -> String:
 	var inches := roundi(float(p.get("height", gear().size.height)) / 2.54)
@@ -266,6 +276,8 @@ static func random_player(rule: Dictionary, names: Dictionary, job: String, line
 		"shooter": ["steady", "steady", "launcher", "puller", "grounder", "wild"].pick_random(), "body": body_is, "skin": randi() % 4, "hair": randi() % 5, "shoots": "L" if randf() < 0.6 else "R"}
 	p.height = roundi((178.0 if p.body == "m" else 166.0) + randf_range(-9.0, 9.0) + (3.0 if job in ["LD", "RD"] else 0.0))
 	p.weight = roundi((82.0 if p.body == "m" else 67.0) * pow(p.height / (178.0 if p.body == "m" else 166.0), 2.0) * [randf_range(0.78, 0.88), randf_range(0.92, 1.06), randf_range(0.92, 1.06), randf_range(1.12, 1.24), randf_range(1.3, 1.48)].pick_random())
+	if job == "G":                                 # big ones who fill the net, and now and then a skinny quick one
+		p.weight = roundi((26.0 if p.body == "m" else 23.8) * pow(p.height / 100.0, 2.0) * (randf_range(0.76, 0.84) if randf() < 0.3 else randf_range(1.14, 1.40)))
 	for k: String in RATINGS:
 		p[k] = float(r.base if line == 0 else r.second_line) + float((r[job] as Dictionary).get(k, 0.0)) + randf_range(-r.spread, r.spread)
 	p = clean_player(p, job)

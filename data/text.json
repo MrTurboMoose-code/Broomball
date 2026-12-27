@@ -195,6 +195,8 @@
   "again": "Play Again",
   "offside": "OFFSIDE",
   "icing": "ICING",
+  "offside_by": "{n} ft offside",
+  "pass_to": "Hand pass to {who}",
   "frozen": "BALL FROZEN",
   "ball_broke": "BROKEN BALL",
   "hurt": "INJURY",
@@ -222,7 +224,6 @@
     "half_time": "Teams Switch Ends",
     "overtime": "3 on 3, Sudden Death"
   },
-  "penalty_coming": "DELAYED PENALTY",
   "change": "LINE CHANGE",
   "goalie_off": "{team} EMPTY NET",
   "penalty_shot": "PENALTY SHOT",
@@ -292,7 +293,7 @@
     "sure": "End this tournament? Confirm"
   },
   "tally": "{n} goals tonight",
-  "delayed_offside": "DELAYED OFFSIDE",
+  "arm_up": {"penalty": "DELAYED PENALTY", "offside": "DELAYED OFFSIDE", "icing": "DELAYED ICING"},
   "penalty": "PEN",
   "halves": [
     "1st Half",

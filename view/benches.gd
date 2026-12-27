@@ -101,13 +101,14 @@ func refresh(sim: Sim, later := false) -> void:
 # ---------------------------------------------------------------- the penalty boxes
 const LANE := -12.98                      # they walk along here, between the boards and anybody's knees
 const STAND := 0.40                       # how far in front of the seat their feet are
+const PAST := -12.91                      # sideways, back to the bench: past somebody's knees (R37)
 const WAIT_X := 3.74                      # where they wait to come out, clear of the door as it opens
 var gates: Array[BoxGate] = []            # from the arena
 
 
-## Which seat is free. The first one if neither is.
+## Which seat is free. The far one first, so the next one in doesn't have to get past anybody. The near one if neither is.
 func free_seat(team: int) -> int:
-	return 1 if _box[team][0].idx >= 0 and _box[team][1].idx < 0 else 0
+	return 1 if _box[team][1].idx < 0 else 0
 
 
 func box_seat(team: int, k: int) -> Vector2:
@@ -175,6 +176,11 @@ func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float
 	var side := _side(s.team)
 	var gate: Vector2 = Vector2(side * Rink.BOX_DOOR, LANE)
 	var stand: Vector2 = s.home + Vector2(0, STAND)
+	var other: Dictionary = _box[s.team][0] if is_same(s, _box[s.team][1]) else _box[s.team][1]
+	var with: bool = other.idx >= 0 and other.hold.visible
+	var coming: bool = with and other.doing in ["in", "along", "turn", "down"]
+	var close: bool = with and absf(s.pos.x - other.pos.x) < 0.85      # getting past somebody: sideways
+	var lane := PAST if with else LANE
 	if left < float(num.up_before) and s.doing in ["sit", "down"]:
 		s.doing = "up"
 	match s.doing:
@@ -182,7 +188,7 @@ func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float
 			if _walk(s, gate, s.face, num, dt, 0.07):
 				s.doing = "along"
 		"along":
-			if _walk(s, Vector2(stand.x, LANE), s.face, num, dt, 0.15):
+			if _walk(s, Vector2(stand.x, lane), s.face, num, dt, 0.15, close):
 				s.doing = "turn"
 		"turn":
 			if _walk(s, stand, PI * 0.5, num, dt, 0.04) and absf(angle_difference(s.face, PI * 0.5)) < 0.12:
@@ -199,10 +205,15 @@ func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float
 				s.vel = Vector2.ZERO
 				s.doing = "out"
 		"out":
-			if _walk(s, Vector2(stand.x, LANE), PI * 0.5, num, dt, 0.10):
+			if coming:                                 # let them by first
+				_walk(s, stand + Vector2(0, -0.12), PI * 0.5, num, dt, 0.0, true)
+			elif _walk(s, Vector2(stand.x, lane), PI * 0.5, num, dt, 0.10):
 				s.doing = "wait"
 		"wait":
-			_walk(s, Vector2(side * WAIT_X, LANE - 0.05), PI * 0.5, num, dt, 0.0)
+			if coming and absf(other.pos.x) < absf(s.home.x) + 0.6:
+				_walk(s, stand + Vector2(0, -0.12) if absf(s.pos.x - stand.x) < 0.25 else Vector2(stand.x, lane), PI * 0.5, num, dt, 0.0, close)
+			else:
+				_walk(s, Vector2(side * WAIT_X, lane), PI * 0.5, num, dt, 0.0, close)
 	if s.doing == "in" or s.doing == "along" and absf(s.pos.x) < 3.9 or s.doing == "wait" and left < 0.4:
 		gates[int(side > 0.0)].hold()
 	var low := smoothstep(0.0, 1.0, s.down)
@@ -229,12 +240,12 @@ static func step_up(z: float) -> float:
 	return 0.16 * smoothstep(-12.38, -12.66, z)
 
 
-## A walk to a spot in there. True once they're (nearly) at it.
-func _walk(s: Dictionary, to: Vector2, face: float, num: Dictionary, dt: float, near: float) -> bool:
+## A walk to a spot in there. True once they're (nearly) at it. past: sideways, facing the ice, and slower.
+func _walk(s: Dictionary, to: Vector2, face: float, num: Dictionary, dt: float, near: float, past := false) -> bool:
 	var gap := to - (s.pos as Vector2)
-	s.vel = (s.vel as Vector2).move_toward((gap * 5.0).limit_length(float(num.walk)) if gap.length() > 0.015 else Vector2.ZERO, dt * 9.0)
+	s.vel = (s.vel as Vector2).move_toward((gap * 5.0).limit_length(float(num.walk) * (0.6 if past else 1.0)) if gap.length() > 0.015 else Vector2.ZERO, dt * 9.0)
 	s.pos += s.vel * dt
-	s.face = lerp_angle(s.face, (s.vel as Vector2).angle() if (s.vel as Vector2).length() > 0.7 else face, 1.0 - exp(-dt * 9.0))
+	s.face = lerp_angle(s.face, (s.vel as Vector2).angle() if (s.vel as Vector2).length() > 0.7 and not past else (PI * 0.5 if past else face), 1.0 - exp(-dt * 9.0))
 	return gap.length() < near
 
 

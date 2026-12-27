@@ -8,6 +8,7 @@ extends RefCounted
 const JOINTS: Array[String] = ["hips", "mid", "head", "sho_l", "sho_r", "hip_l", "hip_r", "knee_l", "knee_r", "foot_l", "foot_r"]
 const CHEST := 0.9                      # the height limb.y is measured from
 const ARM := 0.60                       # shoulder to the middle of the glove
+const SWING_HITS := 0.40                # how far into a swing of the broom it gets to the ball
 const TALL := 185.7                     # centimetres, the size of the model
 
 static var _poses := {}
@@ -93,9 +94,10 @@ static func hands(mid: Vector3, k: Dictionary) -> Array[Vector3]:
 	var see: Vector3 = k.see
 	var side := clampf(see.z / maxf(Vector2(see.x, see.z).length(), 1.0), -0.8, 0.8) * a       # which side the ball is on: the near hand goes out to meet it
 	var up := clampf((see.y - 0.1) * 0.16, 0.0, 0.24) * a
+	var near := 1.0 - smoothstep(2.0, 6.0, Vector2(see.x, see.z).length()) if a > 0.0 else 0.0      # close by it stays out in front, pointing at the ball
 	var glove := mid + Vector3(0.34 + 0.05 * a, -0.34 + up + 0.06 * a, -0.34 - 0.05 * a + side * 0.20)
-	var hand := mid + Vector3(0.27, -0.36 + up * 0.4, 0.43 + side * 0.08)
-	var tip := Vector3(0.44 + 0.05 * a, 0.09, -0.07 + side * 0.18)      # across the body: the broom covers the gap between the legs
+	var hand := mid + Vector3(0.27 + 0.06 * near, -0.36 + up * 0.4, 0.43 + side * 0.13)
+	var tip := Vector3(0.44 + 0.05 * a + 0.12 * near, 0.09, -0.07 + side * (0.30 + 0.10 * near))      # across the body: the broom covers the gap between the legs and follows the ball
 	var w: float = k.wide
 	if w > 0.0:                                       # making themselves big
 		glove = glove.lerp(mid + Vector3(0.22, -0.20 + up, -0.63 + side * 0.06), w)
@@ -137,6 +139,13 @@ static func hands(mid: Vector3, k: Dictionary) -> Array[Vector3]:
 		var needed := clampf(limb.length() * 3.2, 0.0, 1.0) * (1.0 - smoothstep(0.22, 0.5, CHEST + limb.y))      # the broom stays down if that's where the ball is going
 		hand += Vector3(-0.06, 0.24, 0.20) * fl * (1.0 - needed)
 		tip += Vector3(-0.05, 0.10, 0.30) * maxf(fl, 0.0) * (1.0 - needed)
+	var sw: float = k.get("swing", 0.0)
+	if sw > 0.0:
+		var on := smoothstep(0.0, 0.30, sw) * (1.0 - smoothstep(0.66, 1.0, sw))
+		var to := _swing(mid, k, sw)
+		hand = hand.lerp(to[0], on)
+		tip = tip.lerp(to[1], on)
+		glove = glove.lerp(mid + Vector3(0.10, -0.06, -0.56), on * 0.7)      # the other arm goes out for balance
 	var c: float = k.cover
 	if c > 0.0:                                       # on top of the ball, the broom dropped beside them
 		hand = hand.lerp(Vector3(0.45, 0.12, 0.34), c)
@@ -161,6 +170,26 @@ static func hands(mid: Vector3, k: Dictionary) -> Array[Vector3]:
 	return [glove, hand, tip]
 
 
+## The broom in the middle of a swing: [hand, tip]. It comes round from one side, low along the ice where the ball is, and up on the other side.
+## Straight at the ball (swing_way 0) it's a jab: back, then out as far as it goes.
+static func _swing(mid: Vector3, k: Dictionary, sw: float) -> Array[Vector3]:
+	var at: Vector2 = k.swing_at
+	var way: float = k.swing_way
+	var from := Vector2(mid.x + 0.12, mid.z + 0.20)       # the arm that holds it
+	var out := (at - from).normalized() if at.distance_to(from) > 0.05 else Vector2.RIGHT
+	var hit := smoothstep(0.05, SWING_HITS, sw)
+	var past := smoothstep(SWING_HITS, 0.80, sw)
+	var reach := clampf(at.distance_to(from) - 0.80, 0.10, 0.52)
+	if way == 0.0:
+		reach *= lerpf(-0.2, 1.0, hit) * (1.0 - 0.6 * past)
+	var h := from + out * reach
+	var hand := Vector3(h.x, maxf(mid.y - 0.46, 0.42) + 0.5 * float(k.get("swing_up", 0.0)), h.y)
+	var turn := way * (lerpf(-1.05, 0.0, hit) + 1.0 * past)
+	var long := clampf(h.distance_to(at), 0.45, 0.86)
+	var t := h + (at - h).normalized().rotated(turn) * long
+	return [hand, Vector3(t.x, 0.085 + float(k.get("swing_up", 0.0)) + 0.30 * absf(turn) * absf(turn), t.y)]
+
+
 ## The blocker, a board on the back of the broom hand: its middle, the way it faces, and the way it's long (up the arm).
 static func blocker(hand: Vector3, tip: Vector3, elbow: Vector3) -> Array[Vector3]:
 	var broom := (tip - hand).normalized()
@@ -175,9 +204,10 @@ static func blocker(hand: Vector3, tip: Vector3, elbow: Vector3) -> Array[Vector
 static func shapes(k: Dictionary) -> Array:
 	var j := joints(k)
 	var h := hands(j[1], k)
+	var fat: float = k.get("fat", 0.0)                # a big goalie fills more of the net
 	var fast := absf(k.kick) * (1.0 - absf(k.kick)) * 0.16 + float(k.knees) * (1.0 - float(k.knees)) * 0.08      # a leg on its way somewhere is a bit of both
-	var out := [[j[0], j[1].lerp(j[0], 0.12), 0.175, "body"], [j[3], j[4], 0.115, "body"], [j[2], j[2] + Vector3(0.02, 0.09, 0), 0.115, "body"],
-		[j[5], j[7], 0.10 + fast, "leg"], [j[6], j[8], 0.10 + fast, "leg"], [j[7], j[9], 0.10 + fast, "leg"], [j[8], j[10], 0.10 + fast, "leg"],
+	var out := [[j[0], j[1].lerp(j[0], 0.12), 0.175 + fat, "body"], [j[3], j[4], 0.115 + fat * 0.5, "body"], [j[2], j[2] + Vector3(0.02, 0.09, 0), 0.115, "body"],
+		[j[5], j[7], 0.10 + fast + fat * 0.4, "leg"], [j[6], j[8], 0.10 + fast + fat * 0.4, "leg"], [j[7], j[9], 0.10 + fast + fat * 0.4, "leg"], [j[8], j[10], 0.10 + fast + fat * 0.4, "leg"],
 		[j[9], j[9] + Vector3(0.15, -0.02, 0), 0.055, "leg"], [j[10], j[10] + Vector3(0.15, -0.02, 0), 0.055, "leg"]]
 	for n in 2:
 		var from := j[3 + n]
@@ -185,8 +215,8 @@ static func shapes(k: Dictionary) -> Array:
 		var out_way := -1.0 if n == 0 else 1.0
 		var slack := maxf(ARM - from.distance_to(to), 0.0)
 		var elbow := from.lerp(to, 0.5) + Vector3(-0.35, -0.75, out_way * 0.55) * minf(slack * 0.8, 0.16)
-		out.append([from, elbow, 0.075, "arm"])
-		out.append([elbow, to, 0.075, "arm"])
+		out.append([from, elbow, 0.075 + fat * 0.35, "arm"])
+		out.append([elbow, to, 0.075 + fat * 0.35, "arm"])
 		h[n] = to
 	out.append([h[0], h[0] + Vector3(0.05, 0.05, 0.0), 0.08, "glove"])
 	var board := blocker(h[1], h[2], out[-2][0])

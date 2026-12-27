@@ -56,7 +56,10 @@ func remember(p: Runner) -> void:
 
 
 ## After each game tick: keep track of where the swing is up to.
+var ache_t := 0.0                      # hurt: seconds since they went down
+
 func tick(w: Sim, p: Runner, dt: float) -> void:
+	ache_t = ache_t + dt if w.m and w.m.hurt_who == p.idx and p.lying() else 0.0
 	age += dt
 	push_t = maxf(push_t - dt, 0.0)
 	if cheer > 0.0:
@@ -155,9 +158,11 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		if w.m.fight.ko >= 0:
 			_pace = clampf((Fight.slow(w.m.fight.ko_t + 0.05, _rules_fight) - Fight.slow(w.m.fight.ko_t, _rules_fight)) / 0.05, 0.03, 1.0)      # never quite nothing: poses divide by it
 		_box(d, w.m.fight, w.m.fight.side_of(p.idx), a)
-	elif empty:
+	elif empty or ache_t > 0.0:
 		d.hands = [Vector3(0.10, 0.90, -0.27), Vector3(0.10, 0.90, 0.27)]
 		d.out = p.st == Sim.St.DOWN and p.fell == Runner.Fell.PUNCH and p.getting_up(w) <= 0.0
+		if ache_t > 0.0:
+			d.ache = ache_t + a * Sim.DT
 	if cheer > 0.0:
 		_celebrate(d, p, party_t - (1.0 - a) * Sim.DT)
 	elif glum:
@@ -395,7 +400,7 @@ func _cast() -> void:
 
 ## In between two moments on the tape. Things that start over (a new swing, somebody put somewhere else) don't glide.
 const GLIDES: Array[String] = ["vel", "limb", "windup", "hop", "skid", "push", "cheer", "side", "bend", "up"]
-const GLIDES_ON: Array[String] = ["age", "party_t"]
+const GLIDES_ON: Array[String] = ["age", "party_t", "ache"]
 const GLIDES_IF: Array[String] = ["ball", "look", "high"]
 
 static func between(one: Dictionary, two: Dictionary, a: float) -> Dictionary:
@@ -424,7 +429,7 @@ static func between(one: Dictionary, two: Dictionary, a: float) -> Dictionary:
 		for n: String in ["knees", "kick", "dive", "cover", "post", "wide", "alert", "slump"]:
 			if k.has(n) and two.keep.has(n):
 				k[n] = lerpf(k[n], two.keep[n], a)
-		for n: String in ["saved", "t"]:
+		for n: String in ["saved", "t", "swing"]:
 			if k.has(n) and two.keep.has(n) and two.keep[n] > one.keep[n]:
 				k[n] = lerpf(one.keep[n], two.keep[n], a)
 		if two.keep.throw > one.keep.throw:

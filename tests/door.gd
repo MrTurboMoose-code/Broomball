@@ -33,7 +33,7 @@ func _go() -> void:
 	for k in 2600:
 		await process_frame
 		if main.scene and not scenes: main.end_scene()
-		var slot: Dictionary = main.benches._box[team][0]
+		var slot: Dictionary = main.benches._box[team][1]
 		if slot.idx == who and slot.doing == "sit" and slot.t > 2.0 and g.m.pens.size() > 0 and float(g.m.pens[0].t) > 6.0 * g.m.clock_rate: g.m.pens[0].t = 6.0 * g.m.clock_rate      # the rest is only sitting there
 		if g.m.live():                                        # nobody scores or stops it meanwhile
 			g.bpos = Vector3(side * 5.0, 0.073, -6.0); g.bvel = Vector3.ZERO

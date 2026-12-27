@@ -50,7 +50,13 @@ func _go() -> void:
 	w.m.phase = Match.Ph.PLAY; w.m.drawn = true; w.dead_t = 0.0; w.touch(w.runners[6], "broom"); w.m.in_net(w, w.m.att[1])
 	check("  a goal against them doesn't end it", w.m.score[1] == 1 and w.m.pens.size() == 1, "%s %s" % [w.m.score, w.m.pens])
 	# --- the goalie with the ball
-	w = game(from, net); w.goalies[1]._hold(w); said = go(w, w.goalies[1], 30)
+	w = game(from, net); w.goalies[1]._hold(w); said = go(w, w.goalies[1], 9)
+	check("they've only just got it: a late shot isn't a hit", w.goalies[1].flat_t == 0.0 and not "hit" in said, str(said))
+	for spot: Vector2 in [Vector2(24.6, 2.0), Vector2(22.0, -3.0), Vector2(20.0, 4.0)]:
+		for whose in [-1, 6, 1]:
+			w = game(from, spot, whose); said = go(w, w.goalies[1], 24)
+			check("ball by the net (%.0f m), %s: no hit on the goalie" % [spot.distance_to(net), "loose" if whose < 0 else "theirs" if whose == 6 else "a teammate's"], w.goalies[1].flat_t == 0.0 and w.m.foul_who < 0, str(said))
+	w = game(from, net); w.goalies[1]._hold(w); w.goalies[1].kept = 0.5; said = go(w, w.goalies[1], 30)
 	check("a goalie with the ball: they go down and hang on to it", w.goalies[1].flat_t > 0.0 and w.ball2().distance_to(w.goalies[1].pos) < 1.0)
 	check("  whistle, and no penalty", w.m.phase == Match.Ph.STOP and w.m.why == "frozen" and w.m.foul_who < 0 and "whistle" in said, w.m.why)
 	check("  their team is angry", w.m.mad_at == 0)

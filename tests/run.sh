@@ -87,6 +87,10 @@ for k in dive draw; do slot; timeout 75 "$G" --headless --path . -s tests/tackle
 for k in way=0 way=1; do slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/lab.gd -- --no-settings $k > "$O/lab_$k" 2>&1 & pids+=($!); names+=("lab_$k"); done
 for k in 1 2 3 4; do slot; timeout 115 "$G" --headless --fixed-fps 60 --path . -s tests/polish.gd -- --no-settings seconds=50 show=4 seed=$k > "$O/polish_$k" 2>&1 & pids+=($!); names+=("polish_$k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/reach.gd > "$O/reach" 2>&1 & pids+=($!); names+=("reach")
+for k in loose shots out size; do slot; timeout 100 "$G" --headless --path . -s tests/goalie_moves.gd -- part=$k > "$O/goalie_moves_$k" 2>&1 & pids+=($!); names+=("goalie_moves_$k"); done
+for k in 0 1 2 3; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/box_two.gd -- --no-settings order=$k > "$O/box_two_$k" 2>&1 & pids+=($!); names+=("box_two_$k"); done
+for t in arm_text seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+slot; timeout 75 "$G" --headless --path . -s tests/hurt_where.gd > "$O/hurt_where" 2>&1 & pids+=($!); names+=("hurt_where")
 # last, when it is quieter: it checks how many presses come in on time
 while [ "$(jobs -rp | wc -l)" -gt 3 ]; do sleep 0.3; done
 for n in 0 1; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24852 to=127.0.0.1:24852 --lag=60 --loss=2 busy people=2 n=$n > "$O/two$n" 2>&1 & pids+=($!); names+=("two$n"); done

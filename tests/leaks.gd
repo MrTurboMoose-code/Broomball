@@ -41,6 +41,7 @@ func _go() -> void:
 		g.rpos = Vector2(-20, 0); g.bpos = Vector3(from.x, 0.073, from.y); g.bvel = Vector3.ZERO
 		var k := Actor.new(Color.RED, Color.WHITE, 30, true); root.add_child(k)
 		for t in 45: g.bpos = Vector3(from.x, 0.073, from.y); g.bvel = Vector3.ZERO; step(g, k)
+		if g.goalies[0].hold > 0.0 or g.goalies[0].st == Goalie.COVER: k.free(); continue      # close in with nobody there: they already have it
 		var to := Vector3(27.0, 0.08 + absf(rng.randfn(0.0, 0.55)) if rng.randf() < 0.75 else 0.08, clampf(rng.randfn(0.0, 0.6), -1.0, 1.0)); to.y = minf(to.y, 1.4)
 		g.bvel = g.velocity_to(g.bpos, to, rng.randf_range(12.0, 27.0)); g.last_by = 0; g.last_team = 0; g.last_touch = "broom"; g.shot_away(g.runners[0])
 		var worst := 0.0; var part := ""; var when := 0; var end := ""

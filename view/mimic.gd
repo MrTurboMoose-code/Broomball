@@ -73,6 +73,8 @@ func step(d: Dictionary, dt: float, speed: float, aim: Vector2, joy: float, sad:
 		hard = 1.0
 	elif d.get("out", false):                # knocked out: nothing at all
 		hard = 0.0
+	elif d.get("ache", 0.0) > 0.0:           # hurt
+		hard = 0.85 + 0.15 * sin(_t * 5.0)
 	elif d.st in [1, 2, 3, 5, 6]:
 		hard = 0.75
 	elif speed > 6.0:
@@ -102,5 +104,7 @@ func step(d: Dictionary, dt: float, speed: float, aim: Vector2, joy: float, sad:
 	var shut := smoothstep(0.0, 0.45, sin(PI * _blink / float(_n.blink)))
 	if d.get("out", false):
 		shut = 1.0
+	elif d.get("ache", 0.0) > 0.0:
+		shut = maxf(shut, 0.55 + 0.45 * sin(_t * 1.7))
 	shut = maxf(shut, clampf((-_eyes.y - 0.05) * 1.0, 0.0, 0.24))
 	_shape("blink", shut * (1.0 - 0.32 * maxf(_now.effort, _now.smile)))

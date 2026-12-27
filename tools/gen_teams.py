@@ -66,6 +66,12 @@ for t, (*_, bias) in zip(out, teams):
     t["men"] = [p if x == "M" else None for p, x in zip(all11, t["mixed"])]; t["women"] = [p if x == "F" else None for p, x in zip(all11, t["mixed"])]
     for k in range(11):
         g = t["mixed"][k] == "M"; t["women" if g else "men"][k] = person(t, bias, k, g)
+# Goalies are big and heavy, so they fill the net. Five of the sixteen are skinny instead: those are the quick ones who throw themselves about (playtest, R37)
+size = random.Random(3737); skinny = set(size.sample(range(16), 5))
+for k, t in enumerate(out):
+    for j, x in enumerate(("men", "women")):
+        p = t[x][10]; thin = k * 2 + j in skinny; g = x == "women"
+        p["height"] = round((169 if g else 181) + size.gauss(0, 4)); p["weight"] = min(126, round((23.8 if g else 26.0) * (p["height"] / 100) ** 2 * (size.uniform(.76, .84) if thin else size.uniform(1.14, 1.40))))
 txt = '{\n  "_about": "The made-up teams, each with a men\'s and a women\'s team. Ratings run 1 to 5 and 3 is average. The first five players are line 1, the next five line 2 (centre, two wings, two defence), and the last one is the goalie. mixed: who is on the mixed team, spot by spot: M = the one from the men\'s team, F = from the women\'s. swing: drive or golf. shooter: a name from shooters.json. shoots: L or R. height in cm, weight in kg. defence: how they defend, mixed, man (man on man) or house (a square in front of the net).",\n  "teams": [\n'
 rows = []
 for t in out:

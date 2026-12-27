@@ -586,6 +586,17 @@ func whistle(sim: Sim, kind: String, who: int, looks: Array) -> void:
 		tag(text[kind])
 
 
+## With a replay of an offside or a hand pass: who it was, and how far over the line (feet) or who got the pass.
+func seen(sim: Sim, kind: String, who: int, looks: Array, n: int) -> void:
+	var team := sim.runners[who].team
+	var line: String = ""
+	if kind == "offside":
+		line = (text.offside_by as String).format({"n": n})
+	elif n >= 0:
+		line = (text.pass_to as String).format({"who": _name(sim, n)})
+	_banner.show_it(text[kind], _name(sim, who), sim.m.teams[team], looks[team][0], func() -> String: return line, 99.0)
+
+
 ## What a penalty means, under what it was for.
 func penalty_words(g: Match, kind: String, team: int, shot: bool) -> String:
 	var line: String = text.penalty_shot_line if shot else text.penalty_line
@@ -718,11 +729,25 @@ func update(_from: Node3D, dt: float) -> void:
 			_plate2.position = Vector2(all.x - 20.0 - _plate2.wide(), all.y - 170.0)
 			_lines2.show_lines(sim, sim.human_team[1], text, main.second.using_pad)
 			_edges.show_edges(main)
-		_board.show_game(sim, text, main.net, main.shirts(sim.m.teams[0], sim.m.teams[1]), _tag if _tag_t > 0.0 else (text.penalty_coming if _coming else ""))
+		_board.show_game(sim, text, main.net, main.shirts(sim.m.teams[0], sim.m.teams[1]), _tag if _tag_t > 0.0 else _arm_up(sim, dt))
 		_map.show_game(main)
 	_tag_t -= dt
 	if panel.visible:
 		_fps.text = "%d frames a second" % Engine.get_frames_per_second()
+
+
+## What the referee has their arm up for. It stays a moment, or a short one would only be a flash.
+var _up_for := ""
+var _up_left := 0.0
+
+func _arm_up(sim: Sim, dt: float) -> String:
+	var now := Officials.waiting(sim)
+	if now == "" and _coming:
+		now = "penalty"
+	_up_left = 0.7 if now != "" else (_up_left - dt if sim.m.live() else 0.0)
+	if now != "":
+		_up_for = now
+	return text.arm_up[_up_for] if _up_left > 0.0 else ""
 
 
 ## Under the thumbs is no place for a name or a map: on a touch screen they move to the top.
@@ -761,7 +786,7 @@ class Scoreboard extends Control:
 		var c := ceili(g.clock)
 		d = {"names": [g.teams[0].short, g.teams[1].short], "colours": [looks[0][0], looks[1][0]], "score": g.score.duplicate(), "clock": "%d:%02d" % [c / 60, c % 60],
 			"half": (text.halves[mini(g.half, 3) - 1] as String).to_upper(), "pens": pens, "late": g.clock < 60.0, "shots": g.shots.duplicate(),
-			"mid": call if call != "" else (text.delayed_offside if (g.offs[0] or g.offs[1]) and g.live() else ""), "ping": "" if net == null else (text.ping as String).format({"ms": net.ping_ms})}
+			"mid": call, "ping": "" if net == null else (text.ping as String).format({"ms": net.ping_ms})}
 		var now := str(d)
 		if now != _was:
 			_was = now
