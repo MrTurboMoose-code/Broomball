@@ -1,0 +1,9 @@
+{
+  "_about": "The season. Everyone plays everyone once, then the top four play off (first against fourth, second against third, one game each).",
+  "win": 2,
+  "overtime_loss": 1,
+  "_goals": "Games you don't play: goals a team scores on average, how much being better counts, and how often a goal has a helper",
+  "goals": 1.9,
+  "edge": 1.1,
+  "assists": 0.75
+}

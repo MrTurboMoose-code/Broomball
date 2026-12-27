@@ -1,0 +1,102 @@
+# Broomball
+
+A free 3D broomball game for Windows and Android. Five on five on ice, in shoes, with brooms and a ball. It plays like a hockey console game, but by broomball rules: the red line is offside, two-minute penalties, 3 on 3 overtime.
+
+![A game under way](docs/pictures/play.jpg)
+
+## Download
+**[Get the newest version](../../releases/latest)**. What's new in every version: [PATCH_NOTES.md](PATCH_NOTES.md).
+
+| | File | How |
+|---|---|---|
+| Windows 10 or 11 | `Broomball.exe` | Double-click it. Nothing to install. If Windows warns about an unknown app: More info > Run anyway. |
+| Android 8 or newer | `Broomball.apk` | Open it on the phone. Android asks once if it may install apps from that place. |
+| Android, if the screen stays black | `Broomball-backup.apk` | The same game with simpler graphics. |
+
+It's free, with no ads and no accounts. To update, download the new file. Your season, teams and settings stay.
+
+## What's in it
+- Solo against the computer on Easy, Medium or Hard, a season with playoffs, and a weekend tournament.
+- Online or on the same Wi-Fi with up to ten people, against each other or on the same team. Phones and PCs mix.
+- Two players on one PC.
+- Your own players and teams: faces (also from a photo), jerseys, logos.
+- Body checks, penalties and a penalty box, face-offs, line changes, pulled goalies, and fights if you want them. Hitting can be turned off.
+- Three rinks: a big arena, an old small-town rink, and one outside on a lake.
+
+| | |
+|---|---|
+| ![The lake rink](docs/pictures/lake.jpg) | ![The old rink](docs/pictures/old.jpg) |
+| ![In front of the net](docs/pictures/net.jpg) | ![Main menu](docs/pictures/menu.jpg) |
+
+## Controls
+Press Esc (or Start, or the pause button on a phone) in a game for the full list.
+
+| | Keyboard and mouse | Gamepad | Phone |
+|---|---|---|---|
+| Run, sprint | W A S D, Shift | Left stick, LB | Left thumb, past the ring |
+| Shoot | Left click, hold for a big swing | Right stick | Shoot, hold for a big swing |
+| Pass | Right click | RT | Pass |
+| Scoop it over someone | Space | RB | Scoop |
+| Hit | Left click | Right stick forward | Hit |
+| Dive | F | B | Dive |
+| Face-off | Right click as the ball drops | RT | Pass |
+
+## More to know
+In a game, **L** sends the next line on and **G** takes your goalie off for an extra player (or puts them back in).
+
+**Season** in the main menu: play every team once, then the playoffs. It saves after every game in `%LOCALAPPDATA%\BroomballGame\season.json`. **Weekend tournament** is the same idea in five games at most (`tournament.json`). A game you leave early doesn't count, so you can play it again.
+
+Your lines are above your player's name. When the bar goes orange, press **L**.
+
+**Your own sounds:** the same way, in a folder called `sounds`. `SOUNDS.md` lists the names.
+
+**Your own music:** make a folder called `music` in `%LOCALAPPDATA%\BroomballGame` and put .mp3, .ogg or .wav files in it. They play at whistles. Start a file's name with `goal` or `break` to use it for goals or half time. Volume is in Settings.
+
+In practice, **G** switches the big swing, **H** switches the shooter (saved in `settings.json` in the same folder as the sliders).
+
+**Tab** opens the feel sliders. They save by themselves to `%LOCALAPPDATA%\BroomballGame\tuning.json`. Delete that file, or press "Back to normal", to undo.
+
+## On an Android phone
+Left thumb runs, and sprints past the ring. The buttons on the right say what they do. Simple controls are on to start with: three big buttons, and the rest happens by itself. Turn them off in Settings to get every button (then hold Kick and let go for a hand pass). The pause button shows all the controls.
+The season, teams and settings on the phone are its own; they don't move over from the PC. Button sizes and places: `data/phone.json`.
+
+## Making your own players and teams
+**Create** in the main menu. Changes save when you press Done (or Esc). They're kept in `%LOCALAPPDATA%\BroomballGame\created.json`; copy that file to move them to another PC.
+A player can join whichever team you pick, one team only, or sit out. Online, your friend's players and teams come along.
+**A face from a photo:** on the Body page press "Use a photo of a face", pick a photo (or take one, on a phone), and drag the dots onto the eyes, nose, mouth, chin and the edges of the face. Straight on and in even light works best. On the PC you can also drop the photo on the window. Only a small cut-out of the face is kept, on this device; friends online see the usual face. Ask people first.
+Under **My teams** you can change all ten players and the goalie, the jersey and the logo. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
+
+## Two players on one PC
+**Two players on this PC** in the main menu. You need two gamepads, or one gamepad and the keyboard. Pick who uses what, and whether you're against each other or on the same team. Hitting and the rink are the ones you last picked for a quick game.
+
+## Playing online
+Up to ten people, each on their own phone or PC. Everybody needs the same version of the game.
+1. One picks **Play with friends > Start a game for friends**.
+2. On the same Wi-Fi (or on that phone's hotspot) the others pick **Play with friends** and find it under **Games on your Wi-Fi**. Not on the same Wi-Fi: send them the code shown, they type it in and press **Join**.
+3. Everybody can change sides. The one who started it can move anyone by pressing their name, or pick how people are split under **Playing**, and presses **Start** when all are in.
+
+The one who started it picks their team, and the first person on the other side picks the other one. Teams you made yourself come along when you join.
+
+It plays like a game on your own. Pausing stops it for everybody, and anyone can carry on or skip a replay. If somebody leaves, the computer has their player and they can come back for the next game. Type your name at the top of the **Play with friends** page.
+
+If the game isn't in the list, type the address shown on the first one's screen (like `192.168.1.50`). Phones and PCs mix.
+
+If the code doesn't work: turn off any VPN, or both use Tailscale and type the address instead of the code. If Windows asks about the firewall, allow private networks.
+
+## Changing things
+- Teams and players: `data/teams.json`. Rules and penalties: `data/rules.json`. Computer players: `data/ai.json`. Online: `data/online.json`. Season: `data/season.json`. Goal celebrations: `data/celebrations.json`. Both PCs need the same files to play together.
+- Colours, light and crowd size: `data/looks.json`.
+- Brooms, shoes and helmets: `data/gear.json`. Creator limits and colours: `data/creator.json`.
+- Every number: `data/balance.json`. How each shooter misses: `data/shooters.json`. All text: `data/text.json`. Sounds: replace a `.wav` in `assets/sounds` with the same name.
+
+## For building
+- Tests: `tests/run.sh` (Git Bash, about a minute). Pictures: see the top of `tests/capture.gd` and `tests/moves.gd`.
+- Build: `.\build.ps1` makes the exe and both APKs. `.\build.ps1 -Install` also puts the normal APK on a phone connected by USB.
+- `python tools/gen_arena_art.py` (ice, signs), `python tools/gen_look.py` (textures) and `python tools/gen_sounds.py` remake those files. Bodies, gear and the building: `tools/blender/README.md`.
+- Music: `tools/gen_music.py` makes takes (needs the StableAudio project), `tools/finish_music.py` trims and levels the chosen ones.
+- After changing the player models, run `tools/smooth_backs.gd` again (see the top of the file), or names and numbers wrinkle.
+- Who made what: `CREDITS.md`.
+- `sim/` is the game with no graphics; `view/` shows it.
+
+## About
+A hobby project, made with [Godot](https://godotengine.org). All teams, players, sponsors and brands in the game are made up; a name that matches a real person is a coincidence. Who made what: [CREDITS.md](CREDITS.md). Found a bug? Open an issue.

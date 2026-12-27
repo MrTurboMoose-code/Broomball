@@ -1,0 +1,14 @@
+{
+  "_about": "Online play. The helper (noray) only introduces the two PCs, or passes the traffic along if they can't reach each other. This is its makers' free public copy, meant for testing, with no promise it stays up.",
+  "helper": "tomfol.io",
+  "helper_port": 8890,
+  "helper_udp": 8809,
+  "port": 24680,
+  "_near": "Games on the same Wi-Fi find each other through this port",
+  "near_port": 24681,
+  "_most": "The most people in one game, the host included. Five a side is all there is room for",
+  "most": 10,
+  "_timing": "Ticks are 1/60 of a second. State goes out every so many ticks; the guest aims for its presses to arrive this many ticks early",
+  "state_every": 3,
+  "early": 3
+}

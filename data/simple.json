@@ -1,0 +1,18 @@
+{
+  "_about": "Simple controls (Settings). What the game does for you. Seconds and metres.",
+  "_jump": "Jumps for or knocks down a high ball. again: not more often than this",
+  "jump_again": 0.4,
+  "_poke": "Pokes at the ball once somebody else's ball has been in reach this long, and then not again for a while",
+  "poke_after": 0.22,
+  "poke_again": 1.1,
+  "_switch": "Gives you a teammate who's this much closer to the ball, once that's been so for a moment. Never while you're busy hitting or diving",
+  "switch_closer": 3.0,
+  "switch_after": 0.35,
+  "switch_again": 1.6,
+  "_side": "Puts the ball on the side away from an opponent this close, and leaves it there for at least this long",
+  "side_from": 2.4,
+  "side_again": 0.5,
+  "_shield": "Shields the ball from an opponent this close while the stick is let go or hardly pushed",
+  "shield_from": 1.7,
+  "shield_stick": 0.35
+}

@@ -1,0 +1,40 @@
+{
+  "_about": "What happens around a goal: the netting, the red lamp and horn, and the replay.",
+
+  "_netting": "give: metres the netting bulges per metre a second of the ball. least, most: in metres. swing: seconds for one swing out and back. calm: how fast it settles. tight: higher = a smaller bulge. tremble: metres it shivers all over",
+  "netting": {"give": 0.017, "least": 0.05, "most": 0.36, "swing": 0.46, "calm": 5.5, "tight": 9.0, "tremble": 0.02},
+
+  "_lamp": "seconds it goes. beats: flashes a second (keep it under 3: faster can make some people ill). bright: how red everything near it gets",
+  "lamp": {"seconds": 5.0, "beats": 1.7, "bright": 3.5},
+
+  "_horn": "How loud, 0 to 1. demo: the same behind the menu",
+  "horn": {"loud": 1.0, "demo": 0.15},
+
+  "_hats": "A hat trick: hats thrown on the ice. many: how many (fewer on lower picture settings). wait: seconds after the goal until the first. over: seconds they're thrown over. spread: metres round the scorer. hold: how much longer the celebration goes on",
+  "hats": {"many": 130, "wait": 1.0, "over": 2.6, "spread": 10.0, "hold": 3.0,
+    "colours": ["#c3282d", "#1f3f7a", "#22242a", "#e8e6df", "#2f6b3a", "#e0a020", "#6d2f86", "#7a7f88", "#d9692b", "#2b8fb0", "#8a1f3a", "#4a4f57"], "cowboy": ["#6b4526", "#2a211c", "#cdb48a", "#8a5a33"]},
+
+  "_net_first": "The camera shows the net and the lamp for this long before it goes to the scorer (seconds)",
+  "net_first": 1.2,
+
+  "_save_replay": "Saves. At the next whistle the best one since the last whistle is shown, from one angle. lead, tail: seconds kept before and after it. oldest: not if it's longer ago than this (seconds). fades: how much a save counts for less with every second, so a newer one wins. wide: how much the camera takes in (degrees). Cameras: keeper (in front of the goalie), low (at ice level beside the crease), behind (through the back of the net). The rest is the same as for goals, counted from the save",
+  "save_replay": {"lead": 1.7, "tail": 1.0, "oldest": 30.0, "fades": 0.02, "wide": 46.0, "angles": [
+    {"cam": "keeper", "from": -1.0, "to": 0.85, "pace": 0.9, "slow": -0.25, "slow_pace": 0.42},
+    {"cam": "low", "from": -1.0, "to": 0.85, "pace": 0.9, "slow": -0.25, "slow_pace": 0.42},
+    {"cam": "behind", "from": -1.0, "to": 0.80, "pace": 0.9, "slow": -0.25, "slow_pace": 0.42}]},
+
+  "_best_plays": "Best plays at half time and after the game. half, game: how many. lead, tail: seconds kept before and after. half_from: they start when the half-time break has this many seconds left. most_others: how many saves and how many hits are kept (goals always are). apart: a save or a hit this close to a better play (seconds) is left out. hit_from: how hard a hit has to be, 0 to 1. worth + power x how good it was = its score; big_goal: tied it or went ahead, winner: the winning goal, late: in the last late_seconds of the game clock. goal: one of these sets of angles per goal, like replays below. hit_pace: how fast a hit is shown",
+  "best_plays": {"half": 3, "game": 5, "lead": 3.0, "tail": 1.1, "half_from": 4.2, "most_others": 5, "apart": 5.0, "hit_from": 0.8,
+    "worth": {"goal": 3.0, "save": 0.6, "hit": 0.0}, "power": {"goal": 0.0, "save": 1.0, "hit": 1.5}, "big_goal": 0.8, "winner": 1.5, "late": 0.8, "late_seconds": 180, "hit_pace": 0.6,
+    "goal": [
+      [{"cam": "stands", "from": -2.0, "to": 0.4, "pace": 1.0}, {"cam": "inside", "from": -0.7, "to": 0.5, "pace": 0.7, "slow": -0.3, "slow_pace": 0.45}],
+      [{"cam": "chase", "from": -2.0, "to": 0.4, "pace": 1.0}, {"cam": "post", "from": -0.7, "to": 0.5, "pace": 0.7, "slow": -0.3, "slow_pace": 0.45}],
+      [{"cam": "side", "from": -2.0, "to": 0.4, "pace": 1.0}, {"cam": "above", "from": -0.7, "to": 0.5, "pace": 0.7, "slow": -0.3, "slow_pace": 0.45}]]},
+
+  "_replays": "One of these sets is picked for each goal, and its angles are shown one after the other. from, to: seconds from the ball going in (- is before). slow: from this moment on it plays at slow_pace. pace: 1 = real speed. Cameras: side (low beside the play), over (over the net looking out), chase (behind the ball), above (straight above the goal), inside (through the back of the net), post (beside the post, at ice height), stands (wide, like the TV camera)",
+  "replays": [
+    [{"cam": "stands", "from": -2.6, "to": 0.6, "pace": 1.0}, {"cam": "inside", "from": -0.9, "to": 0.5, "pace": 0.6, "slow": -0.35, "slow_pace": 0.4}, {"cam": "above", "from": -0.7, "to": 0.6, "pace": 0.6, "slow": -0.3, "slow_pace": 0.45}],
+    [{"cam": "chase", "from": -2.4, "to": 0.6, "pace": 0.95}, {"cam": "post", "from": -0.9, "to": 0.6, "pace": 0.6, "slow": -0.35, "slow_pace": 0.4}, {"cam": "over", "from": -1.3, "to": 0.6, "pace": 0.7, "slow": -0.3, "slow_pace": 0.45}],
+    [{"cam": "side", "from": -2.6, "to": 0.6, "pace": 1.0}, {"cam": "above", "from": -0.7, "to": 0.5, "pace": 0.6, "slow": -0.3, "slow_pace": 0.45}, {"cam": "inside", "from": -0.9, "to": 0.6, "pace": 0.6, "slow": -0.35, "slow_pace": 0.4}]
+  ]
+}

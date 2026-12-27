@@ -1,0 +1,14 @@
+# Copyrighted source PDFs and their extracted text: kept locally, never published
+research/downloads/
+research/text/
+.godot/
+builds/
+shots/
+__pycache__/
+# Blender add-on, downloads and test renders for tools/blender (see its README)
+tools/blender/home/
+tools/blender/downloads/
+tools/blender/out/
+
+# Your own photos: never in git, never in a build
+myassets/

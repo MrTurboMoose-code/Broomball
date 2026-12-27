@@ -1,0 +1,51 @@
+extends SceneTree
+## The pause screen fits, with every button on it, whatever is being used to play. tests/g.sh pause.gd (or --headless)
+var main: Node3D
+var fails := 0
+func _initialize() -> void:
+	main = (load("res://view/main.tscn") as PackedScene).instantiate(); root.add_child(main); _go.call_deferred()
+func fits(what: String) -> void:
+	for k in 4: await process_frame
+	var page: Rect2 = main.hud.pause.get_global_rect().grow(-8); var n := 0
+	for c: Control in main.hud.pause.find_children("*", "Control", true, false):
+		if (c is Label or c is Button) and c.is_visible_in_tree():
+			n += 1
+			if not page.encloses(c.get_global_rect()): fails += 1; print("FAIL  %s: off the screen: %s" % [what, c.text])
+	if n < 20: fails += 1; print("FAIL  %s: only %d things on the page" % [what, n])
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://shots/pause_%s.png" % what)
+func hold(what: Array, down: bool) -> void:
+	var e: InputEvent
+	if what[1] == 0:
+		e = InputEventMouseButton.new(); e.button_index = what[0]; e.position = Vector2(500, 300)
+	else:
+		e = InputEventKey.new(); e.physical_keycode = what[1]; e.keycode = what[1]
+	e.pressed = down
+	Input.parse_input_event(e)
+func _go() -> void:
+	main.save_settings = false
+	for k in 5: await process_frame
+	for mode: String in ["game", "practice"]:
+		if mode == "game": main.begin(main.rules.duplicate(), main.teams[4], main.teams[6], [0], "medium", 5)
+		else: main.start_practice()
+		for k in 20: await physics_frame
+		for pad: bool in [false, true]:
+			main.controls.using_pad = pad; main.hud.show_controls(pad)
+			main.hud.toggle_pause(); await fits("%s_%s" % [mode, "pad" if pad else "keys"]); main.hud.toggle_pause()
+	# a shot, pass or flip that was being held when the game stopped doesn't go by itself afterwards
+	main.controls.using_pad = false
+	for held: Array in [[MOUSE_BUTTON_LEFT, 0], [MOUSE_BUTTON_RIGHT, 0], [0, KEY_SPACE]]:
+		for stop: bool in [true, false]:
+			hold(held, true)
+			for k in 30: await physics_frame
+			if stop: main.hud.toggle_pause()
+			for k in 5: await process_frame
+			var c: Controls = main.controls
+			hold(held, false)
+			for k in 3: await process_frame
+			if stop: main.hud.toggle_pause()
+			else: c._prev = {}                                       # (the game has read it by now)
+			var went := c._lmb > 0.0 or float(c._hold.get("pass", 0.0)) > 0.0 or float(c._hold.get("flip", 0.0)) > 0.0
+			if stop and went: fails += 1; print("FAIL  still held after the pause: ", held)
+			for k in 10: await physics_frame
+	print("PAUSE: ", "ALL PASSED" if fails == 0 else "%d FAILED" % fails); quit(int(fails > 0))

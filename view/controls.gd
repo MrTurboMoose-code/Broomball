@@ -1,0 +1,276 @@
+class_name Controls
+extends RefCounted
+## Turns gamepad, keyboard and mouse into a SimInput.
+
+const OVER_WAIT := 0.35          # how long a full flip can be held before it starts going too high
+const OVER_TIME := 0.6
+
+var only := ""                    # two people on one PC: "keys" or "pad", and this one listens to nothing else
+var side_on := false             # the camera is beside the rink, so up on the stick is across the ice
+var had := -1                    # who they were playing a moment ago
+var touch: Touch                 # a phone's stick and buttons, or null
+var using_pad := false
+var pad := 0
+var mouse_blocked := false       # mouse is over the slider panel
+var easy: Easy                  # simple controls, or null
+var side_pref := 1.0             # +1 = the ball on your forehand, -1 = on your backhand
+
+var _prev := {}
+var _hold := {}
+var _back := false
+var _back_gone := 9.0
+var _rs_ready := true
+var _lmb := 0.0
+var _eaten := {"pass": false, "flip": false, "kick": false}      # held presses that already did something else
+
+
+var _way := Vector2.ZERO                 # the stick or the keys as they are: right and down
+var _went := false                       # some button went down this tick
+
+
+## On a face-off it counts when a button goes down, not when it comes up again, and that press is then used up.
+func draw_press(i: SimInput) -> void:
+	i.wrist = false; i.windup = false; i.release_shot = false; i.pass_power = -1.0; i.flip_power = -1.0
+	i.kick = false; i.poke = false; i.swap = false; i.knee = false; i.dive = false
+	if not _went:
+		return
+	i.pass_power = 0.0
+	forget()
+	_lmb = -99.0
+
+
+## In a fight any shot, pass or scoop button is a punch the moment it goes down. Down, or the shield or dive button, is a duck; to a side is a dodge.
+func fight_press(i: SimInput) -> void:
+	var to := _way
+	i.wrist = _went or i.wrist
+	i.shield = i.shield or to.y > 0.55 or _key(KEY_F) or _btn(JOY_BUTTON_B) or _finger("duck")
+	i.poke = _pressed("fight_side", absf(to.x) > 0.6 and to.y < 0.55 or _finger("dodge"))
+	i.windup = false; i.release_shot = false; i.pass_power = -1.0; i.flip_power = -1.0; i.kick = false; i.knee = false; i.dive = false
+	i.swap = false; i.change = false; i.pull = false; i.tactic = false; i.move = Vector2.ZERO; i.sprint = false
+	forget()
+	_lmb = -99.0 if _mouse(MOUSE_BUTTON_LEFT) or _finger("shoot") else 0.0
+
+
+## The game stopped with something held down: that shot or pass is off, or it would go by itself when the game goes on.
+func forget() -> void:
+	_lmb = 0.0
+	_hold.clear()
+	_back = false
+	_eaten = {"pass": true, "flip": true, "kick": true}
+
+
+func note_event(e: InputEvent) -> void:
+	if only != "":
+		using_pad = only == "pad"
+		return
+	if e is InputEventJoypadButton:
+		using_pad = true
+		pad = e.device
+	elif e is InputEventJoypadMotion and absf(e.axis_value) > 0.5:
+		using_pad = true
+		pad = e.device
+	elif e is InputEventKey or e is InputEventMouseButton:
+		using_pad = false
+
+
+func _axis(a: int) -> float:
+	return 0.0 if only == "keys" else Input.get_joy_axis(pad, a)
+
+
+func _btn(b: int) -> bool:
+	return only != "keys" and Input.is_joy_button_pressed(pad, b)
+
+
+func _key(k: int) -> bool:
+	return only != "pad" and Input.is_physical_key_pressed(k)
+
+
+## Fingers are playing, and nothing else is.
+func by_touch() -> bool:
+	return touch != null and touch.on and only != "pad"
+
+
+func _finger(id: String) -> bool:
+	return by_touch() and touch.is_down(id)
+
+
+func _mouse(b: int) -> bool:
+	return not by_touch() and only != "pad" and Input.is_mouse_button_pressed(b)
+
+
+func _stick(ax: int, ay: int) -> Vector2:
+	var v := Vector2(_axis(ax), _axis(ay))
+	var l := v.length()
+	if l < 0.2:
+		return Vector2.ZERO
+	return v / l * clampf((l - 0.2) / 0.75, 0.0, 1.0)
+
+
+## True only on the tick it goes down.
+func _pressed(id: String, down: bool) -> bool:
+	var was: bool = _prev.get(id, false)
+	_prev[id] = down
+	return down and not was
+
+
+## -1 until let go, then 0..1 for how long it was held. over: held on well past full, it creeps up to 1.25.
+func _held(id: String, down: bool, full: float, dt: float, over := false) -> float:
+	var h: float = _hold.get(id, 0.0)
+	if down:
+		_hold[id] = h + dt
+		return -1.0
+	_hold[id] = 0.0
+	return _full(h, full, over) if h > 0.0 else -1.0
+
+
+func _full(h: float, full: float, over: bool) -> float:
+	var more := clampf((h - 0.08 - full - OVER_WAIT) / OVER_TIME, 0.0, 1.0) * 0.25 if over else 0.0
+	return clampf((h - 0.08) / full, 0.0, 1.0) + more
+
+
+## hand: +1 if the player shoots right, -1 left. flip: +1 when you attack away from the camera's usual end, -1 when it's turned round. has: you have the ball (or it's a loose one at your feet).
+func read(dt: float, mouse_point: Vector3, flip := 1.0, has := true, game := false, hand := 1.0) -> SimInput:
+	var i := SimInput.new()
+	var key := _key as Callable
+	var btn := _btn as Callable
+	var ls := _stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+	var kb := Vector2(float(key.call(KEY_D)) - float(key.call(KEY_A)), float(key.call(KEY_W)) - float(key.call(KEY_S)))
+	if by_touch():
+		ls = touch.stick
+	_way = ls if ls != Vector2.ZERO else Vector2(kb.x, -kb.y)
+	if ls != Vector2.ZERO:
+		i.move = Vector2(-ls.y, ls.x)
+	else:
+		i.move = Vector2(kb.y, kb.x).limit_length(1.0)
+	if side_on:
+		i.move = Vector2(i.move.y, -i.move.x)
+	i.move *= flip
+	i.aim = i.move
+	i.sprint = key.call(KEY_SHIFT) or btn.call(JOY_BUTTON_LEFT_SHOULDER) or by_touch() and touch.sprint
+	i.shield = key.call(KEY_CTRL) or _axis(JOY_AXIS_TRIGGER_LEFT) > 0.35 or _finger("shield")
+	i.kick = _pressed("kick", key.call(KEY_E) or btn.call(JOY_BUTTON_A))
+	i.dive = _pressed("dive", key.call(KEY_F) or btn.call(JOY_BUTTON_B) or _finger("dive"))
+	i.knee = key.call(KEY_C) or (i.shield and btn.call(JOY_BUTTON_X))
+	if by_touch():
+		_kick_button(i, dt, has)
+	var rmb := _mouse(MOUSE_BUTTON_RIGHT) and not mouse_blocked
+	var pass_down: bool = rmb or _axis(JOY_AXIS_TRIGGER_RIGHT) > 0.35 or _finger("pass")
+	var flip_down: bool = key.call(KEY_SPACE) or btn.call(JOY_BUTTON_RIGHT_SHOULDER) or _finger("flip")
+	if _pressed("pass_edge", pass_down) and game and not has:       # no ball: change player
+		i.swap = true
+		_eaten.pass = true
+	if _pressed("switch", key.call(KEY_X) or btn.call(JOY_BUTTON_LEFT_STICK) or _finger("switch")) and game:      # always changes, even with a loose ball at your feet
+		i.swap = true
+	if _pressed("flip_edge", flip_down) and not has:                # no ball: poke at it
+		i.poke = true
+		_eaten.flip = true
+	i.pass_power = _held("pass", pass_down and not _eaten.pass, 0.45, dt)
+	i.flip_power = _held("flip", flip_down and not _eaten.flip, 0.6, dt, true)
+	_eaten.pass = _eaten.pass and pass_down
+	_eaten.flip = _eaten.flip and flip_down
+	if _pressed("swap", key.call(KEY_Q) or _finger("side")):
+		side_pref = -side_pref
+	if _pressed("change", key.call(KEY_L) or btn.call(JOY_BUTTON_Y) or _finger("change")) and game:
+		i.change = true
+	if _pressed("pull", key.call(KEY_G) or btn.call(JOY_BUTTON_BACK) or _finger("pull")) and game:
+		i.pull = true
+	if _pressed("tactic", key.call(KEY_V) or btn.call(JOY_BUTTON_DPAD_DOWN) or _finger("defence")) and game:
+		i.tactic = true
+	_right_stick(i, dt, hand)
+	_went = _pressed("draw_pass", pass_down) or i.wrist or i.kick
+	_went = _pressed("draw_flip", flip_down) or _went
+	_went = _pressed("draw_shot", _mouse(MOUSE_BUTTON_LEFT) and not mouse_blocked or _finger("shoot")) or _went
+	_mouse_shot(i, dt)
+	i.side = side_pref * hand
+	if by_touch():
+		if touch.skip:
+			i.wrist = true
+			touch.skip = false
+		touch.fill("shoot", clampf((_lmb - 0.13) / 0.45, 0.0, 1.0))
+		touch.fill("pass", clampf((float(_hold.get("pass", 0.0)) - 0.08) / 0.45, 0.0, 1.0))
+		touch.fill("flip", _full(float(_hold.get("flip", 0.0)), 0.6, true))
+		if touch.aiming and not side_on and (i.wrist or i.windup or i.release_shot):      # dragged while shooting: a spot in the net
+			i.has_point = true
+			i.point = Vector3(Rink.GOAL_X * flip, clampf(0.55 - touch.drag.y * 0.7, 0.1, 1.35), touch.drag.x * 0.95 * flip)
+			if i.release_shot or i.wrist:
+				touch.aiming = false
+	elif not using_pad:
+		i.has_point = true
+		i.point = mouse_point
+	return i
+
+
+## A phone's Kick button: a tap is a kick pass. Held, it's the hand-pass trick shot, and letting go sweeps it. Without the ball it jumps at once.
+func _kick_button(i: SimInput, dt: float, has: bool) -> void:
+	var down := _finger("kick")
+	if _pressed("kick_edge", down) and not has:
+		i.kick = true
+		_eaten.kick = true
+	if _eaten.kick:
+		_eaten.kick = down
+		return
+	var h: float = _hold.get("kick", 0.0)
+	_hold.kick = h + dt if down else 0.0
+	if down:
+		i.knee = i.knee or h + dt > float(touch.set_up.hand_pass_after)
+	elif h > 0.0 and h <= float(touch.set_up.hand_pass_after):
+		i.kick = true
+
+
+func _right_stick(i: SimInput, dt: float, hand: float) -> void:
+	var rs := _stick(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+	if rs.y > 0.5:
+		_back = true
+		_back_gone = 0.0
+		i.windup = true
+		_rs_ready = true
+		return
+	if _back:
+		_back_gone += dt
+		if rs.y < -0.4:
+			i.release_shot = true
+			_back = false
+			_rs_ready = false
+		elif _back_gone > 0.22:
+			_back = false            # let go without swinging: cancelled
+		else:
+			i.windup = true
+		return
+	if rs.y < -0.6 and _rs_ready:
+		i.wrist = true
+		_rs_ready = false
+	elif rs.length() < 0.3:
+		_rs_ready = true
+	if absf(rs.x) > 0.45 and absf(rs.y) < 0.5:
+		side_pref = signf(rs.x) * hand
+
+
+func _mouse_shot(i: SimInput, dt: float) -> void:
+	var down := _mouse(MOUSE_BUTTON_LEFT) or _finger("shoot")
+	if down and (_lmb > 0.0 or not mouse_blocked):
+		_lmb += dt
+		if _lmb > 0.13:
+			i.windup = true
+	elif _lmb > 0.0:
+		if _lmb > 0.13:
+			i.release_shot = true
+		else:
+			i.wrist = true
+		_lmb = 0.0
+	else:
+		_lmb = 0.0
+
+
+func new_ball() -> bool:
+	return _pressed("new", _key(KEY_R) or _finger("new") or _btn(JOY_BUTTON_BACK))
+
+
+func high_ball() -> bool:
+	return _pressed("high", _key(KEY_T) or _finger("high") or _btn(JOY_BUTTON_DPAD_UP))
+
+
+func rumble(weak: float, strong: float, time: float) -> void:
+	if using_pad:
+		Input.start_joy_vibration(pad, weak, strong, time)
+	elif by_touch():
+		Input.vibrate_handheld(int(time * float(touch.set_up.buzz) * 1000.0), clampf(maxf(weak, strong), 0.1, 1.0))

@@ -1,0 +1,30 @@
+{
+  "_about": "Brooms, shoes and helmets. The names are made up, no real brands (playtest, R35). does: how the thing changes its player, 1 = no change. share: how common it is among the made-up teams.",
+  "_does": "speed, accel (getting going), grip (turning), brake, shot (how hard), aim, control (ball stays close), solid (harder to knock down)",
+  "_size": "What height (cm) and weight (kg) do. Each number is a power: 0.5 means someone 10% heavier than usual gets about 5% more of it, minus means less",
+  "size": {"height": 178, "weight": 82, "by_weight": {"solid": 0.5, "hit": 0.5, "accel": -0.2}, "by_height": {"reach": 0.5}, "shortest": 150, "tallest": 205, "lightest": 48, "heaviest": 130},
+  "_broom": "Real brooms come 46 and 52 inches long over all (1.17 and 1.32 m; the rules allow 1.35). Shorter people get the short one, taller ones the long one, from and to these heights in cm. hands: how far apart people hold them, in metres, from and to. one_hand_from: how fast somebody runs (m/s) before one hand comes off, for the first and the last person to do it. rest_on_one: share of people who stand with one hand on it when the ball is far away. reach_from: a ball further than this (m) is reached for with one long arm. reach_run: the same at a run",
+  "broom": {"short": 1.17, "long": 1.32, "from": 166, "to": 194, "hands": [0.28, 0.40], "one_hand_from": [3.4, 6.2], "rest_on_one": 0.4, "reach_from": 1.22, "reach_run": 0.92},
+  "head": {
+    "wedge": {"name": "Wedge", "about": "Wide and flat. Easiest to keep the ball on.", "share": 5, "does": {"control": 1.08, "shot": 0.985}},
+    "teardrop": {"name": "Teardrop", "about": "Rounded and heavy at the bottom. Hits hardest.", "share": 4, "does": {"shot": 1.03, "aim": 0.95}},
+    "angled": {"name": "Angled", "about": "Cut on a slant to lie flat on the ice. Most accurate.", "share": 3, "does": {"aim": 1.08, "control": 0.96}}
+  },
+  "shaft": {
+    "wood": {"name": "Wood", "about": "The classic. Heavy, so it hits hard and slows you a little.", "share": 1, "does": {"shot": 1.02, "speed": 0.99}},
+    "aluminum": {"name": "Aluminum", "about": "Eight-sided and tough. No strong or weak points.", "share": 6, "does": {}},
+    "carbon": {"name": "Carbon", "about": "Very light. Quick hands, a bit less behind the shot.", "share": 3, "does": {"control": 1.05, "shot": 0.98}}
+  },
+  "shoes": {
+    "gripper": {"name": "Napper Gripper", "trim": "#b9bcc1", "about": "Canvas, with a shiny toe cap and a zigzag sole. Turns best, a touch slower.", "share": 4, "does": {"grip": 1.09, "accel": 1.03, "speed": 0.985}},
+    "flatfoot": {"name": "Haggan H-8", "trim": "#d8dade", "sole": "#dccb96", "about": "Soft gum sole with big flat blocks. Stops and starts best.", "share": 3, "does": {"brake": 1.10, "accel": 1.05, "speed": 0.985}},
+    "hightop": {"name": "Fakacia Snark", "trim": "#c3202a", "about": "Tall, stiff and padded. Hard to knock over, slower to get going.", "share": 2, "does": {"solid": 1.07, "accel": 0.95}},
+    "featherlight": {"name": "Fakacia Blizzen", "trim": "#d3d6da", "about": "Low and light. Fastest in a straight line, slides more in turns.", "share": 3, "does": {"speed": 1.015, "grip": 0.93}}
+  },
+  "face": {
+    "visor": {"name": "Visor", "share": 65},
+    "none": {"name": "Helmet only", "share": 25},
+    "shield": {"name": "Full shield", "share": 5},
+    "cage": {"name": "Cage", "share": 5}
+  }
+}

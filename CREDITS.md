@@ -1,0 +1,16 @@
+# Credits
+
+Everything here is free to use in a game, including a sold one. Made for this game unless listed.
+
+| What | From | Licence |
+|---|---|---|
+| Bodies, skin, eyes, hair, shoes and crowd clothes | MakeHuman / MPFB system assets (Joel Palmius, Jonas Hauquier, Data Collection AB) | CC0 |
+| Cloth, rubber, wood, concrete, steel and plastic textures | ambientCG (Fabric030, Fabric061, Rubber004, WoodFloor043, Concrete034, CorrugatedSteel005, Plastic010) | CC0 |
+| Barlow Condensed font | Jeremy Tribby | SIL Open Font License (`assets/fonts/OFL_Barlow.txt`) |
+| Graduate font (numbers, logo letters) | Eduardo Tunni | SIL Open Font License (`assets/fonts/OFL_Graduate.txt`) |
+| Lobster font (signs) | Impallari Type | SIL Open Font License (`assets/fonts/OFL_Lobster.txt`) |
+| Arena music | Made for this game on this PC with Stable Audio 3 small-music (Stability AI) | Stability AI Community License: what you make is yours. Free under US$1M a year, but register at stability.ai/community-license before ever selling the game |
+
+Jerseys, helmets, cages, brooms, the ball, nets, the rink building, signs, banners, team crests and sounds are original, made by the scripts in `tools/`.
+The Canadian flag is drawn from its public outline. All team names, people and sponsors are made up.
+Photos of real broomball were only looked at for reference; none are in the game.

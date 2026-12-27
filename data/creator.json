@@ -1,0 +1,21 @@
+{
+  "_about": "Numbers and colours for making your own players and teams.",
+  "_budget": "The six ratings (1 to 5 each) can't add up to more than this. The best made-up players have about 21",
+  "budget": 21.0,
+  "most_players": 30,
+  "most_teams": 20,
+  "_send": "How many of your own players and teams a friend gets to see online",
+  "send_players": 30,
+  "send_teams": 20,
+  "colours": ["#f4f4f0", "#b9bec6", "#6d7480", "#33373f", "#0f1014", "#7a4a26", "#b98546", "#e8cf9a", "#f3c623", "#f08a1a", "#e2542a", "#c3202a",
+    "#7c1626", "#e05a96", "#6b3fc4", "#3a2a7c", "#0f2d55", "#2456b8", "#2f8fd8", "#7fc4ff", "#1a9c8b", "#1d6b3a", "#4d8f3a", "#aef25b"],
+  "skins": {"m": 4, "f": 3},
+  "hairs": 5,
+  "signs": 16,
+  "badges": 8,
+  "stripes": 6,
+  "_random": "New players start from these averages, give or take spread. The job numbers are added on top",
+  "random": {"base": 3.15, "second_line": 2.85, "spread": 0.7,
+    "C": {"control": 0.7, "speed": 0.3, "aim": 0.2, "shot": -0.2}, "LW": {"speed": 0.8, "control": 0.4, "shot": -0.2, "check": -0.2}, "RW": {"speed": 0.6, "control": 0.4, "aim": 0.3, "check": -0.2},
+    "LD": {"defend": 0.6, "check": 0.4, "shot": 0.7, "speed": -0.5, "control": -0.4}, "RD": {"defend": 0.5, "check": 0.3, "shot": 0.9, "speed": -0.5, "control": -0.4}, "G": {}}
+}

@@ -1,0 +1,325 @@
+# Patch notes
+
+## 0.34.0 (2026-12-26)
+- With the ball in deep, your defenders come up to the blue line and get open for a pass, and the camera moves back a little so you can see them.
+- Lose the ball in their end and the nearest teammate goes right at it, with a second one helping.
+- Win a face-off in your own end and the ball no longer ends up at your own goalie. Shooting back toward your own end goes up the boards instead.
+- Every overtime is 3 on 3, not only the first.
+- The other team comes and takes the ball if you just stand there with it. Before, one could stand behind you for a minute.
+- Fixed: players could get stuck behind a net on their way round it.
+- Players in the penalty box and on the bench rest their hands on their legs.
+- Referees no longer walk through the handshake.
+- New shoe names.
+- Everybody in an online game needs this version.
+
+## 0.33.0 (2026-12-26)
+- The defence holds the red line. They wait there instead of backing off, and one steps up to keep the ball in when a teammate has his back.
+- With the ball in deep, one defender comes in to help the attack while the other one stays back.
+- Forwards turn round and run back as soon as the ball is lost, through the middle.
+- A team protecting a lead plays it safer.
+- Easy, Medium and Hard do more of all this in that order. Easy is about as easy as it was.
+- Everybody in an online game needs this version.
+
+## 0.32.0 (2026-12-26)
+- The broom is really on the ball when somebody takes a pass, picks up a loose ball or pokes one away. Players see it coming and turn their shoulders for a ball beside or behind them.
+- While you wind up for a big shot the ball rolls along with you, instead of being tapped by nobody.
+- Feet go past each other on sideways steps, wrists and ankles don't bend too far, and hands stay on the broom.
+- Names and numbers on jerseys are the same size on everybody, and they crease with the cloth.
+- No more dark dot on the hip of the light-blue and purple jerseys.
+- Big players are bigger all over, belly first, instead of wide at the bottom of the jersey.
+- Everybody in an online game needs this version.
+
+## 0.31.0 (2026-12-26)
+- Diving at somebody with the ball: fewer tripping penalties, and you come up with the ball about one time in four.
+- Everybody in an online game needs this version.
+
+## 0.30.0 (2026-12-26)
+- Fights look like fights: they circle, throw hooks and uppercuts, and rock back when one lands.
+- The last punch is in slow motion, and the loser really goes down. There are four ways, and sometimes the helmet flies off.
+- Fixed: in one of the halves the camera went to the other end of the rink during a fight.
+- Win a face-off in your own end and the ball goes to a teammate by the boards, not back at your own net.
+- Players fall, trip and stumble in different ways: feet out from under them, onto their knees, spun round, or right off the ice after a big hit.
+- Diving at somebody with the ball isn't a sure thing any more, and it knocks the ball loose instead of taking it.
+- Everybody in an online game needs this version.
+
+## 0.29.0 (2026-12-26)
+- Goalies are harder to beat from right in front. After a save they go for the rebound, hold on to more, or kick it out hard. Mashing Shoot gives late, weak swings.
+- Easy, Medium and Hard goalies are really different now, close up too.
+- Defenders clear people out from in front of their net. They knock your broom away, hit you, or hit the ball out of there. You can do it too: poke at a broom, or press Shoot at somebody going for a loose ball by your own net.
+- Players give each other a little shove when they're shoulder to shoulder near the ball.
+- Humid and snowy ice are a bit more slippery, and you can slip in a hard turn at a sprint. Not on normal ice.
+- Goalie masks have a throat guard and wild paint: a rattlesnake, a buffalo, a gopher, northern lights and more. Every team has its own. Create > Helmet lets your goalie pick.
+- Everybody in an online game needs this version.
+
+## 0.28.0 (2026-12-26)
+- Two new places to play: an old rink, and a rink on a lake with no glass. Over the boards there is out.
+- Humid ice and snowy ice: both are a lot more slippery.
+- Settings > Where and Ice pick them. They start at "Different every time". In a season every team has its own rink, and the final is in the big arena.
+- Fewer fans at normal games. Semi-finals are busier, and finals are full.
+- The lamps in the big arena look switched on now.
+- Everybody in an online game needs this version.
+
+## 0.27.0 (2026-12-26)
+- Fights! Hit a goalie who has the ball, or hit somebody from behind, and they may drop their broom. Any shot or pass button punches. Down ducks, left and right dodge. On a phone there are three buttons. Both get five minutes. Settings > Fights turns them off.
+- Hit a referee and you're thrown out of the game. If your team does it three times, you lose the game.
+- Everybody in an online game needs this version.
+
+## 0.26.0 (2026-12-26)
+- Fixed: after winning a face-off, Shoot could stay dead for up to two seconds if you kept tapping it.
+- Face-offs show you when to press: the ring on the ice is orange for wait and green for go. On a phone there's one big button instead of three.
+- Shoot from behind your own goal line, near the boards, and the ball goes round along them and up the side. Aim for the side you want.
+- Everybody walks and runs a little differently. When play stops they relax and hold the broom in one hand, also on the way to the penalty box.
+- The ball breaks in five different ways.
+- Phones have a lot less to draw, and there's a new setting: Save battery.
+- Everybody in an online game needs this version.
+
+## 0.25.0 (2026-12-26)
+- You can hit goalies and referees. It's a five-minute major. Settings > Goalie/ref hits turns it off.
+- Hit a goalie who has the ball and there's no penalty, but their whole team is mad at you, and somebody will come and get you back.
+- The full shot and the big swing are harder.
+- Online: the second person in picks the other team on their own device. Teams you made yourself can be used too, whoever made them.
+- Online: the host picks how people are split, like 4 against 1 or 3 against 2.
+- Hat tricks: on a player's third goal the crowd throws their hats on the ice.
+- Goalies wear a real goalie mask. The blocker is on the hand with the broom, the other hand has a plain glove, and the broom covers the gap between the legs.
+- Goalies are more careful with the ball: they only give it to a teammate with room, or hang on to it for the whistle.
+- Fixed: goalies threw the ball out after the whistle had already gone.
+- The goalie takes the blocker off for the handshake.
+- Everybody in an online game needs this version.
+
+## 0.24.0 (2026-12-25)
+- Online: up to ten people in one game, each on their own phone or PC. Everybody picks a side in the lobby, and the computer plays whoever is left.
+- Games on your Wi-Fi stay in the list until they're full, and show how many are in.
+- Type your own name under Play with friends. With three or more people, names show over the players.
+- If somebody leaves, the rest play on. They can come back for the next game.
+- Player names can be up to 40 letters. Long ones are smaller on the jersey.
+
+## 0.23.2 (2026-12-25)
+- Teams use their whole attacking end, from the red line in, not only past the blue line. The defence stands higher, a forward comes back up for a pass when it's stuck in deep, and crowded players send it back out to somebody open.
+
+## 0.23.1 (2026-12-25)
+- Fixed: players shooting at their own net. Clicking to hit or win the ball while chasing somebody back could turn into a full shot at your own goalie. Now you take the ball, or knock it loose.
+- If you have the ball and shoot toward your own net, it goes wide.
+- Computer players don't pass straight at their own net anymore.
+- Icing is called on a penalty kill too, like in the rulebook. Computer teams no longer fire it all the way down when they're short a player.
+- Every replay now has the Skip button in the top right. Clicking anywhere else does nothing.
+
+## 0.23.0 (2026-12-25)
+- Fixed: a ball that hit the back of the net from behind counted as a goal. That's how defenders scooping it out scored on themselves.
+- Defenders turn a hard shot wide instead of helping it in, never tap it over their own line, and don't pass or carry it across the front of their own net.
+- A goal that goes in off a defender goes to the last attacker who touched it, with the celebration and the replay.
+- Best plays: only the Skip button in the top right stops them (or Esc, Start on a gamepad, back on a phone).
+- Fixed: flickering ice behind the glass in the corners.
+
+## 0.22.0 (2026-12-25)
+- Best plays: the best three of the half at half time, the best five after the game. Any button skips them. Settings > Best plays turns them off.
+- Highlights: after a game, press Highlights to watch any goal again (and the best saves and hits), and Keep the ones you like. Kept ones are in the main menu under Highlights.
+- Fixed: the ball could be pushed through the side or back of the net, and that counted as a goal.
+- Goalies stay in their crease. They only come out for a loose ball when nobody from the other team is anywhere near it.
+
+## 0.21.1 (2026-12-25)
+- Goalies stop soft ones: a slow roller or a ball scooped in from far out no longer goes between their legs. They get behind it, drop with their legs shut and keep it.
+- A goalie who has it covered looks around first. If somebody from the other team comes up, they hold on for the whistle. They only throw it out to a teammate nobody can cut off.
+- Fixed: a ball that came down right behind the glass was sometimes never called out, and play went on without a ball.
+
+## 0.21.0 (2026-12-25)
+- Face-offs: press pass once as the ball drops. Hold a direction to choose who gets it, or nothing to send it back to your defence. Your defender no longer passes it straight on because you were still mashing.
+- Fixed: with simple controls on a phone you were always "too early" on face-offs.
+- The penalty box has a door. Players walk in, sit down, and come out through it.
+- Fixed: players shaking in the penalty box and on the ice.
+- Hit somebody near the boards and they go into the boards, then slide down. Nobody lies through the boards any more.
+- Hand pass: pushed all the way across, from the hand to the broom.
+- Swings reach further out from the feet.
+
+## 0.20.0 (2026-12-25)
+- Fixed: players stayed hunched over for the rest of their shift after reaching for the ball once.
+- Runners carry the broom in front and swing it with their stride, and push the ball with one hand at a run.
+- Goalies are far less stiff: they reach, throw their arms out, leap into dives, slide in feet first, and carry on moving after a save.
+- Fixed: empty stands and nobody in the penalty box on Low picture quality. The game also went to Low far too easily and stayed there; it now checks again.
+- Good saves get a short replay at the next whistle. Settings > Replays > "Not of saves" turns only those off.
+
+## 0.19.1 (2026-12-25)
+- Phones: "Take a photo of a face" opens the camera, so you don't need to have a photo ready.
+
+## 0.19.0 (2026-12-25)
+- Phones: simple controls, on by default. Three big buttons, and the rest happens by itself. Turn them off in Settings for all the buttons.
+- Phones, with all the buttons: hold Kick to go down on your knees, let go for a hand pass.
+- Players get up properly: onto one knee, then up. It takes longer, most of all after a big hit.
+- Create a player: use a photo of a face. Pick one, drag the dots, done. The photo stays on your PC or phone, and friends online see the usual face.
+- Phone photos used as a team logo now come out the right way up.
+
+## 0.18.0 (2026-12-25)
+- The ball now hits the goalie you see. Before, it could go through a leg or an arm.
+- Goalies drop to both knees and spread out to block up close, kneel at the post, and use their arms more.
+- Passes go to the teammate you mean far more often, and are about a fifth faster. Teammates come to meet them.
+- Teammates give you room, and fill in for each other: stand in a defender's place and that defender goes up instead.
+- Injuries: a replay of the hit, then two teammates help the player off.
+- Penalties: the ref shows the real hand signal, and the player goes to the box.
+- The ref keeps an arm up until the whistle for a delayed offside, a delayed penalty and possible icing.
+- Fixed: players shook in replays.
+- Fixed: the ref who dropped the ball could stay stuck in that pose until the next whistle.
+
+## 0.17.0 (2026-12-25)
+- The netting gives when the ball hits it, swings back and settles, also in replays. The ball no longer pokes out through the sloping back of the net.
+- Goals: big red lamps flash on the glass behind the net, and a longer, louder horn goes off. The camera shows the net first, then the scorer.
+- Every goal is replayed from three angles, one after the other: from the stands, behind the ball, above, beside the post, over the net or through the back of it. A click skips.
+- Jerseys have a normal round collar with a proper band, instead of a sharp V.
+- In the crease before the ball: carrying the ball in, or being knocked in, no longer costs you the goal. If a goal is called off, you see who it was and a replay. The ring under your player turns red while a goal wouldn't count.
+
+## 0.16.0 (2026-12-25)
+- Games open with the arena, both teams and the face-off, and end with a celebration and the handshake line. Win a final and you lift the cup. Any button skips, and Settings can turn them off.
+- New jerseys: loose, folded, knitted cloth with a flat neck. Captains wear a C, assistants an A.
+- New helmets with vents, a seam and number stickers. Padded gloves in team colours.
+- More sounds: hits and shots no longer sound the same every time, the crowd groans, gasps and claps, and there's a goal horn. You can put in your own (`SOUNDS.md`).
+- Fixed: a goalie's head could vanish into the body after a goal, and a goalie who was pulled still showed in replays.
+- Fixed: on the trick shot from the knees, the broom now really reaches the ball.
+
+## 0.15.0 (2026-12-25)
+- Passes are a good deal quicker. You can't outrun your own pass any more.
+- Medium is easier. Easy and Hard are the same.
+- Players hold the broom the way real players do: top hand over the front of the handle, low hand under it, hands together for a big swing, and one hand when running without the ball or reaching.
+- Brooms are as long as real ones, and taller players use longer ones.
+- Faces, necks and bellies follow a player's weight. Shoulders and arms are slimmer, pants less baggy, and sleeves stand apart from the body.
+- New shoes, shaped like real ones.
+
+## 0.14.0 (2026-12-24)
+- Killing a penalty, you can ice the ball.
+- Pick how your team defends: **Mixed**, **Man on man**, or **The house** (a square in front of your net). In the menus, or during play with **V**, pad down, or a tap beside your lines on a phone. Other teams have their own way. A team that's shorthanded always plays the house.
+- Teammates move to open ice and show for a pass instead of standing and waiting.
+- Stopping or turning back takes a slide, longer the faster you're going. Slow or standing still is as quick as before. If you don't like how much, there's a slider under Tab in practice.
+- Easy is a lot easier, the goalie too. Medium and Hard are the same.
+- New dives: they push off, stretch, land, slide and get up over a knee. Six kinds, and they lie on the ice instead of over it.
+- The broom no longer jumps from one place to another, and players don't flail after being moved to a face-off.
+- No more black corners and ends: stands and fans go round the corners, with a floor, an ice machine and other rink things behind the boards.
+
+## 0.13.0 (2026-12-24)
+- On the same Wi-Fi, your friend's game shows up in a list under **Play with a friend online**. No code or address to type.
+- Letting go of a shot, pass or flip while the game is paused no longer fires it when you carry on.
+- A third person who tries to join is told the game already has two players. A friend who dropped out can get straight back in.
+- The team pickers can't put a team against itself any more.
+- The addresses for a friend leave out the ones that never work, and phone hotspots are in.
+- The main menu fits the screen again. Left-handed players are fully in the picture when you choose their broom.
+- On a phone, one press of back on the main menu no longer closes the game: it asks for a second one.
+- On short, wide phones the penalty and goal banner stays clear of the buttons.
+- The backup phone version doesn't draw dark pants as solid black in the creator.
+
+## 0.12.1 (2026-12-24)
+- Faces are alive: people blink, their eyes go to the ball before their head does, they grit their teeth on a big shot or a hit, pant when they're tired, smile after a goal and look upset after one against.
+- Not everybody has the same face any more. Softer eyebrows, eyelashes, calmer eyes, and short hair under the helmet.
+
+## 0.12.0 (2026-12-24)
+- Broomball for Android phones: `Broomball.apk`. Everything from the PC game, except two people on one device.
+- A stick under your left thumb: push past the ring to sprint. Buttons under your right thumb change their names with what you can do.
+- Tap Shoot for a wrist shot, hold it for a big swing, slide your thumb to aim inside the net.
+- Tap your lines to send the next one on. The button to take the goalie off comes up when you're behind near the end.
+- The back button pauses and goes back. Leaving the game pauses it. A gamepad works too, and puts the buttons away.
+- Phone and PC can play each other online with the same version.
+
+## 0.11.0 (2026-12-24)
+- Two players on this PC, in the main menu: against each other or on the same team, with two gamepads, or one gamepad and the keyboard.
+- A ball that hits the roof is whistled down. Hold a scoop too long and it goes that high.
+- If a gamepad comes unplugged, the game pauses.
+- The little map shows your friend's player too.
+
+## 0.10.0 (2026-12-24)
+- Online plays like a game on your own: replays of goals and penalties, celebrations you can skip, line changes, the line display and the full stats page.
+- Pausing online stops the game for both of you, and says who paused. Either one can carry on.
+- X always changes player, even beside a loose ball. Changing also works while you're lying down, and when you're both on the same team.
+- Players climb over the boards, with a hand on the rail and one leg at a time.
+- Use your own picture as a team logo: Create, My teams, Logo. Pick a file or drop it on the window.
+- Esc closes the pause screen again.
+- Players come out of the penalty box on the right side of the rink.
+
+## 0.9.0 (2026-12-24)
+- Easing off a sprint no longer loses the ball.
+- The referee really holds the ball at a face-off, and doesn't run into the boards.
+- Jerseys swing and fold as people move.
+- Seven goal celebrations. Click to skip ahead.
+- Weekend tournament: two pools, semi-finals and a final, saved by itself.
+- Brooms stay out of the boards and nets, and arms and legs out of other people.
+- Injuries: a hard hit can put someone out for about 8 minutes. You can turn them off in Settings.
+- Your lines and how tired they are show above your player's name. Press L to change. Players climb over the boards.
+- Music at whistles, after goals and between halves, with its own volume. You can add your own songs.
+- The pause screen fits again, with buttons you can see, and shows only the controls you're using.
+- A penalty that was coming isn't forgotten when someone raises a broom.
+- Runs faster, and picks a picture quality your PC can keep up with.
+
+## 0.8.0 (2026-12-24)
+- Season: play every team once, then playoffs for the top four. Standings, scores and top scorers. It saves by itself.
+- A stats page after every game: goals, assists, shots, hits, saves and three stars.
+- Penalty shots, when someone alone on the goalie is fouled.
+- L sends the next line on. G takes your goalie off for an extra player, or puts them back in.
+- "You play" on the game page: stay in one position all game. Right click calls for the ball.
+- Goalies shift, step and follow the ball instead of standing still, and get up one knee at a time.
+- Players are slim, average, solid or heavy, and it matters in hits and when getting going. Height and weight show beside the name.
+- Every penalty gets a replay with a red ring under who did it, and says what they did.
+- The picture is a little darker, and there's a brightness setting.
+
+## 0.7.0 (2026-12-24)
+- Speed takes about two seconds to build. Run past a standing defender and they won't catch you, so start moving early.
+- Sprint is a short burst to save for a race. Computer players save it too.
+- Goalies move: they shuffle, drop, kick a leg out, dive, cover the ball and get back up.
+- Left- and right-handed players, tall and short, light and heavy. Bigger hits harder, smaller gets going quicker. Pick yours under Create.
+- Arms and brooms go around bodies instead of through them.
+- People fall the way they're knocked, in many different ways, and stay on top of the ice.
+- Hits against the boards are harder and rattle the glass.
+- The ball bounces off legs, bodies, heads and every side of the goalie.
+- Computer players stay onside, and get back out right away when they're not.
+- A replay when the ball breaks.
+- Hitting from behind is called less often.
+- Shorter text everywhere.
+
+## 0.6.0 (2026-12-24)
+- Make your own players: broom, shoes, helmet, looks and ratings. They join the team you pick, or one team, and you have a set number of rating points.
+- Make your own teams: name, colours, stripes, helmets, pants, logo and the whole roster. Both work online too.
+- Three broom heads, three handles and four kinds of shoes. Each one helps with something and costs something.
+- The ball can split on a very hard hit. Pick a heated, cold or freezing rink.
+- Visors, bare helmets, full shields and a few cages, instead of cages on everyone.
+- Players differ more. Defence usually shoots harder and takes big swings from the point; forwards are usually quicker.
+- No more pop-up text during play. Small calls under the clock, a strip along the bottom for goals and penalties.
+- Penalties get a slow-motion replay too.
+- A crest for every team.
+
+## 0.5.0 (2026-12-24)
+- All new graphics: real bodies in loose jerseys and pants, helmets with cages, moulded brooms, proper nets.
+- A small-town rink around the ice: block walls, steel roof, stands, glass, benches, canteen, banners, signs and scoreboards that work.
+- Two referees who drop the ball, follow the play and signal. Coaches, spare players, a penalty box and a timekeeper.
+- About 60% full stands. Fans clap, and stand and cheer for goals. A red goal light comes on.
+- Soft light, shadows, and ice that reflects the building. Snow comes off the ice.
+- New TV-style scoreboard, player plate and menus, with both teams' players shown when you pick teams.
+- Better poses: running, body checks, kneeling sweeps, goal celebrations.
+- New icon. The file is bigger (about 150 MB).
+
+## 0.4.0 (2026-12-24)
+- The chirping is gone. It was the shoe squeak, playing for all ten players at once. Steps and the whistle are softer too.
+- Camera: close in on face-offs, pulls back as play starts, moves in near the net, goes to whoever scored. Close, Normal or Far in Settings.
+- Slow-motion replay after a goal. Click to skip, or turn it off in Settings.
+- Forwards stay in past the blue line with one in front of the net. Defence holds the blue line. Wingers don't sink too deep when defending.
+- Tips and one-timers. Press Space as a teammate's shot goes by to tip it.
+- The computer is more patient with the ball, and goalies are sharper in games (not in practice).
+- A green ring shows who gets your pass.
+- New players: jerseys with names and numbers, helmets with cages, gloves, pads, bending arms and legs.
+- Fans, signs and stands. Sound and crowd volume in Settings.
+- Fixed: colours and lighting on PCs that use the OpenGL fallback.
+
+## 0.3.0 (2026-12-24)
+- Full games: 5 on 5 with goalies, eight made-up teams, three difficulty levels, clock, halves, overtime, and a menu.
+- Rules: face-offs, offside and icing at centre, penalties, high broom, hand pass, kicked goals don't count.
+- Without the ball: hit (left click), change player (right click), poke (Space).
+- Play a friend online, against each other or on the same team, with a code or an address.
+- Golf swing goes all the way round. No more slipping.
+- Jump for a high ball, or knock it down by hand (E).
+- Scoreboard, small map, end screen, and graphics quality in Settings.
+
+## 0.2.0 (2026-12-24)
+- Push off the boards for speed and footing.
+- Golf swing: hardest shot, least accurate. G switches between it and the normal big swing.
+- Five shooter types that miss in different ways. H switches.
+- Scoop (Space): tap to lift it over someone, hold to launch it up to about 40 m.
+- Dive (F) now gets the ball: get up with it, or click to sweep it away.
+- Hit the ball out of the air, up to shoulder height.
+- Hand-pass trick shot (hold C, let go to sweep).
+- The ball stays on the broom, and swings really touch it.
+- Player shadows, shinier worn ice, better lighting.
+
+## 0.1.0 (2026-12-24)
+- First feel test.

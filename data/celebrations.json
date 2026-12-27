@@ -1,0 +1,15 @@
+{
+  "_about": "After a goal. scorer = what the scorer might do (take one out to never see it, or repeat one to see it more). Choices: arms, jump, knees, slide, guitar, sweep, point",
+  "scorer": ["arms", "jump", "knees", "slide", "guitar", "sweep", "point"],
+  "team": ["arms", "jump", "arms"],
+  "_down_after": "Seconds of running before a knee slide or a belly slide",
+  "down_after": 0.7,
+  "_run": "Computer scorers: how long they run (s), and where to: out from the net, and toward the side boards (m)",
+  "run": 1.3,
+  "run_to": [19.0, 9.5],
+  "_ring": "How close teammates gather round (m)",
+  "ring": 1.3,
+  "_replay_at": "The replay starts when this much of the wait is left (s). A click starts it sooner, but not in the first skip_after seconds",
+  "replay_at": 1.7,
+  "skip_after": 0.8
+}

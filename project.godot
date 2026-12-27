@@ -1,0 +1,39 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Broomball"
+config/version="0.34.0"
+run/main_scene="res://view/main.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/quit_on_go_back=false
+config/icon="res://assets/icon.png"
+boot_splash/bg_color=Color(0.07, 0.1, 0.16, 1)
+boot_splash/show_image=false
+boot_splash/show_image.android=true
+boot_splash/image.android="res://assets/splash.png"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/handheld/orientation=4
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"
+rendering_device/fallback_to_opengl3=true
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
+textures/default_filters/anisotropic_filtering_level=3
+
+[physics]
+
+common/physics_ticks_per_second=60

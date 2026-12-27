@@ -1,0 +1,30 @@
+{
+  "_about": "The phone version. The screen counts as 720 high. buzz: how long it vibrates, next to a gamepad. Buttons: how far their middle is from the bottom right corner, and how big (radius).",
+  "render_height": {"high": 1080, "medium": 864, "low": 648},
+  "quality": "medium",
+  "most_fps": 60,
+  "_save_fps": "Pictures a second in menus, while paused, and everywhere with Save battery on. coarse: how simple things far away may look (1 = full detail)",
+  "save_fps": 30,
+  "coarse": {"high": 1.0, "medium": 2.0, "low": 4.0},
+  "stick": {"radius": 74, "sprint": 1.45, "area": 0.42, "rest": [170, 190]},
+  "buttons": {
+    "shoot": [122, 122, 64],
+    "pass": [266, 88, 52],
+    "flip": [232, 214, 48],
+    "kick": [92, 262, 40],
+    "low": [386, 74, 38],
+    "side": [356, 182, 36]
+  },
+  "_simple": "Simple controls: on to start with? And their three buttons",
+  "simple": true,
+  "simple_buttons": {
+    "shoot": [130, 130, 76],
+    "pass": [304, 104, 64],
+    "flip": [244, 264, 60]
+  },
+  "_hand_pass_after": "Kick held longer than this (seconds) is a hand pass, a shorter tap is a kick",
+  "hand_pass_after": 0.2,
+  "aim_drag": 95,
+  "row_height": 54,
+  "buzz": 0.4
+}
