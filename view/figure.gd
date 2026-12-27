@@ -193,9 +193,7 @@ func _ready() -> void:
 func _kind() -> String:
 	if is_goalie:
 		return "g"
-	if person.has("body"):
-		return person.body
-	return "f" if called.get_slice(" ", 0) in (looks().women as Array) else "m"
+	return person.body if person.has("body") else Teams.body_by_name(called)
 
 
 ## Load the right body and put the uniform on it.

@@ -707,12 +707,12 @@ func start_match() -> void:
 	var o: Dictionary = main.opt
 	var r: Dictionary = main.rules.duplicate()
 	r.real_minutes_per_half = o.minutes
-	r.contact = o.contact
 	r.hit_others = o.hit_others
 	r.fights = o.fights
 	main.where_to(r)
 	if o.team == o.foe:
 		o.foe = (o.foe + 1) % main.teams.size()
+	r.contact = main.contact_for(o.team, o.foe)
 	var humans := [0]
 	var called := [main.my_name()]
 	for g in guests:

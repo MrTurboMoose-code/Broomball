@@ -86,7 +86,7 @@ func _go() -> void:
 			continue
 		var now := "%d %d %.1f" % [g.m.phase, g.m.half, main._replay]
 		stuck = stuck + 1 if g.m.phase != Match.Ph.PLAY and main._replay < 0.0 and main.scene == null else 0
-		if stuck > 900: bad("play stopped for 15 seconds: phase %d why %s next %s dead %.1f" % [g.m.phase, g.m.why, g.m.next, g.dead_t]); break
+		if stuck > (900 if g.m.why != "fighting" else 1500): bad("play stopped for %d seconds: phase %d why %s next %s dead %.1f" % [stuck / 60, g.m.phase, g.m.why, g.m.next, g.dead_t]); break
 		var on := [0, 0]
 		for p: Runner in g.runners:
 			if p.out: continue

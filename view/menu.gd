@@ -122,7 +122,8 @@ func open(which: String) -> void:
 		_near.close()
 		_near = null
 	_team_picks.clear()
-	_col.add_theme_constant_override("separation", 5 if which == "home" else 4 if which == "settings" else (3 if main.phone else 8) if which in ["host", "quick"] else 12)      # the long ones
+	_hits = {}
+	_col.add_theme_constant_override("separation", 5 if which == "home" else 4 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick"] else 7 if which in ["season", "cup", "couch"] else 12)      # the long ones
 	if which in TWO_TEAMS and main.opt.team == main.opt.foe:
 		main.opt.foe = (int(main.opt.foe) + 1) % main.teams.size()
 	call("_" + which)
@@ -255,6 +256,7 @@ func _show_teams(on: bool) -> void:
 		l.visible = on
 	if not on:
 		return
+	_show_hits()
 	_show_pair(main.side(main.opt.team, true), main.side(main.opt.foe, false))
 
 
@@ -635,19 +637,45 @@ func _lengths() -> Array:
 	return mins
 
 
-func _game_choices() -> void:
+## Men's, women's or mixed. The teams beside the menu change with it, and so does whether there's any hitting.
+func _league_choice(changed: Callable) -> void:
+	_pick(t.league, "league", Teams.KINDS.map(func(k: String) -> Array: return [k, t.leagues[k]]), changed)
+
+
+var _hits := {}                         # the hitting row: only one answer in a mixed game
+var _hits_for := Callable()             # what the game would be
+
+
+func _show_hits() -> void:
+	if not page in ["quick", "host", "season", "cup", "season_rules"] or _hits.is_empty():
+		return
+	var none: bool = _hits_for.call() == "mixed"
+	(_hits.opts as Array).assign([["none", t.contact_mixed]] if none else [["big", t.contact_big], ["book", t.contact_book], ["none", t.contact_none]])
+	_hits.now[0] = "none" if none else main.opt.contact
+	(_hits.paint as Callable).call()
+
+
+## for_what: men's, women's or mixed, asked again whenever a team changes.
+func _game_choices(for_what: Callable) -> void:
 	_pick(t.skill, "skill", _skills())
 	_pick(t.minutes, "minutes", _lengths())
-	_pick(t.contact, "contact", [["big", t.contact_big], ["book", t.contact_book], ["none", t.contact_none]])
+	_hits = {"now": [""], "opts": []}
+	_hits_for = for_what
+	_hits.paint = _choose(t.contact, _hits.opts, "", func(v: String) -> void:
+		if _hits_for.call() != "mixed":
+			main.opt.contact = v
+			main.save_options(), _hits.now)
+	_show_hits()
 	_pick(t.place, "place", [["mix", t.place_mix], ["arena", t.place_arena], ["old", t.place_old], ["lake", t.place_lake]])
 	_pick(t.rink, "ice", [["mix", t.rink_mix], ["cold", t.rink_cold], ["warm", t.rink_warm], ["freezing", t.rink_freezing], ["humid", t.rink_humid], ["snowy", t.rink_snowy]])
 
 
 func _quick() -> void:
 	_title(t.quick)
+	_league_choice(_show_teams.bind(true))
 	_pick(t.your_team, "team", _team_list(), _show_teams.bind(true))
 	_pick(t.foe, "foe", _team_list(), _show_teams.bind(true))
-	_game_choices()
+	_game_choices(_picked_league)
 	_stay_choice()
 	var start := _button(t.start, func() -> void:
 		if main.opt.team == main.opt.foe:
@@ -659,12 +687,17 @@ func _quick() -> void:
 	start.grab_focus.call_deferred()
 
 
+func _picked_league() -> String:
+	return main.league_of(main.opt.team, main.opt.foe)
+
+
 ## Two people on this PC. Hitting and the rink are the ones last picked for a quick game.
 func _couch() -> void:
 	main.fix_hands()
 	var apart: bool = main.opt.couch_side != "together"
 	_title(t.couch)
 	_pick(t.side, "couch_side", [["against", t.side_against], ["together", t.side_together]], _couch_again)
+	_league_choice(_show_teams.bind(true))
 	_pick(t.one_team if apart else t.your_team, "team", _team_list(), _show_teams.bind(true))
 	_pick(t.two_team if apart else t.foe, "foe", _team_list(), _show_teams.bind(true))
 	var with := []
@@ -743,8 +776,9 @@ func _event() -> void:
 	_title(t[_which])
 	if s == null:
 		_text(w.about, 19)
+		_league_choice(_show_just_mine)
 		_pick(t.your_team, "team", _team_list(), _show_just_mine)
-		_game_choices()
+		_game_choices(func() -> String: return Teams.together(Teams.of_kind(main.teams[main.opt.team], main.opt.league), Teams.of_kind(main.teams[0], main.opt.league)))
 		_stay_choice()
 		_button(w.start, func() -> void:
 			main.new_season(_which)
@@ -838,7 +872,7 @@ func _season_people() -> void:
 
 func _season_rules() -> void:
 	_title(main.text.season.rules)
-	_game_choices()
+	_game_choices(func() -> String: return (main.get(_which) as Season).league() if main.get(_which) else "")
 	_stay_choice()
 	_button(t.back, open.bind(_which))
 
@@ -975,6 +1009,7 @@ func _host() -> void:
 	_host_box.add_theme_constant_override("separation", 6)
 	_col.add_child(_host_box)
 	_note = _text(t.waiting, 20)
+	_league_choice(_tell)
 	_pick(t.your_team, "team", _team_list(), _tell)
 	_pick(t.foe, "foe", _team_list(), _tell)
 	_sides = {"now": [0], "opts": [["", ""]]}
@@ -985,7 +1020,7 @@ func _host() -> void:
 			main.opt.side = k
 			main.save_options(), _sides.now)
 	_show_sides()
-	_game_choices()
+	_game_choices(_picked_league)
 	var b := _button(t.start, func() -> void: main.net.start_match())
 	b.disabled = true
 	b.name = "Go"

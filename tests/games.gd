@@ -11,8 +11,9 @@ func _init() -> void:
 	var rules := Match.load_rules()
 	if OS.has_environment("PLACE"): rules.place = OS.get_environment("PLACE")          # PLACE=lake ICE=snowy tests/games.sh
 	if OS.has_environment("ICE"): rules.rink = OS.get_environment("ICE")
+	if OS.has_environment("CONTACT"): rules.contact = OS.get_environment("CONTACT")    # CONTACT=none KIND=women tests/games.sh
 	var skills := Brain.load_skills()
-	var teams := Teams.load_all()
+	var teams := Teams.load_all().map(func(t: Dictionary) -> Dictionary: return Teams.of_kind(t, OS.get_environment("KIND")))
 	var sum := {}
 	var t0 := Time.get_ticks_usec()
 	var ticks := 0

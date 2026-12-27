@@ -24,6 +24,7 @@ def name():
     while True:
         n = names.pop()
         if n.split()[1] not in used or len(used) >= len(last): used.add(n.split()[1]); return n
+DEFENCE = dict(THR="man", WHI="man", RCR="mixed", ELV="house", PEL="mixed", BUF="house", NOR="house", GOP="mixed")
 for full, short, c1, c2, style, bias in teams:
     used.clear(); nums = random.sample(range(2, 99), 11); ps = []
     for k in range(10):
@@ -38,10 +39,36 @@ for full, short, c1, c2, style, bias in teams:
         p["weight"] = min(p["weight"], 126)
         p["swing"] = random.choice(["drive", "drive", "golf"]); p["shooter"] = random.choice(list(shooters)); ps.append(p)
     out.append(dict(name=full, short=short, shirt=c1, trim=c2, style=style, goalie=dict(name=name(), number=nums[10], shoots="L" if build.random() < .6 else "R", height=round(180 + build.gauss(0, 5)), weight=round(84 * shape(build))), players=ps))
-txt = '{\n  "_about": "The made-up teams. Ratings run 1 to 5 and 3 is average. The first five players are line 1, the next five line 2 (centre, two wings, two defence). swing: drive or golf. shooter: a name from shooters.json. shoots: L or R. height in cm, weight in kg.",\n  "teams": [\n'
+# Every club also has a men's and a women's team. Whoever is on the mixed one plays for theirs too, in the same spot; the other spots get somebody new.
+new = random.Random(36)
+MEN = [n for n in first if n not in women and n != "Stacey"] + "Kevin Brent Luc Stefan Colton Evan Mitch Dustin Shane Rob Paul Marcel".split()
+WOMEN = women + "Candace Krista Janelle Heather Michelle Colette Olivia Rachel Pam Lindsay Sheila Yvonne".split()
+taken = {p["name"] for t in out for p in t["players"] + [t["goalie"]]}
+def person(t, bias, k, g):
+    here = t["men"] + t["women"]; mine = t["women" if g else "men"]
+    while True:
+        a, b = new.choice(WOMEN if g else MEN), new.choice(last); n = f"{a} {b}"
+        if n not in taken and all(q is None or q["name"].split()[1] != b for q in here) and all(q is None or q["name"].split()[0] != a for q in mine): break
+    taken.add(n); num = new.choice([x for x in range(2, 99) if all(q is None or q["number"] != x for q in here)])
+    side = "L" if new.random() < .6 else "R"
+    if k == 10: return dict(name=n, number=num, shoots=side, height=round((176 if g else 180) + new.gauss(0, 4)), weight=round((74 if g else 84) * shape(new)))
+    job = ["C", "LW", "RW", "LD", "RD"][k % 5]; p = dict(name=n, number=num, job=job)
+    extra = EXTRA[new.choice(["C", "LW", "RW"] if job in ("LD", "RD") else ["LD", "RD"]) if new.random() < .16 else job]
+    for s in ("speed", "control", "shot", "aim", "defend", "check"):
+        p[s] = round(min(5, max(1, (3.15 if k < 5 else 2.75) + bias.get(s, 0) + extra.get(s, 0) + new.uniform(-.7, .7))), 1)
+    tall = {"LD": 3, "RD": 3, "C": 0}.get(job, -1) + (4 if t["short"] == "BUF" else 0)
+    p["shoots"] = side; p["height"] = round((166 if g else 179) + tall + new.gauss(0, 5.5))
+    p["weight"] = min(126, round((23.8 if g else 25.6) * (p["height"] / 100) ** 2 * shape(new, 1.5 if t["short"] == "BUF" else -1.2 if t["short"] == "WHI" else 0)))
+    p["swing"] = new.choice(["drive", "drive", "golf"]); p["shooter"] = new.choice(list(shooters)); return p
+for t, (*_, bias) in zip(out, teams):
+    all11 = t.pop("players") + [t.pop("goalie")]
+    t["defence"] = DEFENCE[t["short"]]; t["mixed"] = "".join("F" if p["name"].split()[0] in women else "M" for p in all11)
+    t["men"] = [p if x == "M" else None for p, x in zip(all11, t["mixed"])]; t["women"] = [p if x == "F" else None for p, x in zip(all11, t["mixed"])]
+    for k in range(11):
+        g = t["mixed"][k] == "M"; t["women" if g else "men"][k] = person(t, bias, k, g)
+txt = '{\n  "_about": "The made-up teams, each with a men\'s and a women\'s team. Ratings run 1 to 5 and 3 is average. The first five players are line 1, the next five line 2 (centre, two wings, two defence), and the last one is the goalie. mixed: who is on the mixed team, spot by spot: M = the one from the men\'s team, F = from the women\'s. swing: drive or golf. shooter: a name from shooters.json. shoots: L or R. height in cm, weight in kg. defence: how they defend, mixed, man (man on man) or house (a square in front of the net).",\n  "teams": [\n'
 rows = []
 for t in out:
-    ps = ",\n".join("      " + json.dumps(p, ensure_ascii=False) for p in t["players"])
-    head = json.dumps({k: v for k, v in t.items() if k != "players"}, ensure_ascii=False)[1:-1]
-    rows.append("    {" + head + ', "players": [\n' + ps + "\n    ]}")
+    head = json.dumps({k: t[k] for k in ("name", "short", "defence", "shirt", "trim", "style", "mixed")}, ensure_ascii=False)[1:-1]
+    rows.append("    {" + head + "".join(',\n    "%s": [\n' % x + ",\n".join("      " + json.dumps(p, ensure_ascii=False) for p in t[x]) + "\n    ]" for x in ("men", "women")) + "}")
 (D/"teams.json").write_text(txt + ",\n".join(rows) + "\n  ]\n}\n", encoding="utf-8", newline="\n")

@@ -10,6 +10,7 @@ var player := {}                         # being worked on
 var team := {}
 var tab := "who"
 var team_tab := "name"
+var _fresh_kind := ""                    # men, women or mixed: who a whole new team would be
 var roster := -1                         # which of the team's players is open: 0-9, 10 = goalie, -1 = one of your own
 var _left: Label
 var _notes := {}                         # the words under each kind of gear
@@ -73,7 +74,7 @@ func teams() -> void:
 		menu._text(t.no_teams, 17)
 	if main.made.teams.size() < int(rule.most_teams):
 		menu._button(t.new_team, func() -> void:
-			var x := Teams.random_team(rule, _names(), t.new_name)
+			var x := Teams.random_team(rule, _names(), t.new_name, main.opt.league)
 			main.made.teams.append(x)
 			edit_team(x))
 	menu._button(menu.t.back, menu.open.bind("create"))
@@ -88,16 +89,18 @@ func edit_player(p: Dictionary, at: int) -> void:
 
 func edit_team(x: Dictionary) -> void:
 	team = x
+	_fresh_kind = ""
 	team_tab = "name"
 	menu.open("team")
 
 
-func _names() -> Array:                  # first and last names from the made-up teams, mixed
-	var out := [[], []]
+func _names() -> Dictionary:             # men's and women's first names, and last names, from the made-up teams
+	var out := {"m": [], "f": [], "last": []}
 	for x: Dictionary in main.teams.slice(0, main.built_in):
-		for p: Dictionary in x.players:
-			out[0].append((p.name as String).get_slice(" ", 0))
-			out[1].append((p.name as String).get_slice(" ", 1))
+		for k: String in ["men", "women"]:
+			for p: Dictionary in x[k].players:
+				out["m" if k == "men" else "f"].append((p.name as String).get_slice(" ", 0))
+				out.last.append((p.name as String).get_slice(" ", 1))
 	return out
 
 
@@ -437,8 +440,10 @@ func team_page() -> void:
 				var row := menu._button("%s   #%d  %s    %s" % [t.jobs[p.job] if k < 10 else t.goalie, int(p.number), p.name, Teams.size_words(p, t)], edit_player.bind(p, k), list)
 				row.add_theme_font_size_override("font_size", 19)
 				row.custom_minimum_size.y = 36
+			menu._choose(t.new_kind, Teams.KINDS.map(func(k: String) -> Array: return [k, menu.t.leagues_short[k]]), _fresh_kind if _fresh_kind != "" else Teams.kind(team), func(k: String) -> void: _fresh_kind = k)
 			menu._sure(t.new_roster, t.sure, func() -> void:
-				var fresh := Teams.random_team(rule, _names(), "x")
+				var fresh := Teams.random_team(rule, _names(), "x", _fresh_kind if _fresh_kind != "" else Teams.kind(team))
+				_fresh_kind = ""
 				team.players = fresh.players
 				team.goalie = fresh.goalie
 				menu.open("team"))

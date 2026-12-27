@@ -34,8 +34,51 @@ static func shooters() -> Dictionary:
 static func load_all() -> Array:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/teams.json"))
 	for t: Dictionary in raw.teams:
-		finish(t)
+		for k: String in ["men", "women"]:
+			var all: Array = t[k]
+			for p: Dictionary in all:
+				p.body = "m" if k == "men" else "f"
+			t[k] = {"players": all.slice(0, 10), "goalie": all[10]}
+			finish(t[k])
+		var from := func(at: int) -> Dictionary: return t["men" if (t.mixed as String)[at] == "M" else "women"]
+		t.players = range(10).map(func(at: int) -> Dictionary: return from.call(at).players[at])
+		t.goalie = from.call(10).goalie
 	return raw.teams
+
+
+# ---------------------------------------------------------------- men's, women's and mixed
+const KINDS: Array[String] = ["men", "women", "mixed"]
+static var _women := []
+
+## The club's men's, women's or mixed team. A team somebody made has only the one.
+static func of_kind(t: Dictionary, kind: String) -> Dictionary:
+	if not t.has("men"):
+		return t
+	var out := t.duplicate()
+	for k: String in KINDS:
+		out.erase(k)
+	return out.merged(t[kind], true) if kind in ["men", "women"] else out
+
+
+## What a team is, by who's on it. Goalies don't count: you can't see who's in there.
+static func kind(t: Dictionary) -> String:
+	var women: int = t.players.filter(func(p: Dictionary) -> bool: return body(p) == "f").size()
+	return "men" if women == 0 else "women" if women == t.players.size() else "mixed"
+
+
+## What a game between these two is.
+static func together(a: Dictionary, b: Dictionary) -> String:
+	return kind(a) if kind(a) == kind(b) else "mixed"
+
+
+static func body(p: Dictionary) -> String:
+	return p.body if p.has("body") else body_by_name(p.get("name", ""))
+
+
+static func body_by_name(whole: String) -> String:
+	if _women.is_empty():
+		_women = JSON.parse_string(FileAccess.get_file_as_string("res://data/looks.json")).women
+	return "f" if whole.get_slice(" ", 0) in _women else "m"
 
 
 ## "5' 11"   190 lb"
@@ -214,11 +257,13 @@ static func fair(p: Dictionary, budget: float) -> void:
 			p[k] = floorf((1.0 + (float(p[k]) - 1.0) * (budget - RATINGS.size()) / over) * 10.0 + 0.001) / 10.0
 
 
-## Someone new. `rule` is data/creator.json, `names` is [first names, last names], line is 0 or 1.
-static func random_player(rule: Dictionary, names: Array, job: String, line: int) -> Dictionary:
+## Someone new. `rule` is data/creator.json, `names` is {m, f, last}, line is 0 or 1, body is m, f or either.
+static func random_player(rule: Dictionary, names: Dictionary, job: String, line: int, body_is := "") -> Dictionary:
 	var r: Dictionary = rule.random
-	var p := {"name": "%s %s" % [names[0].pick_random(), names[1].pick_random()], "number": randi_range(2, 98), "job": job, "swing": "golf" if randf() < 0.33 else "drive",
-		"shooter": ["steady", "steady", "launcher", "puller", "grounder", "wild"].pick_random(), "body": "f" if randf() < 0.4 else "m", "skin": randi() % 4, "hair": randi() % 5, "shoots": "L" if randf() < 0.6 else "R"}
+	if body_is == "":
+		body_is = "f" if randf() < 0.4 else "m"
+	var p := {"name": "%s %s" % [names[body_is].pick_random(), names.last.pick_random()], "number": randi_range(2, 98), "job": job, "swing": "golf" if randf() < 0.33 else "drive",
+		"shooter": ["steady", "steady", "launcher", "puller", "grounder", "wild"].pick_random(), "body": body_is, "skin": randi() % 4, "hair": randi() % 5, "shoots": "L" if randf() < 0.6 else "R"}
 	p.height = roundi((178.0 if p.body == "m" else 166.0) + randf_range(-9.0, 9.0) + (3.0 if job in ["LD", "RD"] else 0.0))
 	p.weight = roundi((82.0 if p.body == "m" else 67.0) * pow(p.height / (178.0 if p.body == "m" else 166.0), 2.0) * [randf_range(0.78, 0.88), randf_range(0.92, 1.06), randf_range(0.92, 1.06), randf_range(1.12, 1.24), randf_range(1.3, 1.48)].pick_random())
 	for k: String in RATINGS:
@@ -228,7 +273,7 @@ static func random_player(rule: Dictionary, names: Array, job: String, line: int
 	return p
 
 
-static func random_team(rule: Dictionary, names: Array, called: String) -> Dictionary:
+static func random_team(rule: Dictionary, names: Dictionary, called: String, kind_is := "mixed") -> Dictionary:
 	var pick := func() -> String: return (rule.colours as Array).pick_random()
 	var t := {"name": called, "short": called.left(3), "shirt": pick.call(), "trim": pick.call(), "players": []}
 	while absf(Color(t.trim as String).get_luminance() - Color(t.shirt as String).get_luminance()) < 0.25:
@@ -236,8 +281,11 @@ static func random_team(rule: Dictionary, names: Array, called: String) -> Dicti
 	t.look = {"stripes": randi() % int(rule.stripes), "helmet": ["#f4f4f0", "#0f1014", t.shirt, t.trim].pick_random(), "pants": "#0f1014",
 		"logo": {"badge": randi() % (int(rule.badges) - 1), "sign": randi() % int(rule.signs), "letters": false, "a": "#f4f4f0", "b": "#0f1014", "c": t.trim if Color(t.trim as String).get_luminance() > 0.12 else "#f08a1a"}}
 	var used := []
+	var bodies := range(11).map(func(k: int) -> String: return "m" if kind_is == "men" or kind_is == "mixed" and k % 2 == 0 else "f")      # mixed: six and five
+	if kind_is == "mixed":
+		bodies.shuffle()
 	for k in 11:
-		var p := random_player(rule, names, JOBS[k % 5] if k < 10 else "G", 0 if k < 5 else 1)
+		var p := random_player(rule, names, JOBS[k % 5] if k < 10 else "G", 0 if k < 5 else 1, bodies[k])
 		while p.number in used:
 			p.number = randi_range(2, 98)
 		used.append(p.number)

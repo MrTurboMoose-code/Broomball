@@ -689,6 +689,9 @@ func step_hands(w: Sim, i: SimInput) -> void:
 		i.wrist = false
 		_start_hit(w, i)
 		return
+	if i.wrist and foe and w.contact == "none":             # no hitting in this game: go for the ball instead
+		i.wrist = false
+		i.poke = true
 	if i.kick:
 		trap_t = 0.25
 		_maybe_jump(w)

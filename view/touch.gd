@@ -306,6 +306,8 @@ func _round(id: String, f: Font) -> void:
 	if down and much > 0.02:
 		draw_arc(p, r + 7.0, -PI * 0.5, -PI * 0.5 + TAU * minf(much, 1.0), 48, Color(0.95, 0.15, 0.12) if much > 1.0 else Style.PAPER, 6.0, true)
 	var say: String = words.fight[id] if _fight() else (words[_state][id] if does != "dive" else words.none.low)
+	if id == "shoot" and _state == "none" and main.sim.contact == "none" and not _fight():
+		say = words.none.flip                        # nobody to hit: it goes for the ball
 	var px := int(r * (0.42 if say.length() < 6 else 0.36))
 	draw_string(f, p + Vector2(-r, px * 0.36), say, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, px, Color.WHITE)
 	if id == "shoot" and down and aiming:            # where in the net

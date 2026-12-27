@@ -11,7 +11,7 @@ var num: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dat
 
 ## `list` = the teams in it. `mine` = the name of yours.
 ## `own` = a copy of your team if you made it yourself, so the season survives you changing or deleting it.
-static func start(list: Array, mine: String, seed_value: int, own := {}, weekend := false) -> Season:
+static func start(list: Array, mine: String, seed_value: int, own := {}, weekend := false, league_is := "mixed") -> Season:
 	var s := Season.new()
 	var names := list.map(func(t: Dictionary) -> String: return t.name)
 	var rng := RandomNumberGenerator.new()
@@ -19,7 +19,7 @@ static func start(list: Array, mine: String, seed_value: int, own := {}, weekend
 	for k in range(names.size() - 1, 0, -1):                   # a different order every season
 		var j := rng.randi_range(0, k)
 		var x: Variant = names[k]; names[k] = names[j]; names[j] = x
-	s.d = {"_about": "Your season. Delete this file to start over.", "mine": mine, "teams": names, "seed": seed_value, "rounds": _rounds(names), "round": 0, "results": [], "people": {}, "champion": "", "own": own}
+	s.d = {"_about": "Your season. Delete this file to start over.", "mine": mine, "teams": names, "seed": seed_value, "rounds": _rounds(names), "round": 0, "results": [], "people": {}, "champion": "", "own": own, "league": league_is}
 	if weekend:
 		s.d._about = "Your tournament. Delete this file to start over."
 		s.d.pools = [names.slice(0, 4), names.slice(4, 8)]
@@ -93,7 +93,18 @@ static func from(raw: Variant, list: Array) -> Season:
 func use(list: Array) -> void:
 	book.clear()
 	for t: Dictionary in list:
-		book[t.name] = t
+		book[t.name] = Teams.of_kind(t, d.get("league", ""))
+
+
+## Men's, women's or mixed: the next game, or the season. "" = from before you could pick, so that one goes on the way it was.
+func league(who := "") -> String:
+	if not d.get("league", "") in Teams.KINDS:
+		return ""
+	if who == "":
+		for n: String in d.teams:
+			if n != d.mine:
+				who = n
+	return Teams.together(book[d.mine], book[who])
 
 
 # ---------------------------------------------------------------- where things are

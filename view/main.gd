@@ -55,7 +55,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "skill": "medium", "minutes": 5, "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -219,7 +219,10 @@ func show_menu() -> void:
 func _start_demo() -> void:             # the computer plays itself behind the menu
 	mode = "demo"
 	var a := randi() % teams.size()
-	sim = Match.create(balance, rules, teams[a], teams[(a + 1 + randi() % 7) % teams.size()], randi() % 100000)
+	var b := (a + 1 + randi() % 7) % teams.size()
+	var r := rules.duplicate()
+	r.contact = contact_for(a, b)
+	sim = Match.create(balance, r, Teams.of_kind(teams[a], opt.league), Teams.of_kind(teams[b], opt.league), randi() % 100000)
 	sim.human_team = []
 	sim.ctrl = []
 	brain = Brain.new(skills.medium, skills.medium, randi())
@@ -241,7 +244,10 @@ func start_practice() -> void:
 
 
 func start_game() -> void:
-	begin(_my_rules(), side(opt.team, true), side(opt.foe, false), [0], opt.skill, randi() % 1000000)
+	var r := _my_rules()
+	r.contact = contact_for(opt.team, opt.foe)
+	r.league = league_of(opt.team, opt.foe)
+	begin(r, side(opt.team, true), side(opt.foe, false), [0], opt.skill, randi() % 1000000)
 	if scenes_on():
 		open_scene("start")
 
@@ -252,6 +258,8 @@ func start_couch() -> void:
 	var together: bool = opt.couch_side == "together"
 	var r := _my_rules()
 	r.stay = -1
+	r.contact = contact_for(opt.team, opt.foe)
+	r.league = league_of(opt.team, opt.foe)
 	var other := Controls.new()
 	_give_hand(controls, opt.hand_a)
 	_give_hand(other, opt.hand_b)
@@ -327,6 +335,17 @@ func _look_from() -> void:
 	if sim.m and (net == null or net.host) and float(sim.m.cam) != flip:
 		sim.m.cam = int(flip)
 		sim.m.place_refs(sim)
+
+
+## Men's, women's or mixed, for two teams from the list. The clubs have all three. A team somebody made is what's on it, and
+## a men's team against a women's team is a mixed game too. A single player of your own on a club's team doesn't change it.
+func league_of(home: int, away: int) -> String:
+	return Teams.together(Teams.of_kind(teams[home], opt.league), Teams.of_kind(teams[away], opt.league))
+
+
+## Nobody hits anybody in mixed broomball (playtest, R35).
+func contact_for(home: int, away: int) -> String:
+	return "none" if league_of(home, away) == "mixed" else str(opt.contact)
 
 
 func ctrl_of(h: int) -> int:
@@ -429,7 +448,7 @@ func new_season(which := "season") -> void:
 		var k := randi() % list.size()
 		if list[k].name != mine.name:
 			list.remove_at(k)
-	set(which, Season.start(list, mine.name, randi() % 1000000, own, which == "cup"))
+	set(which, Season.start(list, mine.name, randi() % 1000000, own, which == "cup", opt.league))
 	save_season(which)
 
 
@@ -451,6 +470,8 @@ func start_season_game(which := "season") -> void:
 			r.place = "arena"                      # the final is always in the big one
 			if opt.ice == "mix": r.rink = "cold"
 		r.ot_can_tie = false                       # somebody has to win these
+		if s.league(foe) == "mixed":
+			r.contact = "none"
 		begin(r, _with_own(s.book[s.d.mine], true), _with_own(s.book[foe], false), [0], opt.skill, randi() % 1000000)
 		playing = which
 		var words: Dictionary = text[which]
@@ -534,7 +555,7 @@ func _show_sheet() -> void:
 ## A team as it will play: with your own players who play for it. `mine` = also the ones who play for whichever team you pick.
 ## friends: the players the friends made who are on it.
 func side(k: int, mine: bool, friends := []) -> Dictionary:
-	return _with_own(teams[k], mine, friends)
+	return _with_own(Teams.of_kind(teams[k], opt.league), mine, friends)
 
 
 func _with_own(t: Dictionary, mine: bool, friends := []) -> Dictionary:
@@ -574,7 +595,7 @@ func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, ski
 	brain = Brain.new(mates if 0 in humans else skills[skill], mates if 1 in humans else skills[skill], seed_value)
 	tally = Tally.new()
 	playing = ""
-	_event = _with_place(text.scenes.online if net else text.scenes.quick)
+	_event = _with_place(text.scenes.online if net else text.scenes.quick[r.get("league", "")])
 	_for_cup = false
 	_sheet = []
 	_people_on()
@@ -2421,6 +2442,7 @@ func _load_options() -> void:
 		opt.quality = start
 	opt.fair = true
 	opt.bright = clampi(opt.bright, 60, 150)
+	if not opt.league in Teams.KINDS: opt.league = "men"
 	if not opt.contact in ["big", "book", "none"]: opt.contact = "big"
 	if not opt.defence in Match.DEFENCES: opt.defence = "mixed"
 	if opt.ice != "mix" and not rules.rinks.has(opt.ice): opt.ice = "mix"

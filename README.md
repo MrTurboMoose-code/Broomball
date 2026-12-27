@@ -16,6 +16,7 @@ A free 3D broomball game for Windows and Android. Five on five on ice, in shoes,
 It's free, with no ads and no accounts. To update, download the new file. Your season, teams and settings stay.
 
 ## What's in it
+- Men's, women's or mixed: eight clubs with a team of each. Mixed has no hitting, like the real thing.
 - Solo against the computer on Easy, Medium or Hard, a season with playoffs, and a weekend tournament.
 - Online or on the same Wi-Fi with up to ten people, against each other or on the same team. Phones and PCs mix.
 - Two players on one PC.
@@ -64,7 +65,7 @@ The season, teams and settings on the phone are its own; they don't move over fr
 **Create** in the main menu. Changes save when you press Done (or Esc). They're kept in `%LOCALAPPDATA%\BroomballGame\created.json`; copy that file to move them to another PC.
 A player can join whichever team you pick, one team only, or sit out. Online, your friend's players and teams come along.
 **A face from a photo:** on the Body page press "Use a photo of a face", pick a photo (or take one, on a phone), and drag the dots onto the eyes, nose, mouth, chin and the edges of the face. Straight on and in even light works best. On the PC you can also drop the photo on the window. Only a small cut-out of the face is kept, on this device; friends online see the usual face. Ask people first.
-Under **My teams** you can change all ten players and the goalie, the jersey and the logo. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
+Under **My teams** you can change all ten players and the goalie, the jersey and the logo. A team with both men and women on it plays mixed games, without hitting. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
 
 ## Two players on one PC
 **Two players on this PC** in the main menu. You need two gamepads, or one gamepad and the keyboard. Pick who uses what, and whether you're against each other or on the same team. Hitting and the rink are the ones you last picked for a quick game.
@@ -75,7 +76,7 @@ Up to ten people, each on their own phone or PC. Everybody needs the same versio
 2. On the same Wi-Fi (or on that phone's hotspot) the others pick **Play with friends** and find it under **Games on your Wi-Fi**. Not on the same Wi-Fi: send them the code shown, they type it in and press **Join**.
 3. Everybody can change sides. The one who started it can move anyone by pressing their name, or pick how people are split under **Playing**, and presses **Start** when all are in.
 
-The one who started it picks their team, and the first person on the other side picks the other one. Teams you made yourself come along when you join.
+The one who started it picks men's, women's or mixed and their own team, and the first person on the other side picks the other one. Teams you made yourself come along when you join.
 
 It plays like a game on your own. Pausing stops it for everybody, and anyone can carry on or skip a replay. If somebody leaves, the computer has their player and they can come back for the next game. Type your name at the top of the **Play with friends** page.
 

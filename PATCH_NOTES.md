@@ -1,5 +1,14 @@
 # Patch notes
 
+## 0.35.0 (2026-12-27)
+- Pick men's, women's or mixed at the top of every page that starts a game. All eight clubs have a men's and a women's team, with 80 new players.
+- No hitting in mixed games, like in real broomball. The hit button goes for the ball instead.
+- A season or tournament stays what you started it as. One you're already in goes on as it was.
+- Teams you made yourself: all men or all women plays with hitting. Both on one team, or men against women, is a mixed game.
+- A new team, or new players for a whole team, can be men's, women's or mixed, and their first names fit now.
+- The defending style "Mixed" is now called "Balanced".
+- Everybody in an online game needs this version.
+
 ## 0.34.0 (2026-12-26)
 - With the ball in deep, your defenders come up to the blue line and get open for a pass, and the camera moves back a little so you can see them.
 - Lose the ball in their end and the nearest teammate goes right at it, with a second one helping.
