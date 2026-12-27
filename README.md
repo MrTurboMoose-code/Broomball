@@ -35,7 +35,7 @@ Press Esc (or Start, or the pause button on a phone) in a game for the full list
 | | Keyboard and mouse | Gamepad | Phone |
 |---|---|---|---|
 | Run, sprint | W A S D, Shift | Left stick, LB | Left thumb, past the ring |
-| Shoot | Left click, hold for a big swing | Right stick | Shoot, hold for a big swing |
+| Shoot | Left click, hold for a power shot | Right stick | Shoot, hold for a power shot |
 | Pass | Right click | RT | Pass |
 | Scoop it over someone | Space | RB | Scoop |
 | Hit | Left click | Right stick forward | Hit |
@@ -45,7 +45,7 @@ Press Esc (or Start, or the pause button on a phone) in a game for the full list
 ## More to know
 In a game, **L** sends the next line on and **G** takes your goalie off for an extra player (or puts them back in).
 
-**Season** in the main menu: play every team once, then the playoffs. It saves after every game in `%LOCALAPPDATA%\BroomballGame\season.json`. **Weekend tournament** is the same idea in five games at most (`tournament.json`). A game you leave early doesn't count, so you can play it again.
+**Season** in the main menu: play every team once, then the playoffs. It saves after every game in `%LOCALAPPDATA%\BroomballGame\season.json`. **Weekend Tournament** is the same idea in five games at most (`tournament.json`). A game you leave early doesn't count, so you can play it again.
 
 Your lines are above your player's name. When the bar goes orange, press **L**.
 
@@ -53,32 +53,32 @@ Your lines are above your player's name. When the bar goes orange, press **L**.
 
 **Your own music:** make a folder called `music` in `%LOCALAPPDATA%\BroomballGame` and put .mp3, .ogg or .wav files in it. They play at whistles. Start a file's name with `goal` or `break` to use it for goals or half time. Volume is in Settings.
 
-In practice, **G** switches the big swing, **H** switches the shooter (saved in `settings.json` in the same folder as the sliders).
+In practice, **G** switches the power shot (drive or golf swing), **H** switches the shot tendency (saved in `settings.json` in the same folder as the sliders).
 
-**Tab** opens the feel sliders. They save by themselves to `%LOCALAPPDATA%\BroomballGame\tuning.json`. Delete that file, or press "Back to normal", to undo.
+**Tab** opens the gameplay sliders. They save by themselves to `%LOCALAPPDATA%\BroomballGame\tuning.json`. Delete that file, or press "Reset to Default", to undo.
 
 ## On an Android phone
-Left thumb runs, and sprints past the ring. The buttons on the right say what they do. Simple controls are on to start with: three big buttons, and the rest happens by itself. Turn them off in Settings to get every button (then hold Kick and let go for a hand pass). The pause button shows all the controls.
+Left thumb runs, and sprints past the ring. The buttons on the right say what they do. Simple controls are on to start with: three big buttons, and the rest happens by itself. Turn Simple Controls off in Settings to get every button (then hold Kick and let go for a hand pass). The pause button shows all the controls.
 The season, teams and settings on the phone are its own; they don't move over from the PC. Button sizes and places: `data/phone.json`.
 
 ## Making your own players and teams
 **Create** in the main menu. Changes save when you press Done (or Esc). They're kept in `%LOCALAPPDATA%\BroomballGame\created.json`; copy that file to move them to another PC.
 A player can join whichever team you pick, one team only, or sit out. Online, your friend's players and teams come along.
-**A face from a photo:** on the Body page press "Use a photo of a face", pick a photo (or take one, on a phone), and drag the dots onto the eyes, nose, mouth, chin and the edges of the face. Straight on and in even light works best. On the PC you can also drop the photo on the window. Only a small cut-out of the face is kept, on this device; friends online see the usual face. Ask people first.
-Under **My teams** you can change all ten players and the goalie, the jersey and the logo. A team with both men and women on it plays mixed games, without hitting. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
+**A face from a photo:** on the Body page press "Import Face Photo", pick a photo (or take one, on a phone), and drag the dots onto the eyes, nose, mouth, chin and the edges of the face. Straight on and in even light works best. On the PC you can also drop the photo on the window. Only a small cut-out of the face is kept, on this device; friends online see the usual face. Ask people first.
+Under **My Teams** you can change all ten players and the goalie, the jersey and the logo. A team with both men and women on it plays mixed games, without hitting. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
 
 ## Two players on one PC
-**Two players on this PC** in the main menu. You need two gamepads, or one gamepad and the keyboard. Pick who uses what, and whether you're against each other or on the same team. Hitting and the rink are the ones you last picked for a quick game.
+**Local Multiplayer** in the main menu. You need two gamepads, or one gamepad and the keyboard. Pick who uses what, and whether you're against each other or on the same team. Hitting and the location are the ones you last picked for a quick game.
 
 ## Playing online
 Up to ten people, each on their own phone or PC. Everybody needs the same version of the game.
-1. One picks **Play with friends > Start a game for friends**.
-2. On the same Wi-Fi (or on that phone's hotspot) the others pick **Play with friends** and find it under **Games on your Wi-Fi**. Not on the same Wi-Fi: send them the code shown, they type it in and press **Join**.
-3. Everybody can change sides. The one who started it can move anyone by pressing their name, or pick how people are split under **Playing**, and presses **Start** when all are in.
+1. One picks **Online Multiplayer > Host Game**.
+2. On the same Wi-Fi (or on that phone's hotspot) the others pick **Online Multiplayer** and find it under **Games on Your Wi-Fi**. Not on the same Wi-Fi: send them the code shown, they type it in and press **Join**.
+3. Everybody can change sides. The one who started it can move anyone by pressing their name, or pick how people are split under **Teams**, and presses **Start** when all are in.
 
 The one who started it picks men's, women's or mixed and their own team, and the first person on the other side picks the other one. Teams you made yourself come along when you join.
 
-It plays like a game on your own. Pausing stops it for everybody, and anyone can carry on or skip a replay. If somebody leaves, the computer has their player and they can come back for the next game. Type your name at the top of the **Play with friends** page.
+It plays like a game on your own. Pausing stops it for everybody, and anyone can carry on or skip a replay. If somebody leaves, the computer has their player and they can come back for the next game. Type your name at the top of the **Online Multiplayer** page.
 
 If the game isn't in the list, type the address shown on the first one's screen (like `192.168.1.50`). Phones and PCs mix.
 

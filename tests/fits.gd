@@ -73,6 +73,9 @@ func _look(pg: String, shape: Vector2i, screen: Vector2) -> void:
 	var roll := main.menu._col.get_parent() is ScrollContainer
 	for c: Control in main.menu._col.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree() or not (c is Label or c is Button or c is LineEdit): continue
+		var wide := c.get_theme_font("font").get_string_size(c.text, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x if not c is LineEdit else 0.0
+		if c is Button and wide > c.size.x - 8.0: out += " [%s is cut off: %d in %d]" % [c.text, wide, c.size.x]
+		if c is Label and c.custom_minimum_size.x == Menu.LABEL and wide > Menu.LABEL: out += " [%s is wider than its column: %d]" % [c.text, wide]
 		var r := c.get_global_rect()
 		if r.position.x < 0.0 or r.end.x > screen.x or not roll and (r.position.y < 0.0 or r.end.y > screen.y):
 			var what: String = c.text

@@ -1,35 +1,35 @@
 {
   "_about": "The hidden test menu (view/lab.gd): in practice, press the word Paused five times. x = toward the net you attack, y = across. face: them = looking at you, away = back to you. holder = somebody of theirs who stands there with the ball: you can only hit people while their team has it",
-  "title": "Test menu",
-  "open": "Test menu",
+  "title": "Test Menu",
+  "open": "Test Menu",
   "close": "Back",
-  "again": "Start it again",
+  "again": "Restart",
   "again_short": "AGAIN",
-  "practice": "Normal practice",
+  "practice": "Free Practice",
   "taps": 5,
   "_rest": "Seconds before it starts over: after the ball is lost, after a face-off, and between two falls",
   "rest": {"lost": 2.5, "draw": 7.0, "fall": 2.2},
   "run_speed": 0.85,
   "one_punch": 0.02,
   "dials": [
-    {"id": "way", "name": "You attack", "opts": [["Right", 1], ["Left", -1]]},
+    {"id": "way", "name": "Attack Side", "opts": [["Right", 1], ["Left", -1]]},
     {"id": "speed", "name": "Speed", "opts": [["Normal", 1.0], ["Half", 0.5], ["Quarter", 0.25]]},
     {"id": "ice", "name": "Ice", "opts": [["Cold", "cold"], ["Humid", "humid"], ["Snowy", "snowy"]]},
     {"id": "calls", "name": "Penalties", "opts": [["Off", false], ["On", true]]},
-    {"id": "level", "name": "Fights against", "opts": [["Medium", "medium"], ["Hard", "hard"], ["Easy", "easy"]]},
-    {"id": "ends", "name": "Fight ends", "opts": [["As usual", ""], ["You win in one", "win"], ["You lose in one", "lose"]]},
-    {"id": "ko", "name": "Knockout", "opts": [["Any", -1], ["Lifted", 0], ["Spun", 1], ["Timber", 2], ["Folds", 3]]}
+    {"id": "level", "name": "Fight Level", "opts": [["Medium", "medium"], ["Hard", "hard"], ["Easy", "easy"]]},
+    {"id": "ends", "name": "Fight Result", "opts": [["Normal", ""], ["Win in 1 Punch", "win"], ["Lose in 1 Punch", "lose"]]},
+    {"id": "ko", "name": "Knockout", "opts": [["Random", -1], ["Lifted", 0], ["Spun", 1], ["Timber", 2], ["Folds", 3]]}
   ],
   "tests": [
-    {"id": "stand", "name": "Hit somebody, face to face", "me": [6, 0], "them": [11, 0], "face": "them", "holder": [10, 6]},
-    {"id": "behind", "name": "Hit somebody from behind", "me": [6, 0], "them": [11, 0], "face": "away", "holder": [10, 6]},
-    {"id": "boards", "name": "Hit somebody into the boards", "me": [10, 6], "them": [10, 11.6], "face": "them", "holder": [14, 5]},
-    {"id": "carrier", "name": "Somebody standing with the ball", "me": [7, 0], "them": [11.5, 0], "face": "them", "ball": "them"},
-    {"id": "runner", "name": "Somebody running with the ball", "me": [10, 1.5], "them": [21, 0], "face": "them", "ball": "them", "run": true},
+    {"id": "stand", "name": "Open-Ice Hit", "me": [6, 0], "them": [11, 0], "face": "them", "holder": [10, 6]},
+    {"id": "behind", "name": "Hit From Behind", "me": [6, 0], "them": [11, 0], "face": "away", "holder": [10, 6]},
+    {"id": "boards", "name": "Hit Into the Boards", "me": [10, 6], "them": [10, 11.6], "face": "them", "holder": [14, 5]},
+    {"id": "carrier", "name": "Stationary Ball Carrier", "me": [7, 0], "them": [11.5, 0], "face": "them", "ball": "them"},
+    {"id": "runner", "name": "Moving Ball Carrier", "me": [10, 1.5], "them": [21, 0], "face": "them", "ball": "them", "run": true},
     {"id": "fight", "name": "Fight", "me": [9, 3], "them": [10, 3.3], "face": "them", "ball": [2, -4], "fight": true},
-    {"id": "goalie", "name": "Goalie with the ball", "me": [19, 0], "ball": "goalie"},
-    {"id": "ref", "name": "Hit a referee", "me": [6, 0], "ref": [10, 0], "ball": [9, 7]},
-    {"id": "draw", "name": "Face-off in your own end", "draw": [-21, 6.6]},
-    {"id": "falls", "name": "Watch every fall", "me": [5, 3], "them": [10, 0], "face": "them", "ball": [9, 7], "falls": true}
+    {"id": "goalie", "name": "Goalie Holding the Ball", "me": [19, 0], "ball": "goalie"},
+    {"id": "ref", "name": "Referee Hit", "me": [6, 0], "ref": [10, 0], "ball": [9, 7]},
+    {"id": "draw", "name": "Defensive Zone Face-Off", "draw": [-21, 6.6]},
+    {"id": "falls", "name": "All Falls", "me": [5, 3], "them": [10, 0], "face": "them", "ball": [9, 7], "falls": true}
   ]
 }

@@ -275,6 +275,8 @@ func _show_pair(h: Dictionary, a: Dictionary) -> void:
 	for k in 2:
 		var c: Color = looks[k][0]
 		_names[k].text = ((h if k == 0 else a).name as String).to_upper()
+		var room: float = get_viewport().get_visible_rect().size.x * (_names[k].anchor_right - _names[k].anchor_left) - 44.0      # long names get smaller, not wider
+		_names[k].add_theme_font_size_override("font_size", Style.fit(_names[k].get_theme_font("font"), _names[k].text, 28, room))
 		_names[k].add_theme_stylebox_override("normal", Style.plate(c, 0.12))
 		_names[k].add_theme_color_override("font_color", Style.on(c))
 

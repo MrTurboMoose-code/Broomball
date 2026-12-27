@@ -1,8 +1,8 @@
 {
   "_about": "How each kind of player's big swings go wrong. clean = how often a full swing comes off as aimed (0-1). high / wide / low = how the bad ones are shared out. pull: -1 always left, 1 always right, 0 either side. power = shot speed.",
-  "steady": {"name": "Steady", "clean": 0.8, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 0.96},
-  "launcher": {"name": "Misses high", "clean": 0.6, "high": 5, "wide": 1, "low": 0.5, "pull": 0, "power": 1.05},
-  "puller": {"name": "Misses wide", "clean": 0.6, "high": 1, "wide": 5, "low": 0.5, "pull": -1, "power": 1.03},
-  "grounder": {"name": "Misses low", "clean": 0.62, "high": 0.4, "wide": 0.8, "low": 5, "pull": 0, "power": 1.0},
-  "wild": {"name": "Wild", "clean": 0.42, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.14}
+  "steady": {"name": "Accurate", "clean": 0.8, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 0.96},
+  "launcher": {"name": "Shoots High", "clean": 0.6, "high": 5, "wide": 1, "low": 0.5, "pull": 0, "power": 1.05},
+  "puller": {"name": "Shoots Wide", "clean": 0.6, "high": 1, "wide": 5, "low": 0.5, "pull": -1, "power": 1.03},
+  "grounder": {"name": "Shoots Low", "clean": 0.62, "high": 0.4, "wide": 0.8, "low": 5, "pull": 0, "power": 1.0},
+  "wild": {"name": "Erratic", "clean": 0.42, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.14}
 }

@@ -1,5 +1,11 @@
 # Patch notes
 
+## 0.35.1 (2026-12-27)
+- New wording everywhere: menus, settings, the controls list, calls, the creator, seasons and online. For example Location, Difficulty, Division, Ball Carrier, Online Multiplayer.
+- Standings use GP, W, L, OTL, GF, GA and PTS.
+- Long team names no longer run off the edge beside the menus.
+- Nothing changed in how it plays, but everybody in an online game needs the same version.
+
 ## 0.35.0 (2026-12-27)
 - Pick men's, women's or mixed at the top of every page that starts a game. All eight clubs have a men's and a women's team, with 80 new players.
 - No hitting in mixed games, like in real broomball. The hit button goes for the ball instead.
