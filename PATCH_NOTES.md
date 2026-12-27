@@ -1,5 +1,9 @@
 # Patch notes
 
+## 0.35.2 (2026-12-27)
+- The delayed offside call just says "Delayed Offside".
+- Everybody in an online game needs the same version.
+
 ## 0.35.1 (2026-12-27)
 - New wording everywhere: menus, settings, the controls list, calls, the creator, seasons and online. For example Location, Difficulty, Division, Ball Carrier, Online Multiplayer.
 - Standings use GP, W, L, OTL, GF, GA and PTS.

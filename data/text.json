@@ -292,7 +292,7 @@
     "sure": "End this tournament? Confirm"
   },
   "tally": "{n} goals tonight",
-  "delayed_offside": "DELAYED OFFSIDE: TAG UP",
+  "delayed_offside": "DELAYED OFFSIDE",
   "penalty": "PEN",
   "halves": [
     "1st Half",
