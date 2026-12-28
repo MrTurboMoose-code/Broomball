@@ -335,7 +335,7 @@ func fuzz() -> void:
 			i.dive = rng.randf() < 0.003
 			i.knee = rng.randf() < 0.3 if k % 200 > 150 else false
 			g.golf_style = k % 4000 > 2000
-			g.shooter = people[["steady", "launcher", "puller", "grounder", "wild"][(k / 1000) % 5]]
+			g.shooter = people[["steady", "medium", "hard", "wild"][(k / 1000) % 4]]
 			if k % 900 == 0:
 				if k % 2700 != 0: g.rpos = Vector2(rng.randf_range(14, 24), rng.randf_range(-6, 6))   # spend most of it near the net
 				g.feed(k % 1800 == 0)
@@ -383,12 +383,13 @@ func boards() -> void:
 
 func big_swings() -> void:
 	print("\n-- big swings, 300 each")
+	var was := {}
 	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/shooters.json"))
 	for id: String in people:
 		if id.begins_with("_"): continue
 		for golf: bool in [false, true]:
 			var c := {"mishit_high": 0, "mishit_wide": 0, "mishit_low": 0}
-			var hit := 0; var kmh := 0.0; var left := 0
+			var hit := 0; var kmh := 0.0
 			for s in 300:
 				var g := Sim.new(bal, s * 17 + 3)
 				g.shooter = people[id]; g.golf_style = golf
@@ -400,14 +401,12 @@ func big_swings() -> void:
 				ev.merge(seen(g, go(0), 0.25))
 				for m: String in c:
 					if ev.has(m): c[m] += 1
-				if ev.has("mishit_wide") and g.bvel.z < 0.0: left += 1
 				if ev.has("strike"): hit += 1; kmh = maxf(kmh, g.last_shot_kmh)
 			var bad: int = c.mishit_high + c.mishit_wide + c.mishit_low
 			print("      %-9s %-5s up to %3.0f km/h, clean %2d%%  (high %d%%, wide %d%%, along the ice %d%%)" % [id, "golf" if golf else "drive", kmh, 100 - bad / 3, c.mishit_high / 3, c.mishit_wide / 3, c.mishit_low / 3])
 			if hit < 300: check("every swing connects", false, "%s %d" % [id, hit])
-			if id == "launcher": check("the launcher mostly launches it", c.mishit_high > c.mishit_wide and c.mishit_high > c.mishit_low)
-			if id == "puller": check("the puller pulls it left", c.mishit_wide > c.mishit_high and left > c.mishit_wide * 0.9)
-			if id == "grounder": check("the grounder keeps it on the ice", c.mishit_low > c.mishit_high * 3)
+			if was.has(golf): check("%s misses more than the one before and shoots harder" % id, bad > was[golf][0] and kmh > was[golf][1])
+			was[golf] = [bad, kmh]
 	var d := shoot("full", Vector2(0, 0), Vector2.ZERO, 5)
 	run(d, go(0), 0.25)
 	check("a golf swing is well above a drive", bal.golf_speed > bal.full_speed * 1.15, "%.0f against %.0f km/h" % [bal.golf_speed * 3.6, bal.full_speed * 3.6])

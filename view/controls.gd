@@ -26,6 +26,42 @@ var _eaten := {"pass": false, "flip": false, "kick": false}      # held presses 
 
 var _way := Vector2.ZERO                 # the stick or the keys as they are: right and down
 var _went := false                       # some button went down this tick
+var at_draw := false                     # taking a face-off, last tick
+var draw_way := Vector2.ZERO             # the way picked for a won face-off. It stays when they let go (playtest, R43)
+var _way_now := Vector2.ZERO             # what's held right now, and for how long
+var _way_t := 0.0
+var _way_was := Vector2.ZERO             # what was held just before that, without letting go in between
+var _way_was_t := 0.0
+
+const WAY_SLIP := 0.1                    # two keys never come up at once: the last bit of one of them isn't a new direction
+const WAY_LEFT_OVER := 0.4               # still holding a way from before the whistle: it only counts as picked after this long
+
+
+## Every tick of a face-off, before draw_press: the way they picked, held or not. Picking another way changes it.
+func draw_pick(i: SimInput, dt: float, first: bool) -> void:
+	var held := i.aim if i.aim.length() > 0.3 else Vector2.ZERO
+	if first:
+		draw_way = Vector2.ZERO; _way_now = held; _way_was = Vector2.ZERO; _way_was_t = 0.0
+		_way_t = -WAY_LEFT_OVER if held != Vector2.ZERO else 0.0
+	elif held == Vector2.ZERO:
+		_way_now = Vector2.ZERO; _way_was = Vector2.ZERO; _way_t = 0.0; _way_was_t = 0.0
+	elif _way_now != Vector2.ZERO and absf(_way_now.angle_to(held)) < 0.4:
+		_way_now = held; _way_t += dt
+	else:
+		if not _slip():                              # what they had until now, unless it was only a slip itself
+			_way_was = _way_now; _way_was_t = _way_t
+		_way_now = held; _way_t = minf(_way_t, 0.0) + dt
+	if held != Vector2.ZERO:
+		var way := _way_was if _slip() else _way_now
+		if _way_t >= 0.0:
+			draw_way = way
+		i.aim = way
+	else:
+		i.aim = draw_way
+
+
+func _slip() -> bool:
+	return _way_was != Vector2.ZERO and _way_t < WAY_SLIP and _way_t < _way_was_t
 
 
 ## On a face-off it counts when a button goes down, not when it comes up again, and that press is then used up.
@@ -259,6 +295,11 @@ func _mouse_shot(i: SimInput, dt: float) -> void:
 		_lmb = 0.0
 	else:
 		_lmb = 0.0
+
+
+## The Shoot button, from the moment it goes down.
+func shoot_down() -> bool:
+	return _lmb > 0.0
 
 
 func new_ball() -> bool:

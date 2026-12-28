@@ -122,6 +122,9 @@ func _go() -> void:
 	await ticks(60)
 	check("past the ring: sprints", t.sprint and p.stamina < 1.0 and p.vel.length() > jog, "%.1f m/s" % p.vel.length())
 	await snap("sprint")
+	g.free_ball(null); g.bpos = Vector3(-20.0 * p.att, 0.073, 0)      # nobody may get to it now: you'd be them, and this one the computer's
+	for q: Runner in g.runners:
+		if not q.out and q != p: q.pos = Vector2(-24.0 + q.idx, 11.0 if q.idx % 2 else -11.0); q.vel = Vector2.ZERO
 	slide(0, Vector2(330, 420)); await ticks(5)
 	finger(0, Vector2(330, 420), false)
 	await ticks(60)

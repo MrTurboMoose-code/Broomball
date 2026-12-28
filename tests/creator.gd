@@ -120,6 +120,8 @@ func _go() -> void:
 	check("rubbish is tidied up", ok.players.size() == 2 and ok.teams.size() == 1 and ok.teams[0].players.size() == 10 and ok.players[1].name.length() == Teams.NAME_MOST and ok.teams[0].look.stripes <= 19)
 	check("nobody can cheat on ratings", ok.players.all(func(q: Dictionary) -> bool: return Teams.total(q) <= 21.01))
 	check("a list that's far too long is cut", main.clean_made({"players": range(5000).map(func(_i: int) -> Dictionary: return {"name": "x"})}, 10, 8).players.size() == 10)
+	var kinds := ["steady", "launcher", "puller", "grounder", "wild", "medium", "_was", "cats", 3].map(func(x: Variant) -> String: return Teams.clean_player({"shooter": x}).shooter)
+	check("players from before keep a tendency like the one they had", kinds == ["steady", "hard", "hard", "medium", "wild", "medium", "steady", "steady", "steady"])
 	var again: Dictionary = Teams.clean_team(bytes_to_var(var_to_bytes(Wardrobe.full(main.teams[3]))))
 	check("a team survives the trip to a friend", again.players[2].speed == main.teams[3].players[2].speed and again.players[2].does == main.teams[3].players[2].does and again.players[2].shoots == main.teams[3].players[2].shoots and again.players[2].height == main.teams[3].players[2].height and again.goalie.name == main.teams[3].goalie.name)
 	# every page fits on the screen

@@ -9,7 +9,7 @@ teams = [("Grain Belt Threshers", "THR", "#d9a400", "#3a2a10", "hits hard", dict
  ("Red Coulee Rattlers", "RCR", "#c3282d", "#22191a", "shoots a lot", dict(shot=1, defend=-.5)), ("Elevator City Ironworks", "ELV", "#6d7886", "#1b2027", "stays at home", dict(defend=1, shot=-.5)),
  ("Pelican Narrows Paddlers", "PEL", "#1a9c8b", "#08332f", "moves the ball", dict(aim=1, check=-.5)), ("Buffalo Pound Stampede", "BUF", "#7a4a26", "#f0dfc0", "big and slow", dict(check=1.3, shot=.5, speed=-.4)),
  ("Northern Lights", "NOR", "#6b3fc4", "#aef25b", "tricky", dict(control=1, defend=-.5)), ("Gravel Road Gophers", "GOP", "#4d8f3a", "#f4f1e6", "never quits", dict(speed=.4, control=.3))]
-shooters = {k: v for k, v in json.loads((D/"shooters.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+shooters = {"steady": "steady", "launcher": "hard", "puller": "medium", "grounder": "steady", "wild": "wild"}      # the five there used to be: still drawn from, so everybody else about the people stays the same
 names = [f"{a} {b}" for a in first for b in last]; random.shuffle(names)
 used, out = set(), []
 # defence usually swings harder, forwards are usually faster with better hands. About one in six is built the other way
@@ -37,7 +37,7 @@ for full, short, c1, c2, style, bias in teams:
         p["shoots"] = "L" if build.random() < .6 else "R"; p["height"] = round((166 if g else 179) + tall + build.gauss(0, 5.5))
         p["weight"] = round((23.8 if g else 25.6) * (p["height"] / 100) ** 2 * shape(build, 1.5 if short == "BUF" else -1.2 if short == "WHI" else 0))
         p["weight"] = min(p["weight"], 126)
-        p["swing"] = random.choice(["drive", "drive", "golf"]); p["shooter"] = random.choice(list(shooters)); ps.append(p)
+        p["swing"] = random.choice(["drive", "drive", "golf"]); p["shooter"] = shooters[random.choice(list(shooters))]; ps.append(p)
     out.append(dict(name=full, short=short, shirt=c1, trim=c2, style=style, goalie=dict(name=name(), number=nums[10], shoots="L" if build.random() < .6 else "R", height=round(180 + build.gauss(0, 5)), weight=round(84 * shape(build))), players=ps))
 # Every club also has a men's and a women's team. Whoever is on the mixed one plays for theirs too, in the same spot; the other spots get somebody new.
 new = random.Random(36)
@@ -59,7 +59,7 @@ def person(t, bias, k, g):
     tall = {"LD": 3, "RD": 3, "C": 0}.get(job, -1) + (4 if t["short"] == "BUF" else 0)
     p["shoots"] = side; p["height"] = round((166 if g else 179) + tall + new.gauss(0, 5.5))
     p["weight"] = min(126, round((23.8 if g else 25.6) * (p["height"] / 100) ** 2 * shape(new, 1.5 if t["short"] == "BUF" else -1.2 if t["short"] == "WHI" else 0)))
-    p["swing"] = new.choice(["drive", "drive", "golf"]); p["shooter"] = new.choice(list(shooters)); return p
+    p["swing"] = new.choice(["drive", "drive", "golf"]); p["shooter"] = shooters[new.choice(list(shooters))]; return p
 for t, (*_, bias) in zip(out, teams):
     all11 = t.pop("players") + [t.pop("goalie")]
     t["defence"] = DEFENCE[t["short"]]; t["mixed"] = "".join("F" if p["name"].split()[0] in women else "M" for p in all11)

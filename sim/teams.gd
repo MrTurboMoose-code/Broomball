@@ -31,6 +31,13 @@ static func shooters() -> Dictionary:
 	return _shooters
 
 
+## One that's there. Players made before 0.42.0 can have one that's gone: they get the nearest.
+static func shooter_id(v: Variant) -> String:
+	var all := shooters()
+	var id: String = all._was.get(v, v) if v is String else "steady"
+	return id if all.has(id) and not id.begins_with("_") else "steady"
+
+
 static func load_all() -> Array:
 	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/teams.json"))
 	for t: Dictionary in raw.teams:
@@ -113,7 +120,7 @@ static func finish(t: Dictionary) -> void:
 
 
 static func finish_player(p: Dictionary) -> void:
-	p.miss = shooters().get(p.get("shooter", "steady"), shooters().steady)
+	p.miss = shooters()[shooter_id(p.get("shooter"))]
 	if not p.get("gear") is Dictionary:
 		p.gear = {}
 	var h := absi(("%s%d" % [p.name, int(p.number)]).hash())
@@ -179,7 +186,7 @@ static func _colour(v: Variant, other: String) -> String:
 static func clean_player(raw: Variant, job := "C") -> Dictionary:
 	var d: Dictionary = raw if raw is Dictionary else {}
 	var p := {"name": _word(d.get("name"), NAME_MOST, "Player"), "number": int(_num(d.get("number"), 0, 99, 10)), "job": d.job if d.get("job") in JOBS else job,
-		"swing": "golf" if d.get("swing") is String and d.swing == "golf" else "drive", "shooter": d.shooter if d.get("shooter") is String and shooters().has(d.shooter) and not (d.shooter as String).begins_with("_") else "steady"}
+		"swing": "golf" if d.get("swing") is String and d.swing == "golf" else "drive", "shooter": shooter_id(d.get("shooter"))}
 	for k: String in RATINGS:
 		p[k] = snappedf(_num(d.get(k), 1.0, 5.0, 3.0), 0.1)
 	var g: Dictionary = d.gear if d.get("gear") is Dictionary else {}
@@ -293,7 +300,7 @@ static func random_player(rule: Dictionary, names: Dictionary, job: String, line
 	if body_is == "":
 		body_is = "f" if randf() < 0.4 else "m"
 	var p := {"name": "%s %s" % [names[body_is].pick_random(), names.last.pick_random()], "number": randi_range(2, 98), "job": job, "swing": "golf" if randf() < 0.33 else "drive",
-		"shooter": ["steady", "steady", "launcher", "puller", "grounder", "wild"].pick_random(), "body": body_is, "skin": randi() % 4, "hair": randi() % 5, "shoots": "L" if randf() < 0.6 else "R"}
+		"shooter": ["steady", "steady", "medium", "medium", "hard", "wild"].pick_random(), "body": body_is, "skin": randi() % 4, "hair": randi() % 5, "shoots": "L" if randf() < 0.6 else "R"}
 	p.height = roundi((178.0 if p.body == "m" else 166.0) + randf_range(-9.0, 9.0) + (3.0 if job in ["LD", "RD"] else 0.0))
 	p.weight = roundi((82.0 if p.body == "m" else 67.0) * pow(p.height / (178.0 if p.body == "m" else 166.0), 2.0) * [randf_range(0.78, 0.88), randf_range(0.92, 1.06), randf_range(0.92, 1.06), randf_range(1.12, 1.24), randf_range(1.3, 1.48)].pick_random())
 	if job == "G":                                 # big ones who fill the net, and now and then a skinny quick one

@@ -1094,9 +1094,14 @@ func _presses(c: Controls, at: int, team: int, dt: float) -> SimInput:
 		c.side_pref = c.easy.side(sim, at, dt, c.side_pref)
 	var i := c.read(dt, _mouse_point(sim.att(team) if sim.m else flip), flip, has, mode == "game", sim.runners[at].hand if at >= 0 else 1.0)
 	if help and at >= 0:
+		c.easy.hands_full = c.shoot_down()
 		c.easy.help(i, sim, at, dt, mode == "game")
 	if mode == "game" and sim.m.taking_draw(sim, at):
+		c.draw_pick(i, dt, not c.at_draw)
 		c.draw_press(i)
+		c.at_draw = true
+	else:
+		c.at_draw = false
 	if fights(at):
 		c.fight_press(i)
 	return i
@@ -2614,7 +2619,7 @@ func _load_options() -> void:
 			if int(opt[k]) >= had:
 				opt[k] = int(opt[k]) + built_in - had
 	opt.clubs = built_in
-	if not opt.shooter in ids: opt.shooter = "steady"
+	opt.shooter = Teams.shooter_id(opt.shooter)
 	if not skills.has(opt.skill): opt.skill = "medium"
 	if not opt.quality in ["high", "medium", "low"]: opt.quality = "high"
 	if opt.auto and not opt.fair:                    # up to 0.19.1 one hitch was enough to turn it down for good: find out again, once

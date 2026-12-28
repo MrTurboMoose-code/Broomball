@@ -4,6 +4,7 @@ extends RefCounted
 
 static var set_up: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/simple.json"))
 
+var hands_full := false          # Shoot is down: they're after a hit, so don't poke the ball away first
 var did := {}                    # what it pressed last, for the tests
 var _wait := {}                  # thing: seconds until it may do that again
 var _been := {}                  # thing: how long there's been a reason to
@@ -60,7 +61,7 @@ func help(i: SimInput, w: Sim, at: int, dt: float, game: bool) -> void:
 	if not game:
 		return
 	var theirs := w.carrier >= 0 and w.runners[w.carrier].team != p.team
-	if _long("poke", theirs and p.in_reach(w, w.n("poke_reach")) and p.poke_cool <= 0.0, dt) > float(set_up.poke_after) and _wait.get("poke", 0.0) <= 0.0:
+	if _long("poke", theirs and p.in_reach(w, w.n("poke_reach")) and p.poke_cool <= 0.0, dt) > float(set_up.poke_after) and _wait.get("poke", 0.0) <= 0.0 and not hands_full:
 		i.poke = true
 		_wait.poke = float(set_up.poke_again)
 		did.poke = true

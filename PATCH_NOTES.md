@@ -1,5 +1,15 @@
 # Patch notes
 
+## 0.42.1 (2026-12-28)
+- Pressing Shoot to hit somebody who has the ball is always a hit now. It used to turn into a shot down the ice if you held it a bit long, or if the ball came loose just before.
+- Simple controls no longer poke the ball away while you're holding Shoot for a hit.
+- Shot tendency is power against accuracy now: Accurate (slower), Medium, Hard and Hardest (erratic). They all score about as often. Players you already made get the nearest one.
+- Full shots leave the rink less often.
+- Won face-offs go to the teammate the green line shows, whichever way you hold. Holding forward goes to the winger on that side; it used to give the ball away.
+- The direction you pick at a face-off stays when you let go. Pick another one to change it.
+- Fixed: pressing right as the ball dropped at a face-off did nothing.
+- Fixed on phones: the first picture of a saved video was the menu.
+
 ## 0.41.0 (2026-12-27)
 - Goalies turn with the ball: to the side, and partly behind them when it goes round the net.
 - Goalies jump for some of the high shots.

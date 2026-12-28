@@ -9,7 +9,7 @@ const STATE := {
 	"swing_power": "u", "swing_aim": "f2", "trap_t": "z", "poke_t": "z", "poke_cool": "z", "fed_t": "z", "dived": "b", "dive_hold": "b",
 	"knee_side": "z", "knee_struck": "b", "knee_was": "b", "push_cool": "z", "boost_t": "z", "recover_t": "z", "hop_t": "z",
 	"hit_t": "z", "hit_cool": "z", "hit_dir": "f2", "crease_early": "b", "was_in_crease": "b", "out": "b", "who": "i", "since_ball": "f",
-	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b"}
+	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b"}
 enum Fell { FALL, TRIP, HIT, BIG, SLIP, BOARDS, PUNCH }      # what put them down: it looks different (data/falls.json)
 const SHOTS: Array[String] = ["wrist", "half", "full", "golf"]
 const HOP_TIME := 0.55
@@ -73,6 +73,7 @@ var hit_t := 0.0                       # lunging in for a hit
 var hit_cool := 0.0
 var hit_on := 0                        # who a hit is meant for: 0 = another player, 1 and 2 a goalie, 3 and 4 a referee
 var hit_dir := Vector2.RIGHT
+var for_hit := false                   # Shoot is being held to hit somebody, not to wind up
 var crease_early := false
 var was_in_crease := false
 
@@ -484,13 +485,51 @@ func _other(w: Sim, i: SimInput) -> int:
 	return pick
 
 
+## Shoot, pressed while an opponent had the ball: that was to hit them, whatever has happened to the ball since (playtest, R43). It was going down the ice as a shot
+## if the ball came loose, or was suddenly yours, just before the button came up. True = hit them now. A press that isn't a hit any more, but can't be meant as a shot either, does nothing.
+func _press_for_hit(w: Sim, i: SimInput) -> bool:
+	var foe := w.carrier >= 0 and w.runners[w.carrier].team != team
+	if i.windup and windup_t == 0.0 and (foe or _had_it(w, w.n("hit_seek")) != null):
+		for_hit = true
+	if for_hit:
+		if i.release_shot:
+			i.release_shot = false
+			i.wrist = true
+		elif not i.windup or not foe and _had_it(w, 99.0) == null:      # let go, or it hasn't been theirs for a while: a real shot can begin
+			for_hit = false
+		i.windup = false
+		if not i.wrist:
+			return false
+		for_hit = false
+	if not i.wrist or foe:                     # they still have it: the usual way
+		return false
+	var q := _had_it(w, w.n("hit_seek"))
+	if q == null:
+		return false
+	i.wrist = false
+	return hit_cool <= 0.0 and recover_t <= 0.0 and w.contact != "none" and absf(_hit_way(i).angle_to(q.pos + q.vel * 0.18 - pos)) < 0.8
+
+
+## The nearest opponent who had the ball a moment ago: too short for anybody to have seen it and pressed something else.
+func _had_it(w: Sim, far: float) -> Runner:
+	var best: Runner = null
+	for q: Runner in w.runners:
+		if q.team != team and not q.out and not q.lying() and q.since_ball < w.n("hit_means") and q.pos.distance_to(pos) < far:
+			best = q
+			far = q.pos.distance_to(pos)
+	return best
+
+
+func _hit_way(i: SimInput) -> Vector2:
+	if i.has_point:
+		return (Vector2(i.point.x, i.point.z) - pos).normalized()
+	return i.aim.normalized() if i.aim.length() > 0.3 else fwd()
+
+
 func _start_hit(w: Sim, i: SimInput, on := 0) -> void:
 	hit_on = on
-	var dir := fwd()
-	if i.has_point:
-		dir = (Vector2(i.point.x, i.point.z) - pos).normalized()
-	elif i.aim.length() > 0.3:
-		dir = i.aim.normalized()
+	for_hit = false
+	var dir := _hit_way(i)
 	var best := w.n("hit_seek")
 	if on > 0:
 		var g: Goalie = w.goalies[on - 1] if on < 3 else null
@@ -677,7 +716,11 @@ func step_hands(w: Sim, i: SimInput) -> void:
 			_start_hit(w, i, other)
 			return
 	if not can_play(w):
+		for_hit = false
 		drop_ball(w)
+		return
+	if w.m and w.person(idx) and _press_for_hit(w, i):
+		_start_hit(w, i)
 		return
 	var low := w.bpos.y < 0.45
 	var free := w.carrier < 0 or w.carrier == idx
@@ -696,6 +739,8 @@ func step_hands(w: Sim, i: SimInput) -> void:
 	if i.wrist and foe and w.contact == "none":             # no hitting in this game: go for the ball instead
 		i.wrist = false
 		i.poke = true
+	if i.wrist and foe:                                     # just missed one: a swing now would only send their ball down the ice
+		i.wrist = false
 	if i.kick:
 		trap_t = 0.25
 		_maybe_jump(w)
@@ -728,7 +773,7 @@ func step_hands(w: Sim, i: SimInput) -> void:
 	if not free:                       # someone has it: only a ball that's got away from them is yours
 		var c: Runner = w.runners[w.carrier]
 		var theirs := w.ball2().distance_to(c.pos)
-		if c.team == team or theirs < w.n("steal_gap") or w.ball2().distance_to(pos) > theirs - 0.35:
+		if for_hit or c.team == team or theirs < w.n("steal_gap") or w.ball2().distance_to(pos) > theirs - 0.35:
 			return
 	var rel := w.ballv2() - vel
 	if w.last_team != team and w.last_team >= 0 and rel.length() > w.n("cut_off_speed"):
@@ -1113,7 +1158,7 @@ func step_swing(w: Sim, i: SimInput) -> void:
 		var bat := swing_kind != "flip" and swing_kind != "kick"
 		var mine := w.carrier < 0 or w.carrier == idx or not _shielded(w)
 		var ready := swing_t < swing_len - swing_delay(swing_kind) and mine and in_reach(w, 0.35)
-		if ready and swing_kind in SHOTS and swing_power == 0.0 and _not_a_shot(w):
+		if ready and swing_kind in SHOTS and (w.carrier >= 0 and w.runners[w.carrier].team != team or swing_power == 0.0 and _not_a_shot(w)):      # their ball: knock it loose, never a shot with it
 			swing_kind = ""
 			_poke(w, i)
 		elif ready and w.bpos.y < (w.n("shoulder") if bat else 0.75):
@@ -1305,7 +1350,7 @@ func _strike(w: Sim, kind: String) -> void:
 	lost_t = 0.4
 	w.say("kick" if kind == "kick" else "strike", clampf(v.length() / 27.0, 0.2, 1.0), self)
 	if w.m:
-		w.m.hard_hit(w, v.length())
+		w.m.hard_hit(w, v.length() / (float(shooter.power) if kind in ["half", "full", "golf"] else 1.0))      # what splits it is the swing, not whose it is
 
 
 ## Out of their own end along the nearer boards.
@@ -1344,7 +1389,7 @@ func _mishit(w: Sim, v: Vector3, kind: String, air: bool) -> Vector3:
 	if pick < float(shooter.high):
 		w.say("mishit_high", 1.0, self)
 		v = v * 0.88
-		v.y += sp * (0.2 + w.rnd() * 0.22)
+		v.y += sp * (w.n("mishit_up") + w.rnd() * w.n("mishit_up_vary"))
 	elif pick < float(shooter.high) + float(shooter.wide):
 		w.say("mishit_wide", 1.0, self)
 		var way := float(shooter.pull)
@@ -1353,7 +1398,7 @@ func _mishit(w: Sim, v: Vector3, kind: String, air: bool) -> Vector3:
 		v = v.rotated(Vector3.UP, -way * hand * (0.12 + w.rnd() * 0.16))      # + is to a right-hander's right
 	else:
 		w.say("mishit_low", 1.0, self)
-		v = v * 0.8
+		v = v * w.n("mishit_low_power")
 		v.y = -0.5
 	return v
 

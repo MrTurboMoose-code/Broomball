@@ -1,8 +1,8 @@
 {
-  "_about": "How each kind of player's big swings go wrong. clean = how often a full swing comes off as aimed (0-1). high / wide / low = how the bad ones are shared out. pull: -1 always left, 1 always right, 0 either side. power = shot speed.",
-  "steady": {"name": "Accurate", "clean": 0.8, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 0.96},
-  "launcher": {"name": "Shoots High", "clean": 0.6, "high": 5, "wide": 1, "low": 0.5, "pull": 0, "power": 1.05},
-  "puller": {"name": "Shoots Wide", "clean": 0.6, "high": 1, "wide": 5, "low": 0.5, "pull": -1, "power": 1.03},
-  "grounder": {"name": "Shoots Low", "clean": 0.62, "high": 0.4, "wide": 0.8, "low": 5, "pull": 0, "power": 1.0},
-  "wild": {"name": "Erratic", "clean": 0.42, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.14}
+  "_about": "Every kind of shooter: a ladder, softer and truer at the top, harder and wilder at the bottom. clean = how often a full swing comes off as aimed (0-1). high / wide / low = how the bad ones are shared out. pull: -1 always left, 1 always right, 0 either side. power = shot speed. They all score about as often (tests/full_shots.gd), so none is the only one worth picking: keep it like that.",
+  "_was": {"launcher": "hard", "puller": "hard", "grounder": "medium"},
+  "steady": {"name": "Accurate", "clean": 0.86, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 0.9},
+  "medium": {"name": "Medium", "clean": 0.74, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.0},
+  "hard": {"name": "Hard", "clean": 0.62, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.1},
+  "wild": {"name": "Hardest", "clean": 0.48, "high": 1, "wide": 1, "low": 1, "pull": 0, "power": 1.2}
 }

@@ -33,5 +33,20 @@ func _go() -> void:
 			off += absf(r - s.r) + absf(g - s.g) + absf(b - s.b); n += 3
 	check("the colours come out right, the right way up", off / n < 0.03, "%.3f off" % (off / n))
 	seen.save_png("res://shots/film_seen.png"); var o := FileAccess.open("res://shots/film_%s.nv12" % way, FileAccess.WRITE); o.store_buffer(data); o.close()
-	f.stop_all(); check("nothing left behind", AudioServer.get_bus_effect_count(0) == before and not f.rolling)
-	paused = false; print("PHONE FILM (%s): " % way, "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))
+	f.stop_all(); paused = false
+	# straight out of the menu, like Save Video: no menu in any picture, the first one either (playtest, R43)
+	var cover := ColorRect.new(); cover.color = Color(1, 0, 1); cover.size = Vector2(4000, 4000); var top := CanvasLayer.new(); top.layer = 100; top.add_child(cover); root.add_child(top)
+	for tries in 4:
+		top.visible = true
+		for k in 20 + tries: await process_frame
+		got.clear(); top.visible = false; f.start()
+		var until := Time.get_ticks_msec() + 700
+		while Time.get_ticks_msec() < until: await process_frame
+		var pink := 0
+		for g: Array in got:
+			var c := (g[0] as PackedByteArray); var mid := w * h + (h / 4) * w + w / 4 * 2
+			if c[mid] > 170 and c[mid + 1] > 170: pink += 1
+		check("the menu isn't in it", got.size() > 5 and pink == 0, "%d of %d pictures, the first after %.2f s" % [pink, got.size(), got[0][1] / 1000000.0]); f.stop_all()
+	top.queue_free()
+	check("nothing left behind", AudioServer.get_bus_effect_count(0) == before and not f.rolling)
+	print("PHONE FILM (%s): " % way, "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

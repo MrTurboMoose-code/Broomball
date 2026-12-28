@@ -6,6 +6,7 @@ extends Node
 const TALL := 720
 const EVERY := 1.0 / 31.0                  # at most 30 pictures a second
 const FILE := "user://film.mp4"
+const SETTLE := 4                          # frames until the highlight is really what comes out: the picture is one or two behind the game
 const BUS := 0                             # everything you hear goes through this one
 var rolling := false
 var failed := ""                           # what went wrong, for the log
@@ -16,6 +17,7 @@ var on_picture := Callable()               # tests look at the pictures without 
 var _pack: SubViewport
 var _ear: AudioEffectCapture
 var _began := 0                            # microseconds
+var _ready_at := 0                         # how many frames the game has to have drawn first
 var _next := 0.0
 var _heard := 0                            # sound so far, in samples
 var _waiting := 0                          # pictures still on their way from the graphics chip
@@ -69,16 +71,16 @@ func start() -> bool:
 	AudioServer.add_bus_effect(BUS, _ear)
 	rolling = true
 	_began = 0
+	_ready_at = Engine.get_frames_drawn() + SETTLE
 	return true
 
 
 func _process(dt: float) -> void:
 	if not rolling:
 		return
-	if _began == 0:                            # the first picture of the highlight isn't there before the second frame
-		_began = -1
+	if Engine.get_frames_drawn() < _ready_at:  # what's in the picture now is still from before: the menu (playtest, R43)
 		return
-	if _began < 0:
+	if _began == 0:
 		_began = Time.get_ticks_usec()
 		_ear.clear_buffer()
 	_next -= dt

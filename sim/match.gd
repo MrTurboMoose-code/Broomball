@@ -259,30 +259,39 @@ func _setup_draw(w: Sim, at: Vector2) -> void:
 	w.last_team = -1
 	w.last_of = [[-1, -1], [-1, -1]]
 	for team in 2:
-		var a := att[team]
-		var on: Array[Runner] = []
-		for p: Runner in w.runners:
-			if p.team == team and not p.out:
-				on.append(p)
-		# short a player: the centre and the defence stay, a wing goes first
-		var seats := [0, 1, 2, 3, 4, 5]
-		if on.size() == 4: seats = [0, 1, 3, 4]
-		elif on.size() == 3: seats = [0, 3, 4]
-		on.sort_custom(func(x: Runner, y: Runner) -> bool: return x.idx < y.idx)
+		var on := _on_ice(w, team)
 		for k in on.size():
-			var p := on[k]
-			var o: Vector2 = LINEUP[seats[k]]
-			var want := Vector2(at.x - a * o.x, at.y + o.y * a)
-			want.x = clampf(want.x, -25.0, 25.0)
-			want.y = clampf(want.y, -11.4, 11.4)
-			var e := Rink.edge(want)
-			if e > -0.7:
-				want -= Rink.edge_normal(want) * (e + 0.7)
-			_stand(p, want)
+			_stand(on[k], _place(team, k, on.size()))
 		_seat_for_draw(w, team, on)
 	draws += 1
 	place_refs(w)
 	w.say("lineup")
+
+
+func _on_ice(w: Sim, team: int) -> Array[Runner]:
+	var on: Array[Runner] = []
+	for p: Runner in w.runners:
+		if p.team == team and not p.out:
+			on.append(p)
+	on.sort_custom(func(x: Runner, y: Runner) -> bool: return x.idx < y.idx)
+	return on
+
+
+## Where the k-th of a team lines up for the face-off at `spot`, with this many on the ice.
+func _place(team: int, k: int, many: int) -> Vector2:
+	# short a player: the centre and the defence stay, a wing goes first
+	var seats := [0, 1, 2, 3, 4, 5]
+	if many == 4: seats = [0, 1, 3, 4]
+	elif many == 3: seats = [0, 3, 4]
+	var a := att[team]
+	var o: Vector2 = LINEUP[seats[k]]
+	var want := Vector2(spot.x - a * o.x, spot.y + o.y * a)
+	want.x = clampf(want.x, -25.0, 25.0)
+	want.y = clampf(want.y, -11.4, 11.4)
+	var e := Rink.edge(want)
+	if e > -0.7:
+		want -= Rink.edge_normal(want) * (e + 0.7)
+	return want
 
 
 ## Whoever you were, you take the draw. Two on a team: the second one is the first wing. With more they take turns at it, and the others stay who they were.
@@ -425,7 +434,7 @@ func _contest(w: Sim, hands: Array) -> void:
 			continue
 		var i := _hand_for(w, team, hands)
 		var went := _pressed(i) if i else since_drop >= quick[team]
-		if went and since_drop > 0.1 and (best < 0 or w.rnd() > 0.5):
+		if went and (i or since_drop > 0.1) and (best < 0 or w.rnd() > 0.5):
 			best = team
 			dir = i.aim if i else Vector2.ZERO
 	if best >= 0:
@@ -434,7 +443,7 @@ func _contest(w: Sim, hands: Array) -> void:
 		var c := centre(w, best)
 		var to := draw_to(w, best, dir)
 		if to >= 0:
-			dir = w.runners[to].pos - spot
+			dir = w.runners[to].pos + w.runners[to].vel * float(r.draw_lead) - spot
 		elif dir.length() <= 0.3 or _at_our_net(best, dir):
 			dir = Vector2(0, signf(spot.y + 0.01)) if _own_end(best) else Vector2(-att[best], 0)
 		dir = dir.normalized().rotated(w.spread() * 0.05) * r.draw_speed
@@ -465,20 +474,25 @@ func taking_draw(w: Sim, idx: int) -> bool:
 	return c != null and c.idx == idx
 
 
-## Who a won face-off goes to: the teammate nearest the way that's held, or one of the defence if nothing is. -1 = nobody that way, it just goes there.
+## Who a won face-off goes to: the teammate nearest the way that's held, or one of the defence if nothing is. There's always somebody: held forward it's the wing on that side,
+## because a ball straight up the ice only ever went to the other team (playtest, R43). -1 = nobody at all.
 func draw_to(w: Sim, team: int, held: Vector2) -> int:
 	var c := centre(w, team)
 	var way := held if held.length() > 0.3 else Vector2(-att[team], 0)
-	var best := deg_to_rad(r.draw_cone)
+	var best := 9.0
 	var pick := -1
-	if _own_end(team) and (held.length() <= 0.3 or _at_our_net(team, held)):
+	var said := held.length() > 0.3
+	if _own_end(team) and not said:
 		return _safe_mate(w, team, c)
-	for p: Runner in w.runners:
-		if p.team != team or p == c or p.out:
+	var on := _on_ice(w, team)
+	for k in on.size():
+		var p := on[k]
+		if p == c:
 			continue
-		if _at_our_net(team, p.pos - spot):
+		var at := _place(team, k, on.size()) - spot          # where they lined up, or it could turn into somebody else as they start running
+		var off := absf(way.angle_to(at))
+		if _at_our_net(team, at) and (not said or off > 1.3 or at.x * att[team] < -3.0):      # across the front is only for a wing, and only if they really hold that way
 			continue
-		var off := absf(way.angle_to(p.pos - spot))
 		if off < best - 0.02:
 			best = off
 			pick = p.idx

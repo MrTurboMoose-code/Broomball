@@ -101,6 +101,10 @@ for k in "quality=high fps=120 hits=12 seed=2" "quality=low fps=60 hits=12 seed=
 slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/watching.gd -- --no-settings --scenes > "$O/watching" 2>&1 & pids+=($!); names+=("watching")
 slot; timeout 170 "$G" --headless --fixed-fps 60 --path . -s tests/net_poke.gd -- --no-settings > "$O/net_poke" 2>&1 & pids+=($!); names+=("net_poke")
 for t in goalie_turns ball_colour on_net "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for a in centre theirs own; do for k in 0.2 0.4; do slot; timeout 100 "$G" --headless --path . -s tests/draw_way.gd -- at=$a after=$k n=16 > "$O/draw_way_$a$k" 2>&1 & pids+=($!); names+=("draw_way $a $k"); done; done
+for k in "at=centre" "at=theirs" "at=own" "at=centre after=0"; do slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/draw_tap.gd -- --no-settings $k > "$O/draw_tap_${k// /_}" 2>&1 & pids+=($!); names+=("draw_tap $k"); done
+slot; timeout 75 "$G" --headless --path . -s tests/hit_press.gd > "$O/hit_press" 2>&1 & pids+=($!); names+=("hit_press")
+slot; timeout 75 "$G" --headless --path . -s tests/full_shots.gd -- who=steady check > "$O/full_shots" 2>&1 & pids+=($!); names+=("full_shots")
 # last, when it is quieter: it checks how many presses come in on time
 while [ "$(jobs -rp | wc -l)" -gt 3 ]; do sleep 0.3; done
 for n in 0 1; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24852 to=127.0.0.1:24852 --lag=60 --loss=2 busy people=2 n=$n > "$O/two$n" 2>&1 & pids+=($!); names+=("two$n"); done
