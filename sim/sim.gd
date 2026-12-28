@@ -11,11 +11,12 @@ const REACT_BUF := 40
 enum St { RUN, STUMBLE, DOWN, DIVE, KNEES, THROWN, PINNED }      # THROWN = hit, and on the way into the boards. PINNED = up against them
 
 const STATE := {"rng_state": "I", "tick": "I", "bpos": "3", "bvel": "3v", "last_touch": "k", "last_by": "i", "last_team": "i",
-	"touches": "I", "shot_live": "b", "shot_by": "i", "shot_react": "f", "shot_read": "f2", "shot_far": "u", "dead_t": "f", "tip_try": "i", "rim": "b", "last_shot_kmh": "f", "pass_for": "i", "pass_age": "u", "loose_t": "z"}
+	"touches": "I", "shot_live": "b", "shot_by": "i", "shot_react": "f", "shot_read": "f2", "shot_far": "u", "dead_t": "f", "tip_try": "i", "rim": "b", "last_shot_kmh": "f", "pass_for": "i", "pass_age": "u", "loose_t": "z", "net_t": "z"}
 
 var t: Dictionary = {}                 # numbers from balance.json
 var events: Array[Dictionary] = []     # what happened this tick, for sound and picture
 var rng_state := 1
+var net_t := 0.0                       # how long the ball has been lying on top of a net
 var pass_for := -1                     # who the pass that's on its way is for, or -1
 var pass_age := 0.0                    # and how long ago it was hit (counts to 1.2 seconds)
 var loose_t := 0.0                     # it's only just come off somebody: nobody else has a broom on it yet
@@ -134,6 +135,7 @@ func step(people: Variant, brains: Variant = null) -> void:
 	tick += 1
 	pass_age = minf(pass_age + DT, 1.2)
 	loose_t = maxf(loose_t - DT, 0.0)
+	_on_the_net()
 	var hands: Array = [people] if people is SimInput else people.duplicate()
 	if dead_t > 0.0 and not (m and m.fight.on):
 		dead_t -= DT
@@ -319,9 +321,9 @@ func _bumps() -> void:
 			dist = sqrt(dist)
 			var nn := d / dist if dist > 0.001 else Vector2.RIGHT
 			if p.team != q.team and dist < 0.78 and not (m and m.fight.on):
-				if p.hit_t > 0.0 and q.st != St.DOWN and not q.flung():
+				if p.hit_t > 0.0 and q.st != St.DOWN and not q.flung() and q.on_t <= 0.0:      # nobody still climbing over the boards: they aren't there yet (R42)
 					_hit(p, q)
-				if q.hit_t > 0.0 and p.st != St.DOWN and not p.flung():
+				if q.hit_t > 0.0 and p.st != St.DOWN and not p.flung() and p.on_t <= 0.0:
 					_hit(q, p)
 				if m and p.st == St.DIVE and not q.lying():
 					_trip(p, q)
@@ -599,6 +601,20 @@ func _ball_net(prev: Vector3, s: float, r: float) -> void:
 		bpos.y = _soft(1, top, prev.y, bpos.y, 1.0, r)
 	if dead_t <= 0.0 and lx > r and lx < Rink.net_depth(bpos.y) and absf(bpos.z) < Rink.GOAL_HALF and bpos.y < Rink.GOAL_H:
 		_in_net(s)
+
+
+## Lying on top of the net: it counts as frozen by the goalie, so the whistle goes (the rule book, article 55 e; playtest, R42).
+func on_net() -> bool:
+	var top := Rink.GOAL_H + Rink.POST_R
+	return carrier < 0 and bpos.y > top and bpos.y < top + 0.16 and absf(bpos.z) < Rink.GOAL_HALF + 0.12 \
+		and absf(bpos.x) > Rink.GOAL_X - 0.08 and absf(bpos.x) < Rink.GOAL_X + Rink.net_depth(top) + 0.10
+
+
+func _on_the_net() -> void:
+	net_t = net_t + DT if dead_t <= 0.0 and on_net() and bvel.length() < 1.5 else 0.0
+	if net_t > n("net_wait"):
+		net_t = 0.0
+		stop("frozen", 1.2)
 
 
 ## Netting: soft, and the ball can never change sides of it. plane_was: where it was at the ball's old height, for the sloping back.

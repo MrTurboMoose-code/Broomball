@@ -30,7 +30,7 @@ static func poses() -> Dictionary:
 ## Off the ice in the middle of a dive, and a hop for a high one (metres).
 static func leap(k: Dictionary) -> float:
 	var flies := sin(minf(absf(k.dive), 1.0) * PI) * 0.26 * (1.0 - stack(k)) if k.st == Goalie.DIVE else 0.0
-	return flies + 0.15 * smoothstep(0.22, 0.55, k.limb.y) * (1.0 - float(k.knees)) * (1.0 - absf(k.dive))
+	return maxf(flies + 0.15 * smoothstep(0.22, 0.55, k.limb.y) * (1.0 - float(k.knees)) * (1.0 - absf(k.dive)), float(k.get("air", 0.0)))
 
 
 ## 1 = feet first with the legs on top of each other, 0 = a dive.
@@ -117,7 +117,7 @@ static func hands(mid: Vector3, k: Dictionary) -> Array[Vector3]:
 	var limb: Vector2 = k.limb
 	var go := clampf(limb.length() * 3.2, 0.0, 1.0)
 	if go > 0.0:
-		var y := clampf(CHEST + limb.y, 0.16, 1.85)
+		var y := clampf(CHEST + limb.y, 0.16, 1.85 + float(k.get("air", 0.0)))
 		var low := (1.0 - smoothstep(0.22, 0.5, y)) * go
 		if low > 0.0 and limb.x < 0.45:               # along the ice: the broom goes down in front of it, from one knee to the other
 			hand = hand.lerp(Vector3(mid.x + 0.24, maxf(mid.y - 0.46, 0.34), clampf(limb.x + 0.34, 0.02, 0.5)), low)

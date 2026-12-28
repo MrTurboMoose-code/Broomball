@@ -100,6 +100,7 @@ func _ready() -> void:
 		roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		roll.follow_focus = true
 		roll.set_deferred("scroll_deadzone", 12)
+		roll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER      # a finger scrolls it; the bar was a gray line across the players (playtest, R42)
 		mid.add_child(roll)
 		mid.add_theme_constant_override("margin_left", 64 + int(main.hud.touch.inset.x))
 		mid.add_theme_constant_override("margin_top", 14)
@@ -124,7 +125,7 @@ func open(which: String) -> void:
 		_near = null
 	_team_picks.clear()
 	_hits = {}
-	_col.add_theme_constant_override("separation", 5 if which == "home" else 4 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick"] else 7 if which in ["season", "cup", "couch"] else 12)      # the long ones
+	_col.add_theme_constant_override("separation", 5 if which == "home" else 3 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick"] else 7 if which in ["season", "cup", "couch"] else 12)      # the long ones
 	main.fit_teams(which in TWO_TEAMS)
 	call("_" + which)
 	if main.phone:
@@ -726,7 +727,7 @@ func _quick() -> void:
 
 
 func _picked_league() -> String:
-	return main.league_of(main.opt.team, main.opt.foe)
+	return main.opt.league
 
 
 ## Two people on this PC. Hitting and the rink are the ones last picked for a quick game.
@@ -815,7 +816,7 @@ func _event() -> void:
 		_text(w.about, 19)
 		_league_choice(_show_just_mine)
 		_pick(t.your_team, "team", _team_list(), _show_just_mine)
-		_game_choices(func() -> String: return Teams.together(Teams.of_kind(main.teams[main.opt.team], main.opt.league), Teams.of_kind(main.teams[0], main.opt.league)))
+		_game_choices(_picked_league)
 		_stay_choice()
 		_button(w.start, func() -> void:
 			main.new_season(_which)
@@ -927,6 +928,7 @@ func _settings() -> void:
 		main.opt.bright = int(v)
 		main.set_quality(main.opt.quality)
 		main.save_options(), func(v: float) -> String: return "%d%%" % int(v))
+	_pick(t.ball, "ball", [["orange", t.ball_orange], ["blue", t.ball_blue]], main.paint_ball)
 	_pick(t.camera, "camera", [["close", t.camera_close], ["normal", t.camera_normal], ["far", t.camera_far]])
 	var shows: String = "no" if not main.opt.replay else ("all" if main.opt.save_replay else "some")
 	_choose(t.replay, [["all", t.yes], ["some", t.replay_some], ["no", t.no]], shows, func(v: Variant) -> void:
@@ -946,9 +948,14 @@ func _settings() -> void:
 	_pick(t.injuries, "injuries", [[true, t.yes], [false, t.no]])
 	_pick(t.hit_others, "hit_others", [[true, t.allowed], [false, t.not_allowed]])
 	_pick(t.fights, "fights", [[true, t.yes], [false, t.no]])
-	if not main.phone:
-		_button(t.fullscreen, func() -> void: main.hud.toggle_fullscreen())
-	_button(t.back, open.bind("home"))
+	if main.phone:
+		_button(t.back, open.bind("home"))
+		return
+	var last := HBoxContainer.new()                 # side by side, or the page is too long for the screen
+	last.add_theme_constant_override("separation", 8)
+	_col.add_child(last)
+	for b: Button in [_button(t.back, open.bind("home"), last), _button(t.fullscreen, func() -> void: main.hud.toggle_fullscreen(), last)]:
+		b.custom_minimum_size.x = 260
 
 
 func _online() -> void:

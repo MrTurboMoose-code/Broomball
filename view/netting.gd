@@ -7,6 +7,7 @@ const SQUARES := 11.0                    # squares of netting per picture unit
 static var num: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/goals.json")).netting
 static var _string: ImageTexture
 var _mat: ShaderMaterial
+var frame: MeshInstance3D
 var _at := Vector3.ZERO                  # here: x behind the goal line, y up, z across
 var _push := Vector3.ZERO                # how far out it goes at most
 var _t := 9.0                            # since it was hit
@@ -26,15 +27,21 @@ func _init(s: float) -> void:
 		mi.owner = null
 		add_child(mi)
 		if nm == "NetFrame":
-			var red := Shapes.mat(Color(0.72, 0.03, 0.04), 0.28)
+			var red := Shapes.mat(_paint("frame"), 0.35)
 			red.clearcoat_enabled = true
 			mi.material_override = red
+			frame = mi
 		else:
-			_mat = Figure.shader_mat("netting", {"string_tex": _mesh_picture(), "squares": SQUARES, "tight": num.tight})
+			_mat = Figure.shader_mat("netting", {"string_tex": _mesh_picture(), "squares": SQUARES, "tight": num.tight, "paint": _paint("string")})
 			mi.material_override = _mat
 			mi.extra_cull_margin = 0.5
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	gear.free()
+
+
+
+static func _paint(what: String) -> Color:
+	return Color(num[what][0], num[what][1], num[what][2])
 
 
 ## The ball has hit it here, going this fast (both in the rink).
@@ -73,6 +80,97 @@ func give(ball: Vector3) -> Vector3:
 	var near := maxf(to_local(ball).distance_to(_at) - 0.1, 0.0)
 	var on := smoothstep(0.0, 0.22, _at.y) * smoothstep(0.0, 0.28, _at.x) if _at.y < 1.5 else 1.0      # tied to the ice and the posts
 	return basis * _push * maxf(swing(), 0.0) * exp(-near * near * 22.0) * on
+
+
+# ---------------------------------------------------------------- where the string really is
+## The game takes the net for a simple box. The one on screen has round corners, sags and bulges, and the ball is drawn a bit big: it stuck out through the
+## string (playtest, R42). So it's drawn just clear of it. Same shape as sheet(), wall() and roof() in tools/blender/gear.py, same bulge as netting.gdshader.
+const BIG := 0.0876 + 0.012              # the ball as it's drawn, and the string
+const ROWS := 16
+const COLS := 48
+static var _wall: Array[PackedVector3Array] = []      # from the ice up, each one round the back from post to post
+
+
+static func _hang() -> void:
+	var w := Rink.GOAL_HALF + Rink.POST_R
+	var top := Rink.GOAL_H + Rink.POST_R
+	var deep := Rink.GOAL_DEPTH
+	for j in ROWS + 1:
+		var v := float(j) / ROWS
+		var row := PackedVector3Array()
+		for i in COLS + 1:
+			var s := float(i) / COLS * 2.0 - 1.0
+			var a := absf(s)
+			var at := Vector2(deep * (1.0 - 0.07 * pow(a / 0.55, 6.0)), signf(s) * w * 0.92 * a / 0.55)
+			if a > 0.55:
+				at = Vector2(deep * 0.93 * (1.0 - a) / 0.45, signf(s) * (w - w * 0.08 * (1.0 - a) / 0.45))
+			var up := Vector2(minf(at.x, deep * 0.55 * pow(at.x / (deep + 0.001), 0.8)) if at.x > 0.0 else 0.0, at.y * (1.0 - 0.02 * at.x))
+			var q := at.lerp(up, pow(v, 1.6))
+			row.append(Vector3(q.x + sin(PI * v) * 0.05 * minf(1.0, at.x / 0.3), v * (top - 0.01), q.y))
+		_wall.append(row)
+
+
+func _bulged(p: Vector3, push: Vector3, on_top: bool) -> Vector3:
+	var loose := smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y)
+	if on_top:
+		loose = smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.56 - p.x) * smoothstep(0.0, 0.20, 1.0 - absf(p.z))
+	var d := p.distance_squared_to(_at)
+	return p + push * loose * (0.72 * exp(-d * float(num.tight)) + 0.28 * exp(-d * float(num.tight) * 0.18))
+
+
+## Where to draw a ball that's here (in the rink), so no bit of it sticks through. `real` = where it is in the game: that says which side of the net it's on.
+func clear(drawn: Vector3, real: Vector3) -> Vector3:
+	var p := to_local(drawn)
+	var top := Rink.GOAL_H + Rink.POST_R
+	if p.x < 0.02 or p.x > 1.7 or absf(p.z) > 1.6 or p.y > top + 0.5:
+		return drawn
+	if _wall.is_empty():
+		_hang()
+	var g := to_local(real)
+	var in_it := g.x > 0.0 and g.x < Rink.net_depth(g.y) and absf(g.z) < Rink.GOAL_HALF + Rink.POST_R and g.y < top
+	var way := -1.0 if in_it else 1.0
+	var push := _push * swing()
+	for _n in 3:
+		var was := p
+		if p.x < Rink.GOAL_DEPTH * 0.56 + (0.0 if in_it else 0.05) and absf(p.z) < Rink.GOAL_HALF and (in_it or g.y > top):      # the roof
+			var v := clampf(p.x / (Rink.GOAL_DEPTH * 0.56), 0.0, 1.0)
+			var u := clampf(p.z / ((Rink.GOAL_HALF + Rink.POST_R) * (1.0 - 0.1 * v)) * 0.5 + 0.5, 0.0, 1.0)
+			var roof := _bulged(Vector3(p.x, top - 0.015 - 0.05 * sin(PI * v) * sin(PI * u), p.z), push, true).y
+			p.y = minf(p.y, roof - BIG) if in_it else maxf(p.y, roof + BIG)
+		if in_it or g.y < top:                       # and all the way round
+			var h := clampf(p.y / (top - 0.01), 0.0, 1.0) * ROWS
+			var j := mini(int(h), ROWS - 1)
+			var here := Vector2(p.x, p.z)
+			var best := 9.0
+			var from := Vector2.ZERO
+			var out := Vector2.RIGHT
+			var at_i := 1
+			var last := Vector2.ZERO
+			for i in COLS + 1:
+				var low := _wall[j][i]
+				var high := _wall[j + 1][i]
+				var q3 := _bulged(low.lerp(high, h - j), push, false)
+				var q := Vector2(q3.x, q3.z)
+				if i > 0:
+					var on := Geometry2D.get_closest_point_to_segment(here, last, q)
+					var d := on.distance_squared_to(here)
+					if d < best and q != last:
+						best = d
+						from = on
+						out = Vector2((q - last).y, -(q - last).x).normalized()
+						at_i = i
+				last = q
+			var low2 := _bulged(_wall[j][at_i], push, false)
+			var high2 := _bulged(_wall[j + 1][at_i], push, false)
+			var lean := Vector2(high2.x - low2.x, high2.z - low2.z).dot(out) / (high2.y - low2.y)      # it slopes
+			var gap := (here - from).dot(out) * way - BIG * sqrt(1.0 + lean * lean)
+			if gap < 0.0 and best < 0.36:
+				p.x -= out.x * gap * way
+				p.z -= out.y * gap * way
+		p.y = maxf(p.y, minf(was.y, 0.0876))
+		if p.distance_squared_to(was) < 0.000001:
+			break
+	return to_global(p)
 
 
 ## For a replay: how it was, and back to it.

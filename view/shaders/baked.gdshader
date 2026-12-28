@@ -10,6 +10,8 @@ uniform float spec = 0.4;
 uniform float bump = 0.0;
 uniform float grain_scale = 1.0;
 uniform float level = 1.0;
+uniform float mood = 0.0;             // how much darker the dim spots get (0 = as it was worked out)
+uniform float mid = 1.0;              // anything this bright stays as it is
 uniform vec3 knock = vec3(0.0);          // where somebody was just put into the boards
 uniform vec3 shove = vec3(0.0);          // and how far that has them moving right now
 void vertex() {
@@ -19,8 +21,10 @@ void vertex() {
 }
 void fragment() {
 	vec3 l = texture(light_map, UV2).rgb;
+	l = l * l * 4.0;
+	l *= pow(clamp(dot(l, vec3(0.3333)) / mid, 0.02, 1.0), mood);
 	ALBEDO = vec3(0.0);
-	EMISSION = texture(tex, UV * scale).rgb * tint * l * l * 4.0 * level;
+	EMISSION = texture(tex, UV * scale).rgb * tint * l * level;
 	ROUGHNESS = rough; SPECULAR = spec; METALLIC = 0.0;
 	if (bump > 0.0) { NORMAL_MAP = texture(grain, UV * grain_scale).xyz; NORMAL_MAP_DEPTH = bump; }
 }

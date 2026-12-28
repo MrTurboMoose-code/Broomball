@@ -17,6 +17,7 @@ var actors: Array[Actor] = []
 var keepers: Array[Actor] = []
 var ball: Node3D
 var ball_mesh: MeshInstance3D
+var ball_dot := Color.WHITE                  # on the small map
 var ball_shadow: MeshInstance3D
 var land_ring: MeshInstance3D
 var draw_ring: MeshInstance3D                 # round the face-off dot: orange = wait, green = now, red = you went too early
@@ -57,7 +58,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -245,7 +246,7 @@ func _start_demo() -> void:             # the computer plays itself behind the m
 	var a := randi() % teams.size()
 	var b := (a + 1 + randi() % 7) % teams.size()
 	var r := rules.duplicate()
-	r.contact = contact_for(a, b)
+	r.contact = contact_now()
 	sim = Match.create(balance, r, Teams.of_kind(teams[a], opt.league), Teams.of_kind(teams[b], opt.league), randi() % 100000)
 	sim.human_team = []
 	sim.ctrl = []
@@ -270,8 +271,8 @@ func start_practice() -> void:
 
 func start_game() -> void:
 	var r := _my_rules()
-	r.contact = contact_for(opt.team, opt.foe)
-	r.league = league_of(opt.team, opt.foe)
+	r.contact = contact_now()
+	r.league = opt.league
 	begin(r, side(opt.team, true), side(opt.foe, false), [0], opt.skill, randi() % 1000000)
 	if scenes_on():
 		open_scene("start")
@@ -283,8 +284,8 @@ func start_couch() -> void:
 	var together: bool = opt.couch_side == "together"
 	var r := _my_rules()
 	r.stay = -1
-	r.contact = contact_for(opt.team, opt.foe)
-	r.league = league_of(opt.team, opt.foe)
+	r.contact = contact_now()
+	r.league = opt.league
 	var other := Controls.new()
 	_give_hand(controls, opt.hand_a)
 	_give_hand(other, opt.hand_b)
@@ -364,7 +365,7 @@ func _look_from() -> void:
 
 ## A club that only has a women's team isn't there to pick for men's and mixed games.
 func plays(k: int) -> bool:
-	return teams[k].get("only", opt.league) == opt.league
+	return Teams.fits(teams[k], opt.league)
 
 
 ## After a change: both picked teams really play in this kind of game, and with `two` they aren't the same one.
@@ -375,15 +376,10 @@ func fit_teams(two: bool) -> void:
 		opt.foe = (int(opt.foe) + 1) % teams.size()
 
 
-## Men's, women's or mixed, for two teams from the list. The clubs have all three. A team somebody made is what's on it, and
-## a men's team against a women's team is a mixed game too. A single player of your own on a club's team doesn't change it.
-func league_of(home: int, away: int) -> String:
-	return Teams.together(Teams.of_kind(teams[home], opt.league), Teams.of_kind(teams[away], opt.league))
-
-
-## Nobody hits anybody in mixed broomball (playtest, R35).
-func contact_for(home: int, away: int) -> String:
-	return "none" if league_of(home, away) == "mixed" else str(opt.contact)
+## Nobody hits anybody in mixed broomball (playtest, R35). The division you picked decides, not who is on the teams: one woman on a team somebody
+## made switched hitting off in a men's game, and nothing on the screen said why (playtest, R42).
+func contact_now() -> String:
+	return "none" if opt.league == "mixed" else str(opt.contact)
 
 
 func ctrl_of(h: int) -> int:
@@ -478,7 +474,7 @@ func _fill_stands() -> void:
 ## A new season with the team you've picked: the eight made-up clubs, or with a local one eight local clubs. Your own team joins the made-up ones.
 ## which = "season" or "cup". A tournament has eight teams, so there one of them stays home.
 func new_season(which := "season") -> void:
-	var list := teams.slice(0, built_in).filter(func(t: Dictionary) -> bool: return t.get("only", opt.league) == opt.league)
+	var list := teams.slice(0, built_in).filter(func(t: Dictionary) -> bool: return Teams.fits(t, opt.league))
 	var mine: Dictionary = teams[opt.team]
 	var own := {}
 	if opt.team >= built_in:
@@ -513,7 +509,7 @@ func start_season_game(which := "season") -> void:
 			r.place = "arena"                      # the final is always in the big one
 			if opt.ice == "mix": r.rink = "cold"
 		r.ot_can_tie = false                       # somebody has to win these
-		if s.league(foe) == "mixed":
+		if s.league() == "mixed":
 			r.contact = "none"
 		begin(r, _with_own(s.book[s.d.mine], true), _with_own(s.book[foe], false), [0], opt.skill, randi() % 1000000)
 		playing = which
@@ -808,15 +804,15 @@ func _build_world() -> void:
 	ball_mesh.owner = null
 	ball.add_child(ball_mesh)
 	gear.free()
-	var bm := Shapes.mat(Color(0.92, 0.17, 0.01), 0.42)
-	bm.emission_enabled = true               # a little glow so you never lose it
-	bm.emission = Color(0.42, 0.07, 0.0)
+	var bm := Shapes.mat(Color.WHITE, 0.42)
+	bm.emission_enabled = true
 	bm.clearcoat_enabled = true
 	bm.clearcoat = 0.4
 	ball_mesh.material_override = bm
 	ball_mesh.scale = Vector3.ONE * 1.2      # drawn a touch bigger than real so it's easy to follow
 	broken = Broken.new()
 	add_child(broken)
+	paint_ball()
 	add_child(loose)
 	loose.sound = func(hard: float) -> void: sounds.play("tap", hard)
 	hats = Hats.new()
@@ -846,6 +842,16 @@ func _light_it() -> void:
 	if LIGHT.has("sun"):
 		sun.basis = Basis.looking_at(-Vector3(LIGHT.sun[0], LIGHT.sun[1], LIGHT.sun[2]))
 	cam.far = LIGHT.get("far", 120.0)
+
+
+## The ball in the colour you picked, whole and in pieces. Only what you see: online everybody has their own.
+func paint_ball() -> void:
+	var c: Dictionary = Figure.looks().balls[opt.ball]
+	var m: StandardMaterial3D = ball_mesh.material_override
+	m.albedo_color = Color(c.out[0], c.out[1], c.out[2])
+	m.emission = Color(c.glow[0], c.glow[1], c.glow[2])
+	ball_dot = Color(c.dot[0], c.dot[1], c.dot[2])
+	broken.paint(Color(c.bit[0], c.bit[1], c.bit[2]), Color(c["in"][0], c["in"][1], c["in"][2]))
 
 
 ## One row of lamps, as far as shadows go.
@@ -941,7 +947,9 @@ func set_quality(q: String) -> void:
 	sun.shadow_enabled = q != "low" and full or q == "high" and not gl
 	sun2.shadow_enabled = q == "high" and full
 	_fill_stands()
-	arena.plain(gl)
+	arena.plain(gl, q, sun.shadow_enabled)
+	for l: DirectionalLight3D in [sun, sun2]:
+		l.shadow_blur = LIGHT.mood[q].blur
 	env.tonemap_exposure = LIGHT.exposure * (float(LIGHT.get("gl", 1.2)) if gl else 1.0) * opt.bright / 100.0
 	_extras_quality()
 	get_viewport().msaa_3d = {"high": Viewport.MSAA_4X, "medium": Viewport.MSAA_2X, "low": Viewport.MSAA_DISABLED}[q]
@@ -1409,6 +1417,10 @@ func _react(type: String, power: float, who: int) -> void:
 		"goalie_dive":
 			sounds.play("fall", 0.5 * loud)
 			_puff(at, 0.8)
+		"goalie_jump":
+			sounds.play("step", 0.9 * loud)
+		"goalie_lands":
+			sounds.play("step", loud)
 		"goalie_throw":
 			for k in sim.goalies.size():
 				if sim.goalies[k].pos.distance_to(sim.ball2()) < 1.5:
@@ -1689,6 +1701,8 @@ func _process(dt: float) -> void:
 	_drawn_at = _ticks - 1.0 + a
 	_ball_off *= exp(-dt * 12.0)
 	var bp := (sim.bpos if _ball_was.distance_to(sim.bpos) > 2.0 else _ball_was.lerp(sim.bpos, a)) + _ball_off
+	Actor.eyes = Vector3(sim.m.fight.mid.x, 1.2, sim.m.fight.mid.y) if sim.m and (sim.m.fight.on or _fight_cam > 0.0) else null      # the ball is lying somewhere, nobody cares (playtest, R42)
+	var watched: Vector3 = Actor.eyes if Actor.eyes != null else bp
 	_neighbours()
 	_look_round()
 	for p: Runner in sim.runners:
@@ -1718,9 +1732,9 @@ func _process(dt: float) -> void:
 	for k in keepers.size():
 		keepers[k].show_goalie(sim.goalies[k], bp, a, dt)
 	if officials:
-		officials.update(sim, bp, flip, dt)
+		officials.update(sim, watched, flip, dt)
 		bp = officials.held_ball(sim, bp, dt)
-		benches.update(sim, bp, dt, on_screen)
+		benches.update(sim, watched if Actor.eyes != null else bp, dt, on_screen)
 		_big_board()
 	loose.step(dt * (actors[sim.m.fight.a]._pace if sim.m and sim.m.fight.on else 1.0))
 	if mode == "game":
@@ -1765,10 +1779,13 @@ func _look_round() -> void:
 		for k: int in [my_ctrl(), sim.carrier]:
 			if k >= 0:
 				busy.append(actors[k])
+	for r: Runner in sim.runners:                       # nor does anybody hit or hitting look right with half the pictures (playtest, R42)
+		if r.hit_t > 0.0 or r.recover_t > 0.0 or r.st in [Sim.St.STUMBLE, Sim.St.THROWN, Sim.St.PINNED, Sim.St.DOWN]:
+			busy.append(actors[r.idx])
 	for a: Actor in actors + keepers + (officials.people if officials else [] as Array[Actor]):
 		a.seen = on_screen(a.fig.position)
-		if (opt.quality == "low" or phone and _replay < 0.0 and scene == null and not a in busy) and a.seen and a.fig.position.distance_squared_to(cam.position) > 200.0:      # slow PCs and phones: every other frame for people far away
-			a.seen = (Engine.get_frames_drawn() + a.fig.number) % 2 == 0
+		if (opt.quality == "low" or phone and _replay < 0.0 and scene == null) and not a in busy and a.seen and a.fig.position.distance_squared_to(cam.position) > 200.0:      # slow PCs and phones: every other frame for people far away
+			a.seen = (Engine.get_process_frames() + a.fig.number) % 2 == 0
 
 
 ## Somebody standing there, with a good margin round them.
@@ -2605,6 +2622,7 @@ func _load_options() -> void:
 	opt.fair = true
 	opt.bright = clampi(opt.bright, 60, 150)
 	if not opt.announcer in ["all", "big", "off"]: opt.announcer = "all"
+	if not Figure.looks().balls.has(opt.ball): opt.ball = "orange"
 	if not opt.league in Teams.KINDS: opt.league = "men"
 	if not opt.contact in ["big", "book", "none"]: opt.contact = "big"
 	if not opt.defence in Match.DEFENCES: opt.defence = "mixed"

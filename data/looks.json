@@ -32,6 +32,11 @@
     "#14161a",
     "#e0780c"
   ],
+  "_balls": "The ball's colours. out = outside, glow = a little light of its own so you never lose it, bit = a broken piece outside, in = inside, dot = on the small map",
+  "balls": {
+    "orange": {"out": [0.92, 0.17, 0.01], "glow": [0.42, 0.07, 0.0], "bit": [0.92, 0.2, 0.02], "in": [0.42, 0.1, 0.03], "dot": [1.0, 0.4, 0.0]},
+    "blue": {"out": [0.0, 0.20, 0.72], "glow": [0.0, 0.09, 0.30], "bit": [0.02, 0.16, 0.82], "in": [0.02, 0.06, 0.32], "dot": [0.08, 0.38, 1.0]}
+  },
   "helmets": {
     "THR": "black",
     "WHI": "white",
@@ -158,14 +163,22 @@
   "_places": "What is different about the light in the other rinks, on top of \"light\" below. sun: where it stands (x along the ice, y up, z toward the benches), same as in tools/blender/lake_sky.py. key_tint: its colour. gl: how much brighter on the OpenGL fallback. ice_share: how much of the light on the ice a shadow takes. hall: how far the walls and the roof are, for what the ice mirrors",
   "places": {
     "arena": {"hall": [42, 14.6, 24], "slope": 0.25, "crowd": 0.85, "lamp": 5.0},
-    "old": {"ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [42, 14.2, 22], "slope": 0.12, "crowd": 0.68, "lamp": 4.0, "gl": 1.75, "lamp_tint": "#ffeed2"},
-    "lake": {"ambient": 0.62, "key": 1.5, "fill": 0.0, "sun": [-0.62, 0.42, 0.66], "key_tint": "#ffe2bd", "hall": [900, 900, 900], "slope": 0.0, "crowd": 1.0, "ice_share": 0.62, "far": 520.0, "sky": 1.0},
+    "old": {"ice_mid": 0.98, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [42, 14.2, 22], "slope": 0.12, "crowd": 0.68, "lamp": 4.0, "gl": 1.75, "lamp_tint": "#ffeed2"},
+    "lake": {"ambient": 0.62, "key": 1.5, "fill": 0.0, "sun": [-0.62, 0.42, 0.66], "key_tint": "#ffe2bd", "hall": [900, 900, 900], "slope": 0.0, "crowd": 1.0, "ice_share": 0.62, "mood_share": 0.3, "far": 520.0, "sky": 1.0},
     "_roof": "roof: [how far from the middle, how high the camera can go there]. sides: how far to either side it can go",
-    "stclaude": {"ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6]},
+    "stclaude": {"ice_mid": 0.94, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6]},
     "minnedosa": {"hall": [40, 13.6, 22], "slope": 0.12, "crowd": 0.90, "lamp": 5.0, "glow_tint": "#f4f8ff", "roof": [[0, 11.3], [11, 10.6], [20, 8.3]], "sides": [-16.8, 20.0]}
   },
 	"light": {
     "_about": "ambient: soft light from all round. key and fill: the two shadow lights. exposure: overall brightness. tone: 2 filmic, 3 aces, 4 agx.",
+    "_mood": "How uneven the light is, for each picture setting. ice, rink (boards), hall and stands = how much darker the dim spots get (0 = even light). dim = everything outside the boards. crowd = the people there. shade = how much of the light a shadow takes away on the ice. boards = the same on the boards (0 = no shadows on them). blur = how soft shadows are. net = how much dimmer the ice is in and round the net",
+    "mood": {
+      "low": {"ice": 0.0, "rink": 0.0, "hall": 0.0, "stands": 0.0, "dim": 1.0, "crowd": 1.0, "shade": 0.38, "boards": 0.0, "blur": 2.4, "net": 0.0},
+      "medium": {"ice": 1.5, "rink": 0.3, "hall": 0.45, "stands": 0.45, "dim": 0.85, "crowd": 0.75, "shade": 0.42, "boards": 0.28, "blur": 1.8, "net": 0.32},
+      "high": {"ice": 1.9, "rink": 0.4, "hall": 0.6, "stands": 0.6, "dim": 0.8, "crowd": 0.7, "shade": 0.42, "boards": 0.28, "blur": 1.5, "net": 0.36}
+    },
+    "_mid": "Light this strong stays as it is",
+    "mid": {"ice": 1.12, "rink": 0.6, "hall": 0.5, "stands": 0.6},
     "ambient": 0.74,
     "key": 0.92,
     "fill": 0.32,

@@ -63,6 +63,11 @@ static func of_kind(t: Dictionary, kind: String) -> Dictionary:
 	return out.merged(t[kind], true) if kind in ["men", "women"] else out
 
 
+## Is this team in that division? A team somebody made says which one it's for; without that it's in all of them (playtest, R42).
+static func fits(t: Dictionary, division: String) -> bool:
+	return str(t.get("only", "")) in ["", division]
+
+
 ## What a team is, by who's on it. Goalies don't count: you can't see who's in there.
 static func kind(t: Dictionary) -> String:
 	var women: int = t.players.filter(func(p: Dictionary) -> bool: return body(p) == "f").size()
@@ -256,6 +261,8 @@ static func clean_team(raw: Variant) -> Dictionary:
 		t.look.crest_up = _num(l.get("crest_up"), -0.15, 0.03, 0.03)
 	if l.get("hem") is String and l.hem == "mcc_hem":
 		t.look.hem = "mcc_hem"
+	if d.get("only") is String and d.only in KINDS:
+		t.only = d.only
 	t.players = []
 	var list: Array = d.players if d.get("players") is Array else []
 	for k in 10:

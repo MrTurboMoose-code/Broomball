@@ -9,10 +9,14 @@ uniform float share = 0.38;        // how much of the light each shadow takes aw
 uniform float shadows = 2.0;
 uniform float depth = 1.5;          // thin limbs lose some of their shadow, so make up for it
 uniform float shine = 1.0;
+uniform sampler2D soft_map : filter_linear, repeat_disable;      // the same light without its grain (tools/soft_light.py)
+uniform float mood = 0.0;             // how much darker the dim spots get (0 = as it was worked out)
+uniform float mid = 1.0;              // anything this bright stays as it is
 uniform vec3 hall = vec3(42.0, 14.6, 24.0);
 uniform float slope = 0.25;
 uniform float wet = 0.0;             // humid: a film of water, everything mirrors more
 uniform float snow = 0.0;            // left behind by the last game: patches and streaks of white
+uniform float net_shade = 0.0;       // lamps all over the roof: a net leaves a soft dim patch, not a sharp shadow
 varying vec3 at;
 varying vec3 lit;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -31,7 +35,7 @@ vec3 mirror(vec3 r, float lod) {                                  // where this 
 	return min(textureLod(around, vec2(atan(d.x, -d.z) / TAU + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI), lod).rgb, vec3(9.0));
 }
 void fragment() {
-	vec3 l = texture(light_map, UV2).rgb; l = l * l * 4.0; lit = l;
+	vec3 l = texture(light_map, UV2).rgb; l = l * l * 4.0; vec3 soft = texture(soft_map, UV2).rgb; l *= pow(clamp(dot(soft * soft, vec3(1.3333)) / mid, 0.02, 1.0), mood); vec2 away = abs(at.xz); l *= 1.0 - net_shade * smoothstep(26.45, 27.35, away.x) * (1.0 - smoothstep(27.75, 28.6, away.x)) * (1.0 - smoothstep(0.7, 1.55, away.y)); lit = l;
 	vec3 d1 = texture(detail, at.xz * 0.31).rgb, d2 = texture(detail, at.zx * 0.083 + 0.37).rgb;
 	float frost = clamp(d1.b * 0.7 + d2.b * 0.5 - 0.3, 0.0, 1.0);
 	vec3 n = normalize(vec3((d1.r - 0.5) * 0.05 + (d2.r - 0.5) * 0.06, 1.0, (d1.g - 0.5) * 0.05 + (d2.g - 0.5) * 0.06));

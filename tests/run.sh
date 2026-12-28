@@ -10,7 +10,7 @@ lk() { timeout 75 "$G" --headless --path . -s tests/like_solo.gd -- --no-setting
 for m in host join; do lk 24821 $m side=together part=a; lk 24822 $m part=b; lk 24823 $m part=c --best; done
 # online: two copies play each other over a bad connection, and one leaves
 on() { timeout 70 "$G" --headless --path . -s tests/play.gd -- --no-settings --no-helper --port=$1 to=127.0.0.1:$1 "${@:3}" $2 > "$O/on$1$2" 2>&1 & pids+=($!); names+=("on$1$2"); }
-for m in host join; do on 24801 $m --lag=100 --loss=3 secs=15; on 24802 $m leave=join kind=women; done
+for m in host join; do on 24801 $m --lag=100 --loss=3 secs=15; on 24802 $m leave=join kind=women; on 24803 $m league=mixed secs=12; done
 # five people in one game: one pauses, one leaves, and they play again
 for n in 0 1 2 3 4; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24855 to=127.0.0.1:24855 --lag=60 --loss=2 busy people=5 n=$n > "$O/crowd$n" 2>&1 & pids+=($!); names+=("crowd$n"); done
 sn() { timeout 75 "$G" --headless --path . -s tests/scenes_net.gd -- --no-settings --scenes --no-helper --port=24841 to=127.0.0.1:24841 --lag=80 --loss=2 $1 > "$O/sn$1" 2>&1 & pids+=($!); names+=("sn$1"); }
@@ -77,7 +77,7 @@ slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/rinks.gd -- --
 slot; timeout 150 "$G" --headless --path . -s tests/slips.gd > "$O/slips" 2>&1 & pids+=($!); names+=("slips")
 for k in a b c; do slot; timeout 130 "$G" --headless --path . -s tests/net_front.gd -- part=$k > "$O/net_front_$k" 2>&1 & pids+=($!); names+=("net_front_$k"); done
 for k in a b c; do slot; timeout 100 "$G" --headless --path . -s tests/holding.gd -- part=$k > "$O/holding_$k" 2>&1 & pids+=($!); names+=("holding_$k"); done
-for k in 0 1 2 3; do slot; timeout 130 "$G" --headless --path . -s tests/own_end.gd -- n=10 part=$k > "$O/own_end_$k" 2>&1 & pids+=($!); names+=("own_end_$k"); done
+for k in 0 1 2 3; do slot; timeout 130 "$G" --headless --path . -s tests/own_end.gd -- n=20 part=$k > "$O/own_end_$k" 2>&1 & pids+=($!); names+=("own_end_$k"); done
 for k in medium hard; do slot; timeout 130 "$G" --headless --path . -s tests/standoff.gd -- foe=$k > "$O/standoff_$k" 2>&1 & pids+=($!); names+=("standoff_$k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/box_out.gd > "$O/box_out" 2>&1 & pids+=($!); names+=("box_out")
 for t in sitting deep_view leagues; do slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
@@ -97,6 +97,10 @@ for t in seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . 
 for k in ice0 ice1 ice2 off0 off1 off2 pen0 pen1 count; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/late_calls.gd -- --no-settings part=$k > "$O/late_$k" 2>&1 & pids+=($!); names+=("late_calls $k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/hurt_where.gd > "$O/hurt_where" 2>&1 & pids+=($!); names+=("hurt_where")
 for k in "how=all seed=1" "how=big seed=2" "how=off seed=4 minutes=1" "how=all seed=4 league=women" "how=every"; do slot; timeout 130 "$G" --headless --path . -s tests/announcer.gd -- --no-settings $k > "$O/announcer_${k// /_}" 2>&1 & pids+=($!); names+=("announcer $k"); done
+for k in "quality=high fps=120 hits=12 seed=2" "quality=low fps=60 hits=12 seed=3"; do set -- $k; slot; timeout 170 "$G" --headless --fixed-fps ${2#fps=} --path . -s tests/boards_shake.gd -- --no-settings $k > "$O/boards_shake_$1" 2>&1 & pids+=($!); names+=("boards_shake $k"); done
+slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/watching.gd -- --no-settings --scenes > "$O/watching" 2>&1 & pids+=($!); names+=("watching")
+slot; timeout 170 "$G" --headless --fixed-fps 60 --path . -s tests/net_poke.gd -- --no-settings > "$O/net_poke" 2>&1 & pids+=($!); names+=("net_poke")
+for t in goalie_turns ball_colour on_net "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 # last, when it is quieter: it checks how many presses come in on time
 while [ "$(jobs -rp | wc -l)" -gt 3 ]; do sleep 0.3; done
 for n in 0 1; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24852 to=127.0.0.1:24852 --lag=60 --loss=2 busy people=2 n=$n > "$O/two$n" 2>&1 & pids+=($!); names+=("two$n"); done

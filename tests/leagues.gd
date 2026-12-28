@@ -52,7 +52,7 @@ func _go() -> void:
 	# the menu
 	o.contact = "big"; o.league = "men"; main.menu.open("quick"); check("men's: you pick the hitting", hits_row() == words.contact_big)
 	press(words.league); press(words.league); check("mixed: no hitting", o.league == "mixed" and hits_row() == words.contact_mixed, hits_row())
-	press(words.contact); check("and it can't be turned on", o.contact == "big" and hits_row() == words.contact_mixed and main.contact_for(o.team, o.foe) == "none")
+	press(words.contact); check("and it can't be turned on", o.contact == "big" and hits_row() == words.contact_mixed and main.contact_now() == "none")
 	press(words.league); check("back to men's, back to your choice", hits_row() == words.contact_big); press(words.contact); check("which you can change", o.contact == "book", o.contact)
 	# teams of your own
 	var c: Creator = main.menu.maker
@@ -62,12 +62,23 @@ func _go() -> void:
 	for k: String in Teams.KINDS: check("a new %s team is one" % k, Teams.kind(main.teams[own["Own " + k]]) == k, bodies(main.teams[own["Own " + k]]))
 	var first := func(p: Dictionary) -> String: return (p.name as String).get_slice(" ", 0)
 	check("with names that fit", main.teams[own["Own men"]].players.all(func(p: Dictionary) -> bool: return first.call(p) in c._names().m) and main.teams[own["Own women"]].players.all(func(p: Dictionary) -> bool: return first.call(p) in c._names().f))
-	for x: Array in [["men", "Own men", "men"], ["women", "Own women", "women"], ["women", "Own men", "mixed"], ["men", "Own mixed", "mixed"], ["mixed", "Own men", "mixed"]]:
-		o.league = x[0]; check("%s in a %s game" % [x[1], x[0]], main.league_of(own[x[1]], 2) == x[2], main.league_of(own[x[1]], 2))
-	o.league = "men"; check("two women's teams of your own", main.league_of(own["Own women"], own["Own women"]) == "women")
+	for x: Array in [["men", "Own men"], ["women", "Own women"], ["women", "Own men"], ["men", "Own mixed"], ["mixed", "Own men"]]:      # the division decides, not the team (playtest, R42)
+		o.league = x[0]; o.team = own[x[1]]; o.foe = 2; main.start_game(); check("%s in a %s game" % [x[1], x[0]], main.sim.contact == ("none" if x[0] == "mixed" else "book") and main.sim.m.r.league == x[0], main.sim.contact); main.show_menu()
+	o.league = "men"
 	main.menu.open("quick"); o.team = 0; main.menu.open("quick"); var row := hits_row()
 	while o.team != own["Own mixed"]: press(words.your_team)
-	check("picking your mixed team changes the row", row == words.contact_book and hits_row() == words.contact_mixed, row + " > " + hits_row())
+	check("picking your mixed team leaves the hitting alone", row == words.contact_book and hits_row() == words.contact_book, row + " > " + hits_row())
+	# a team that says which division it's for (playtest, R42)
+	var mixed_one: Dictionary = main.teams[own["Own mixed"]]
+	for only: String in ["men", "women", "mixed", ""]:
+		mixed_one.only = only; var seen := []
+		for d: String in Teams.KINDS:
+			o.league = d
+			if main.plays(own["Own mixed"]): seen.append(d)
+		check("a team for '%s' is only there" % only, seen == (Teams.KINDS as Array if only == "" else [only]), str(seen))
+		var back: Dictionary = Teams.clean_team(JSON.parse_string(JSON.stringify(Wardrobe.full(mixed_one)))); check("  and still after saving", str(back.get("only", "")) == only)
+	mixed_one.only = "women"; o.league = "men"; o.team = own["Own mixed"]; main.menu.open("quick"); check("switching to a division it isn't in picks another team", o.team != own["Own mixed"] and main.plays(o.team)); mixed_one.erase("only")
+	check("a broken file can't make up a division", not Teams.clean_team({"only": "cats"}).has("only"))
 	# one player of your own on a club's team
 	var she := Teams.random_player(c.rule, c._names(), "C", 0, "f"); she.team = "any"; main.made.players.append(she); o.team = 0; o.foe = 1; main.start_game()
 	check("a woman of your own on a men's team: still hitting", main.sim.contact == "book" and bodies(main.sim.m.teams[0]).count("f") == 1); main.made.players.clear(); main.show_menu()
@@ -95,16 +106,16 @@ func _go() -> void:
 			if kind != "women" and (main.teams[gold[0]].name in main.season.d.teams or main.teams[gold[0]].name in main.cup.d.teams): check("only in women's seasons", false, kind)
 			turned_up += int(kind == "women" and main.teams[gold[0]].name in main.season.d.teams)
 	check("it's in some women's seasons", turned_up > 0, str(turned_up))
-	o.league = "women"; o.team = gold[0]; o.foe = 0; main.menu.open("quick"); check("you can pick it for a women's game", o.team == gold[0] and main.league_of(o.team, o.foe) == "women")
+	o.league = "women"; o.team = gold[0]; o.foe = 0; main.menu.open("quick"); check("you can pick it for a women's game", o.team == gold[0] and o.league == "women")
 	press(words.league); check("not for a mixed one: the next club is picked", o.league == "mixed" and o.team != gold[0] and o.team != o.foe, "%s %d %d" % [o.league, o.team, o.foe])
 	var been := []; for n in main.teams.size(): been.append(o.team); press(words.your_team)
 	check("and it's not in the list then", not gold[0] in been and been.size() > 15)
 	o.league = "women"; main.menu.open("quick"); o.foe = gold[0] - 1; o.team = 0; main.menu.open("quick"); press(words.foe); check("back in the list for women's games", o.foe == gold[0], str(o.foe)); main.menu.open("home")
 	var white: Array = main.shirts(main.teams[19], main.teams[18])
 	check("two teams in white: the visitors wear their other colour", absf((white[0][0] as Color).get_luminance() - (white[1][0] as Color).get_luminance()) > 0.3, str(white))
-	o.team = own["Own mixed"]; o.league = "men"; main.new_season("season"); check("with your own team: the eight and yours", main.season.d.teams.size() == 9 and near.call(main.season) == 0, str(main.season.d.teams.size())); check("your mixed team in a men's season: no hitting in your games", main.season.league() == "mixed")
+	o.team = own["Own mixed"]; o.league = "men"; main.new_season("season"); check("with your own team: the eight and yours", main.season.d.teams.size() == 9 and near.call(main.season) == 0, str(main.season.d.teams.size())); main.season.league(); check("your mixed team in a men's season: the division decides, so there is hitting", main.season.league() == "men")
 	while main.season.foe() == "": main.season.play_round()
-	main.start_season_game("season"); check("really", main.sim.contact == "none"); main.show_menu()
+	main.start_season_game("season"); check("really", main.sim.contact == "book"); main.show_menu()
 	o.team = 0; main.new_season("season"); main.season.d.erase("league"); main.season = Season.from(JSON.parse_string(JSON.stringify(main.season.d)), main.teams.slice(0, main.built_in)); main.start_season_game("season")
 	check("a season from before goes on as it was", main.sim.contact == "book" and Teams.kind(main.sim.m.teams[0]) == "mixed"); main.show_menu()
 	# pressing Hit in a mixed game goes for the ball

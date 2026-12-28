@@ -84,6 +84,7 @@ var _cheer_for := 0.0
 var held := false                             # a replay is moving the nets and the lamps
 var _nets: Array[Netting] = []                # left, right
 var _lamps: Array[GoalLamp] = []
+var _lit := []                           # the parts with baked light: [material, which light picture]
 var gates: Array[BoxGate] = []                # the doors of the penalty boxes: left, right
 var _rattly: Array[ShaderMaterial] = []       # boards and glass
 var _rattle_t := 9.0
@@ -113,10 +114,11 @@ func _ready() -> void:
 			nm = nm.get_slice("_gate_", 0)
 		if parts.has(nm):
 			mi.material_override = _part(parts[nm])
+			_lit.append([mi.material_override, parts[nm][0]])
 			if nm in ["board", "kick", "cap"]:
 				_rattly.append(mi.material_override)
 		elif nm == "ice":
-			ice = Figure.shader_mat("ice", {"light_map": load(home() + "light_ice.png"), "paint": load(home() + "ice.jpg"), "detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr"),
+			ice = Figure.shader_mat("ice", {"light_map": load(home() + "light_ice.png"), "soft_map": load(home() + "soft_ice.png"), "paint": load(home() + "ice.jpg"), "detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr"),
 				"hall": Vector3(look.hall[0], look.hall[1], look.hall[2]), "slope": look.slope})
 			if look.has("ice_share"):                        # one sun instead of two rows of lamps
 				ice.set_shader_parameter("share", look.ice_share)
@@ -472,7 +474,8 @@ func net_hit(ball: Vector3, going: Vector3) -> void:
 
 ## The ball goes along with the netting it's in.
 func net_give(ball: Vector3) -> Vector3:
-	return _nets[int(ball.x > 0.0)].give(ball)
+	var net := _nets[int(ball.x > 0.0)]
+	return net.clear(ball + net.give(ball) + Vector3(0, 0.0146, 0), ball) - ball - Vector3(0, 0.0146, 0)      # it's drawn that much higher
 
 
 ## How the nets and lamps are right now, for a replay. And back to that, `more` seconds later.
@@ -506,8 +509,29 @@ func taken() -> Array[Vector3]:
 
 
 ## The OpenGL fallback draws the crowd darker.
-func plain(on: bool) -> void:
-	_crowd_mat.set_shader_parameter("level", float(look.crowd) * (2.0 if on else 1.0))
+func plain(on: bool, quality := "high", shadows := true) -> void:
+	var l: Dictionary = Figure.looks().light
+	var m: Dictionary = l.mood[quality]
+	var much: float = look.get("mood_share", 1.0)            # outdoors it's the sun, not lamps
+	_crowd_mat.set_shader_parameter("level", float(look.crowd) * (2.0 if on else 1.0) * lerpf(1.0, m.crowd, much))
+	ice.set_shader_parameter("mood", float(m.ice) * much)
+	ice.set_shader_parameter("mid", look.get("ice_mid", l.mid.ice))
+	if not look.has("ice_share"):
+		ice.set_shader_parameter("share", m.shade)
+	var catch: bool = shadows and float(m.boards) > 0.0
+	for p: Array in _lit:
+		var mat: ShaderMaterial = p[0]
+		if p[1] == "rink":
+			mat.shader = load("res://view/shaders/%s.gdshader" % ("boards" if catch else "baked"))
+			mat.set_shader_parameter("share", float(m.boards) if look.has("ice_share") == false else float(m.boards) * 1.6)
+			mat.set_shader_parameter("shadows", 1.0 if look.has("ice_share") else 2.0)
+		else:
+			mat.set_shader_parameter("level", lerpf(1.0, m.dim, much))
+		mat.set_shader_parameter("mood", float(m[p[1]]) * much)
+		mat.set_shader_parameter("mid", l.mid[p[1]])
+	ice.set_shader_parameter("net_shade", float(m.net) * (0.5 if look.has("ice_share") else 1.0))
+	for n in _nets:                                       # one sun throws a sharp shadow of the pipes, a roof full of lamps doesn't
+		n.frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look.has("ice_share") or quality == "low" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _process(dt: float) -> void:

@@ -1,5 +1,20 @@
 # Patch notes
 
+## 0.41.0 (2026-12-27)
+- Goalies turn with the ball: to the side, and partly behind them when it goes round the net.
+- Goalies jump for some of the high shots.
+- Rinks have better shadows and darker corners on Medium and High.
+- The nets no longer look lit up.
+- New setting: Ball, Orange or Blue. Online it's only what you see, so everybody picks their own.
+- During a fight, everybody watches the fight.
+- Goalies stay in their nets during a penalty call.
+- Fixed: players shook and flickered when they were hit into the boards.
+- Fixed: the ball stuck out through the netting.
+- A ball stuck on top of the net gets a whistle and a face-off in that end. Swinging at it is no longer a High Broom penalty.
+- Fixed: Hitting was stuck on Disabled in a men's game when a created team had a woman on it. The division you pick decides now.
+- Your own teams have a division: Men's, Women's, Mixed or Any. They only show up in that one. Teams you already made are on Any.
+- Fixed on phones: a gray line across the players in the menus.
+
 ## 0.40.0 (2026-12-27)
 - Thirteen real local clubs, with their own jerseys and logos: St. Claude Stallions, Odessa Bandits, Estevan Raiders, Bruno Axemen, Tenby Stingers, Norgate Storm, Riding Mountain Roughnecks, Haywood Nomads, Gold Diggers (women's league), Dauphin Clippers, McCreary Missing Link, Team Manitoba and Glenella Jokers. The announcer knows them all. The players are made up.
 - Pick a local club for a season and you play the other local clubs.

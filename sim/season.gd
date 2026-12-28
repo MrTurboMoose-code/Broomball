@@ -96,15 +96,11 @@ func use(list: Array) -> void:
 		book[t.name] = Teams.of_kind(t, d.get("league", ""))
 
 
-## Men's, women's or mixed: the next game, or the season. "" = from before you could pick, so that one goes on the way it was.
-func league(who := "") -> String:
+## Men's, women's or mixed, as it was picked. "" = from before you could pick, so that one goes on the way it was.
+func league() -> String:
 	if not d.get("league", "") in Teams.KINDS:
 		return ""
-	if who == "":
-		for n: String in d.teams:
-			if n != d.mine:
-				who = n
-	return Teams.together(book[d.mine], book[who])
+	return d.league
 
 
 # ---------------------------------------------------------------- where things are

@@ -383,10 +383,17 @@ func _hero(dt: float, k: float) -> void:
 # ---------------------------------------------------------------- a penalty, or somebody hurt
 ## Everybody who isn't in the shot, out of the way in two loose groups, watching.
 func _aside(at: Vector2, but: Array) -> void:
+	for k: int in main.sim.goalies.size():                 # goalies stay in their nets (playtest, R42)
+		var g: Goalie = main.sim.goalies[k]
+		if g.off == Goalie.IN:
+			_stand(main.keepers[k], Vector2((Rink.GOAL_X - 0.9) * g.side, 0.0), PI if g.side > 0.0 else 0.0)
+		else:
+			_spot.erase(main.keepers[k])
+			main.keepers[k].visible = false
 	for side in 2:
 		var n := 0
 		for a: Actor in _team[side]:
-			if not a in but:
+			if not a in but and not a.fig.is_goalie:
 				var x := at.x + (4.4 + (n % 3) * 1.7) * (-1.0 if side == 0 else 1.0)
 				var spot := Vector2(clampf(x, -26.0, 26.0), clampf(at.y - 2.2 + (n / 3) * 2.0 + (n % 2) * 0.7, -10.5, 9.5))
 				_stand(a, spot, (at - spot).angle())
@@ -396,7 +403,7 @@ func _aside(at: Vector2, but: Array) -> void:
 func _watch(but: Array, at: Vector3, dt: float) -> void:
 	for side in 2:
 		for a: Actor in _team[side]:
-			if not a in but:
+			if not a in but and _spot.has(a):
 				_go(a, _spot[a].pos, _spot[a].face, 1.0, dt, {"watch": at})
 
 

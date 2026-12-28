@@ -743,7 +743,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 	if is_goalie:
 		_keeper(keep, dt)
 		_keep_moving(d, dt, across, ahead)
-		_body_of = {"st": keep.get("st", 0), "t": float(keep.get("t", 9.0)), "knees": _knees, "kick": _kick, "dive": _dive, "limb": d.limb}
+		_body_of = {"st": keep.get("st", 0), "t": float(keep.get("t", 9.0)), "knees": _knees, "kick": _kick, "dive": _dive, "limb": d.limb, "air": float(keep.get("air", 0.0))}
 		_stack = GoalieBody.stack(_body_of)
 	_sat = float(d.get("sit", 0.0)) if _first else move_toward(_sat, float(d.get("sit", 0.0)), dt * 4.0)      # down onto a bench or up from it
 	var sit := _sat > 0.0
@@ -1206,6 +1206,9 @@ func pose(raw: Dictionary, dt: float) -> void:
 			foot += Vector3(-0.10, 0.17, sg * 0.10) * off_ice
 			pitch -= 0.45 * off_ice
 			foot.y += fly * (1.0 - side_on)
+			var jumps := smoothstep(0.03, 0.22, float(_body_of.air)) * (1.0 - _knees) * (1.0 - side_on)      # off both feet: heels up behind, toes down
+			foot += Vector3(-0.16 - 0.10 * k, 0.07 + 0.05 * k, sg * 0.04) * jumps
+			pitch -= 0.75 * jumps
 		if sit:
 			foot = foot.lerp(Vector3(0.40 + (0.05 if k == 0 else -0.04), _ankle, sg * 0.17), _sat)
 			pitch *= 1.0 - _sat
@@ -2372,6 +2375,12 @@ func _stay_in(parts: Array) -> void:
 var _shifted := Vector2.ZERO            # how much of that is in the position already this frame
 
 
+## A picture without a new pose: along with where they are, and still held off the boards. Without that last bit they went into the boards and out again
+## every other picture (playtest, R42).
+func go_along(d: Dictionary) -> void:
+	position = Vector3(d.pos.x + _shift.x, float(d.get("floor", 0.0)), d.pos.y + _shift.y)
+
+
 ## The way back, if a spot is inside the boards or a net. In figure directions.
 func _wall_push(at: Vector3, r: float) -> Vector3:
 	var p := _to_ice * at
@@ -2530,7 +2539,7 @@ func _goalie_hands(d: Dictionary, mid: Vector3) -> Array:
 	var see: Vector3 = d.look if d.get("look") != null else Vector3(5, 0, 0)
 	var keep: Dictionary = d.get("keep", {})
 	var h := GoalieBody.hands(mid, {"st": _body_of.st, "t": _body_of.t, "alert": _alert, "see": see, "wide": _big, "knees": _knees, "kick": _kick, "post": _post, "limb": d.limb, "cover": _cover, "dive": _dive,
-		"swing": keep.get("swing", 0.0), "swing_at": keep.get("swing_at", Vector2.ZERO), "swing_way": keep.get("swing_way", 0.0), "swing_up": keep.get("swing_up", 0.0)})
+		"swing": keep.get("swing", 0.0), "swing_at": keep.get("swing_at", Vector2.ZERO), "swing_way": keep.get("swing_way", 0.0), "swing_up": keep.get("swing_up", 0.0), "air": keep.get("air", 0.0)})
 	if not _still:                                   # never quite still: the arms ride along with the weight, and tap the ice when it's quiet
 		var calm := (1.0 - _knees) * (1.0 - absf(_dive))
 		h[0] += Vector3(0.0, sin(_clock * 3.1) * 0.014 + sin(_clock * 5.2) * 0.012 * _alert, _sway * 0.03) * calm

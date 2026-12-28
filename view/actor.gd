@@ -29,6 +29,7 @@ var _pace := 1.0                       # slower than usual for a moment: the end
 const BY: Array[String] = ["fall", "trip", "hit", "big", "slip", "boards", "boards"]
 var seen := true                       # on screen? People who aren't are posed less often
 var _owed := 0.0
+static var eyes: Variant = null        # everybody watches this spot (a Vector3) instead of the ball: a fight
 var last := {}                         # what was last drawn, kept for replays
 
 var over_t := 0.0                      # coming over the boards
@@ -152,10 +153,10 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 	var d := {"pos": rp, "face": rf, "vel": was_vel.lerp(p.vel, a) if was_vel.distance_to(p.vel) < 2.5 else p.vel, "st": p.st, "fall": wrapf(p.fall_a - rf, -PI, PI) if p.st != Sim.St.DIVE and not p.dived else 0.0, "kind": fell, "dive": p.st == Sim.St.DIVE or p.dived and lying, "ball": ball, "windup": p.windup_t, "golf": p.golf_style, "swing": swing,
 		"age": age, "delay": p.swing_delay(swing), "push": push_t, "has": p.has_ball or p.dive_hold, "side": p.knee_side, "limb": Vector2.ZERO,
 		"hop": p.hop_y(), "hit": p.hit_t > 0.0, "nudge": clampf((p.nudge_t - w.n("nudge_every") + w.n("nudge_show")) / w.n("nudge_show") * 2.0, 0.0, 1.0), "high": high,
-		"look": local, "cheer": cheer, "skid": p.skid, "meets": meets and ball != null, "jab": p.poke_t > 0.0 and ball != null,
+		"look": _sees(local, rp, rf), "cheer": cheer, "skid": p.skid, "meets": meets and ball != null, "jab": p.poke_t > 0.0 and ball != null,
 		"tumble": tumble if p.st == Sim.St.DOWN and not p.dived else "", "trips": tumble if p.st == Sim.St.STUMBLE else "", "trip_k": clampf(1.0 - (p.st_t - a * Sim.DT) / _st_len, 0.0, 1.0), "spin": spin,
 		"alone": ball != null and p.has_ball and _alone(w, p),
-		"rise": p.getting_up(w) > 0.0 or p.st == Sim.St.KNEES and p.knee_struck, "up": p.getting_up(w)}
+		"rise": p.getting_up(w) > 0.0 or p.st == Sim.St.KNEES and p.knee_struck, "up": _risen(w, p, a)}
 	if over.has("vault"):
 		d.vault = over.vault
 	elif not over.is_empty():
@@ -179,6 +180,22 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		d.look = Vector3(1.1, 0.0, 0.1)
 		d.glum = true
 	return d
+
+
+## Where their head turns: the ball, or the fight.
+func _sees(ball: Vector3, at: Vector2, face: float) -> Vector3:
+	if eyes == null:
+		return ball
+	var to := Vector2(eyes.x, eyes.z) - at
+	return Vector3(to.dot(Vector2.from_angle(face)), eyes.y, to.dot(Vector2.from_angle(face + PI * 0.5)))
+
+
+## How far up they are, smooth in between two steps of the game. Without that an arm twitched back and forth on screens faster than 60 pictures a second (playtest, R42).
+func _risen(w: Sim, p: Runner, a: float) -> float:
+	var up := p.getting_up(w)
+	if up <= 0.0 or up >= 1.0:
+		return up
+	return maxf(up - (1.0 - a) * Sim.DT / (w.n("knee_up_time") if p.st == Sim.St.KNEES else p.up_time(w)), 0.001)
 
 
 ## Which way they go down this time, by what did it.
@@ -367,7 +384,7 @@ func picture_goalie(g: Goalie, bp: Vector3, a: float) -> Dictionary:
 	var rel := (Vector2(bp.x, bp.z) - gp).rotated(-face)
 	var d := {"pos": gp, "face": face, "vel": was_vel.lerp(g.vel, a) if g.st == Goalie.UP else Vector2.ZERO, "st": 0, "ball": null, "windup": 0.0, "golf": false, "swing": "",
 		"age": 9.0, "delay": 0.0, "push": 0.0, "has": false, "side": 1.0, "rise": false, "hop": 0.0, "hit": false, "high": null,
-		"look": Vector3(rel.x, bp.y, rel.y), "cheer": cheer, "limb": Vector2(-g.limb.x * g.side, g.limb.y), "keep": g.keep()}
+		"look": _sees(Vector3(rel.x, bp.y, rel.y), gp, face), "cheer": cheer, "limb": g.arm(), "keep": g.keep()}
 	d.keep.merge({"saved": saved_t - (1.0 - a) * Sim.DT if saved_t < 9.0 else 9.0, "save_at": saved_at, "save_no": saved_no})
 	d.keep.merge({"grab": Vector3(rel.x, bp.y, rel.y) if g.hold > 0.0 else null, "throw": push_t, "slump": slump})
 	return d
@@ -396,7 +413,7 @@ func _pose(dt: float) -> void:
 	else:
 		fig.stepped = false
 		fig.landed = false
-		fig.position = Vector3(last.pos.x, 0.0, last.pos.y)
+		fig.go_along(last)
 
 
 ## The soft shadow goes under the whole body, not under the feet.
@@ -436,7 +453,7 @@ static func between(one: Dictionary, two: Dictionary, a: float) -> Dictionary:
 			d.vault[k] = lerpf(one.vault[k], two.vault[k], a)
 	if one.has("keep") and two.has("keep"):
 		var k: Dictionary = (one.keep as Dictionary).duplicate()
-		for n: String in ["knees", "kick", "dive", "cover", "post", "wide", "alert", "slump"]:
+		for n: String in ["knees", "kick", "dive", "cover", "post", "wide", "alert", "slump", "air"]:
 			if k.has(n) and two.keep.has(n):
 				k[n] = lerpf(k[n], two.keep[n], a)
 		for n: String in ["saved", "t", "swing"]:

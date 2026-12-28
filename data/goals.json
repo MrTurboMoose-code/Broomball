@@ -1,8 +1,8 @@
 {
   "_about": "What happens around a goal: the netting, the red lamp and horn, and the replay.",
 
-  "_netting": "give: metres the netting bulges per metre a second of the ball. least, most: in metres. swing: seconds for one swing out and back. calm: how fast it settles. tight: higher = a smaller bulge. tremble: metres it shivers all over",
-  "netting": {"give": 0.017, "least": 0.05, "most": 0.36, "swing": 0.46, "calm": 5.5, "tight": 9.0, "tremble": 0.02},
+  "_netting": "give: metres the netting bulges per metre a second of the ball. least, most: in metres. swing: seconds for one swing out and back. calm: how fast it settles. tight: higher = a smaller bulge. tremble: metres it shivers all over. string, frame: colours of the netting and the pipes (red, green, blue; brighter than about 0.65 looks lit up)",
+  "netting": {"give": 0.017, "least": 0.05, "most": 0.36, "swing": 0.46, "calm": 5.5, "tight": 9.0, "tremble": 0.02, "string": [0.62, 0.63, 0.65], "frame": [0.46, 0.015, 0.02]},
 
   "_lamp": "seconds it goes. beats: flashes a second (keep it under 3: faster can make some people ill). bright: how red everything near it gets",
   "lamp": {"seconds": 5.0, "beats": 1.7, "bright": 3.5},

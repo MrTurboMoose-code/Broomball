@@ -12,6 +12,7 @@ var _all := {}                          # every piece there is: name -> node
 var _bits: Array[Node3D] = []           # the ones it broke into
 var _vel: Array[Vector3] = []
 var _spin: Array[Vector3] = []
+var _paint := [[], []]                 # what the shells are painted with: outside, inside
 
 
 func _ready() -> void:
@@ -20,7 +21,7 @@ func _ready() -> void:
 		var mi: MeshInstance3D = gear.find_child(nm, true, false)
 		mi.get_parent().remove_child(mi)
 		mi.owner = null
-		mi.material_override = Figure.shader_mat("tint", {"paint": Color(0.92, 0.2, 0.02), "base": Color(0.42, 0.1, 0.03), "rough": 0.45, "bump": 0.0})
+		mi.material_override = Figure.shader_mat("tint", {"rough": 0.45, "bump": 0.0})
 		mi.scale = Vector3.ONE * 1.25
 		mi.position = Vector3.ZERO
 		_piece(nm, mi)
@@ -34,6 +35,17 @@ func _ready() -> void:
 	visible = false
 
 
+## The colours of the ball that broke (data/looks.json).
+func paint(out: Color, dark: Color) -> void:
+	for nm: String in ["BallHalf_a", "BallHalf_b"]:
+		var m: ShaderMaterial = (_all[nm].get_child(0) as MeshInstance3D).material_override
+		m.set_shader_parameter("paint", out)
+		m.set_shader_parameter("base", dark)
+	for k in 2:
+		for m: StandardMaterial3D in _paint[k]:
+			m.albedo_color = out if k == 0 else dark
+
+
 func _piece(nm: String, mi: MeshInstance3D) -> void:
 	var hold := Node3D.new()
 	hold.add_child(mi)
@@ -42,7 +54,7 @@ func _piece(nm: String, mi: MeshInstance3D) -> void:
 	_all[nm] = hold
 
 
-## A bit of the ball's wall, from one meridian to another and between two heights (angles). Orange outside, dark inside and along the break.
+## A bit of the ball's wall, from one meridian to another and between two heights (angles). Ball colour outside, dark inside and along the break.
 func _shell(from: float, to: float, low: float, high: float) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	var mid := Vector3.ZERO
@@ -73,7 +85,7 @@ func _shell(from: float, to: float, low: float, high: float) -> MeshInstance3D:
 		st.generate_normals()
 		st.commit(mesh)
 		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.92, 0.2, 0.02) if inside == 0 else Color(0.36, 0.09, 0.03)
+		_paint[inside].append(mat)
 		mat.roughness = 0.45 if inside == 0 else 0.8
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mesh.surface_set_material(inside, mat)

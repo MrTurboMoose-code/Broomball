@@ -285,6 +285,8 @@ func _run(w: Sim, i: SimInput, mv: Vector2, scale: float) -> void:
 	if windup_t > 0.0 or swing_kind != "":
 		var tgt := aim_target(w, i, "half") if swing_kind == "" else swing_target
 		goal_face = (Vector2(tgt.x, tgt.z) - pos).angle()
+	elif w.m and w.m.fight.on and speed < 3.4:              # nobody looks anywhere else (playtest, R42)
+		goal_face = (w.m.fight.mid - pos).angle()
 	elif not has_ball and speed < 3.4 and not i.sprint and w.bpos.distance_to(Vector3(pos.x, 1.0, pos.y)) < (8.0 if w.m == null else 20.0) and w.dead_t <= 0.0:
 		goal_face = (w.ball2() - pos).angle()             # shuffling into place: keep your eyes on the ball
 	elif mv.length() > 0.15 and not i.shield:
@@ -1125,7 +1127,7 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			rest_t = w.n("swing_rest")
 			if swing_kind == "golf":           # a big miss spins you round
 				recover_t = w.n("golf_recover") * 1.6
-			if bat and in_reach(w, 0.2) and w.bpos.y >= w.n("shoulder") and w.bpos.y < w.n("high_broom_top"):
+			if bat and not w.on_net() and in_reach(w, 0.2) and w.bpos.y >= w.n("shoulder") and w.bpos.y < w.n("high_broom_top"):
 				w.high_broom(self)
 			swing_kind = ""
 

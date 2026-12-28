@@ -1123,5 +1123,5 @@ class MiniMap extends Control:
 					draw_circle(at, 7.5, main.RING[0 if h == main.me else 1])
 			draw_circle(at, 5.5, Color(0.05, 0.07, 0.12))
 			draw_circle(at, 4.3, looks[p.team][0])
-		draw_circle(_at(main.sim.ball2()), 3.6, Color(1.0, 0.4, 0.0))
+		draw_circle(_at(main.sim.ball2()), 3.6, main.ball_dot)
 

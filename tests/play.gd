@@ -23,7 +23,8 @@ func _initialize() -> void:
 	mode = a[-1]
 	for x in a:
 		if x.begins_with("secs="): secs = int(x.get_slice("=", 1))
-		if x.begins_with("kind="): kind = x.get_slice("=", 1)
+		if x.begins_with("kind="): kind = x.get_slice("=", 1); league = "men" if kind == "mixed" else kind
+		if x.begins_with("league="): league = x.get_slice("=", 1)
 		if x.begins_with("leave="): leave = x.get_slice("=", 1)
 		if x.begins_with("side="): side = x.get_slice("=", 1)
 		if x.begins_with("--helper="): code_file = "res://shots/code%s.txt" % x.get_slice("=", 1)
@@ -150,6 +151,7 @@ func _frame() -> void:
 var started := 0
 var over := false
 var leave := ""
+var league := "men"                      # the division the host picks: that one decides about hitting (D233)
 var kind := "mixed"                      # the teams they made themselves: kind=women = a women's game, with hitting
 
 
@@ -166,7 +168,7 @@ func _online() -> void:
 		main.made.teams[0].look.logo.merge({"pic": Picture.from_bytes(im.save_png_to_buffer()), "cut": 0}, true)
 		main.list_teams()
 		if mode == "host":
-			main.opt.side = side; main.opt.minutes = 2; main.opt.league = "men" if kind == "mixed" else kind; main.opt.team = 1; main.opt.foe = 6
+			main.opt.side = side; main.opt.minutes = 2; main.opt.league = league; main.opt.team = 1; main.opt.foe = 6
 			main.menu.open("host")
 		else:
 			main.menu.open("online")
@@ -182,7 +184,7 @@ func _online() -> void:
 		var h: Dictionary = main.sim.m.teams[0]; var a: Dictionary = main.sim.m.teams[1]
 		var right: bool = h.players[2].name == "Own host" and a.name == "Team join" and (a.players[3].name == "Own join" or side == "together") and h.players[2].gear.shoes == "hightop" and h.players[2].does.has("solid")
 		if not (Logo.has_pic(Wardrobe.team(a).logo) and (a.look.logo.pic as String).length() > 20000): right = false; print("FAIL  the friend's picture logo didn't come across")
-		if main.sim.contact != ("none" if kind == "mixed" else "big"): right = false; print("FAIL  hitting is ", main.sim.contact, " with a ", kind, " team")
+		if main.sim.contact != ("none" if league == "mixed" else "big"): right = false; print("FAIL  hitting is ", main.sim.contact, " in a ", league, " game")
 		print("%s: both made players and the friend's team are in the game  %s" % [mode, "ok" if right else "FAIL"])
 		if not right: quit(1)
 	if main.net and main.net.playing and started == 0:

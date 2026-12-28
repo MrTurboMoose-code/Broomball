@@ -12,7 +12,7 @@ enum { IN, LEAVING, OFF, WANTED, RETURNING }      # in net, running to the bench
 
 const STATE := {"side": "f", "pos": "p", "vel": "v", "limb": "f2", "hold": "f", "smother": "f", "st": "i", "st_t": "f", "way": "f", "off": "i",
 	"knees": "u", "kick": "f", "lie": "f", "cover": "u", "post": "f", "wide": "u", "alert": "u", "turn": "f", "near_t": "u", "flat_t": "z", "busy": "z",
-	"kept": "z", "swing": "i", "swing_t": "z", "swing_at": "f2", "swing_way": "f", "swing_up": "u", "swing_rest": "z", "gone": "b"}
+	"kept": "z", "swing": "i", "swing_t": "z", "swing_at": "f2", "swing_way": "f", "swing_up": "u", "swing_rest": "z", "gone": "b", "air": "z", "air_v": "z"}
 
 var side := 1.0
 var team := 1
@@ -47,6 +47,8 @@ var swing_up := 0.0                    # how high off the ice
 var swing_way := 0.0                   # which way across it comes through. 0 = straight at it
 var swing_rest := 0.0                  # not again for this long
 var gone := false                      # out of the crease after a loose ball
+var air := 0.0                         # jumping for a high one: how far off the ice (metres), and how fast up or down
+var air_v := 0.0
 var hand := 1.0                        # -1: broom in the left hand
 var tall := 0.96                       # next to the model
 var fat := 0.0                         # rounder than usual (metres)
@@ -66,6 +68,8 @@ func reset() -> void:
 	swing_t = 0.0
 	swing_rest = 0.0
 	gone = false
+	air = 0.0
+	air_v = 0.0
 	for k: String in ["knees", "kick", "lie", "cover", "post", "wide", "turn", "near_t"]:
 		set(k, 0.0)
 	_go(UP)
@@ -113,9 +117,14 @@ func _settle(w: Sim) -> void:
 		want = wrapf(vel.angle() - out, -PI, PI) if vel.length() > 0.5 else 0.0
 	elif gone and st == UP:
 		want = clampf(wrapf(to.angle() - out, -PI, PI), -1.3, 1.3)
-	elif (st == UP or st == POST) and to.length() > 0.5 and to.x * side < 0.0:
-		want = clampf(wrapf(to.angle() - out, -PI, PI), -0.9, 0.9) * 0.6
-	turn = lerp_angle(turn, want, 1.0 - exp(-dt * 8.0))
+	elif w.m and w.m.fight.on:
+		want = clampf(wrapf((w.m.fight.mid - pos).angle() - out, -PI, PI), -1.3, 1.3)
+	elif st == COVER or hold > 0.0:                # down on it: they stay the way they are
+		want = clampf(turn, -1.0, 1.0)
+	elif st in [UP, POST, DOWN] and to.length() > 0.5:
+		want = _faces(w, wrapf(to.angle() - out, -PI, PI), to.length())
+	var quick := w.n("goalie_turn_fast") if not flat else 16.0      # a dive goes straight across, so they're round again at once
+	turn += clampf((want - turn) * (1.0 - exp(-dt * quick)), -dt * quick, dt * quick)
 	# arms out when somebody's about to shoot
 	var threat := 0.0
 	if w.dead_t <= 0.0 and hold <= 0.0:
@@ -129,11 +138,60 @@ func _settle(w: Sim) -> void:
 	wide = move_toward(wide, threat, dt * 4.5)
 
 
+## How far round they stand: toward the ball, up to a bit past sideways when it's beside or behind the net (playtest, R42). `at` = where it is, 0 = straight out.
+func _faces(w: Sim, at: float, far: float) -> float:
+	if w.shot_live and w.bvel.x * side > 4.0 and absf(at) < PI * 0.5:      # on its way: no turning now
+		return clampf(turn, -1.0, 1.0)
+	if absf(at) > 2.6 and absf(turn) > 0.3:        # right behind them: over the same shoulder until it's really on the other side
+		at = absf(at) * signf(turn)
+	var most := w.n("goalie_turn") if st == UP else w.n("goalie_turn_post") if st == POST else w.n("goalie_turn_down")
+	if st == UP:                                   # right up against the goal there is no room: the broom would be in the net
+		most = lerpf(minf(most, w.n("goalie_turn_post")), most, smoothstep(0.5, 1.2, Rink.GOAL_X - pos.x * side))
+	return clampf(at * lerpf(1.0, 0.6, smoothstep(6.0, 12.0, far)), -most, most)
+
+
+## Arms are worked out across the ice. This is where that is as they see it, now that they may have turned.
+func arm() -> Vector2:
+	return Vector2(-limb.x * side * cos(turn), limb.y)
+
+
+## A ball coming in high: off both feet, so they're at the top as it gets there.
+func _may_jump(w: Sim, p: Vector3, v: Vector3) -> void:
+	if st != UP or air > 0.0 or w.dead_t > 0.0 or w.carrier >= 0 or v.x * side < 1.5:
+		return
+	if w.shot_live and fposmod(w.shot_read.x * 43.0 + w.shot_read.y * 29.0, 1.0) > w.n("goalie_jump_often"):
+		return
+	var time := (pos.x * side - 0.25 - p.x * side) / (v.x * side)
+	var g := w.n("gravity")
+	if time < 0.05 or time > 0.6 or absf(p.z + v.z * time - pos.y) > w.n("goalie_jump_near"):
+		return
+	var y := p.y + v.y * time - 0.5 * g * time * time + (w.shot_read.y if w.shot_live else 0.0)
+	if y < w.n("goalie_jump_from") or y > w.n("goalie_jump_to") + w.n("goalie_jump"):
+		return
+	var up := sqrt(2.0 * g * clampf(y - w.n("goalie_jump_from") + 0.12, 0.12, w.n("goalie_jump")) * tall)
+	if time > up / g + Sim.DT:                     # not yet
+		return
+	air_v = up
+	w.say("goalie_jump", 0.6)
+
+
+func _flies(w: Sim) -> void:
+	if air <= 0.0 and air_v <= 0.0:
+		air_v = 0.0
+		return
+	air_v -= w.n("gravity") * Sim.DT
+	air += air_v * Sim.DT
+	if air <= 0.0:
+		air = 0.0
+		air_v = 0.0
+		w.say("goalie_lands", 0.5)
+
+
 ## What the picture needs to stand them the same way. Sides are seen from the goalie here, + to their right.
 func keep() -> Dictionary:
 	var ahead := swing_at.rotated(-turn * side) if swing != Swing.NONE else Vector2.ZERO      # they may have turned a bit
 	return {"swing": swing_t / _swing_long() if swing != Swing.NONE else 0.0, "swing_at": Vector2(ahead.x, -ahead.y * side), "swing_way": -swing_way * side, "swing_up": swing_up, "fat": fat,
-		"st": st, "t": st_t, "way": -way * side, "knees": knees, "kick": -kick * side, "dive": -lie * side, "cover": cover, "post": -post * side, "wide": wide, "alert": alert}
+		"st": st, "t": st_t, "way": -way * side, "knees": knees, "kick": -kick * side, "dive": -lie * side, "cover": cover, "post": -post * side, "wide": wide, "alert": alert, "air": air / tall}
 
 
 func step(w: Sim) -> void:
@@ -141,6 +199,7 @@ func step(w: Sim) -> void:
 	busy = maxf(busy - Sim.DT, 0.0)
 	_settle(w)
 	_swinging(w)
+	_flies(w)
 	if off != IN:
 		_run(w)
 		return
@@ -161,6 +220,7 @@ func step(w: Sim) -> void:
 	var speed := w.n("goalie_speed")
 	var want := Vector2.ZERO
 	var guess := _reads(w, gx)
+	_may_jump(w, p, v)
 	var easy := _easy(w, Vector3(px, p.y, p.z), Vector3(vx, v.y, v.z), gx)
 	if easy != Vector3.ZERO:                       # slow enough to do it properly: right behind it, legs shut
 		spot = Vector2(gx, clampf(easy.x, -1.0, 1.0))
@@ -223,6 +283,9 @@ func step(w: Sim) -> void:
 				gone = true
 				spot = loose
 				speed = w.n("goalie_out_speed") * _quick(w)
+	if air > 0.0 and w.bvel.x * side > 0.0:        # up there: the hands go to it
+		var t := maxf((gx - 0.25 - px) / maxf(vx, 1.0), 0.0)
+		want = Vector2(p.z + v.z * t - pos.y, p.y + v.y * t - 0.5 * w.n("gravity") * t * t - 0.9).limit_length(w.n("goalie_limb_reach") + air)
 	_move(w, spot, speed)
 	limb = limb.move_toward(want, w.n("goalie_limb_speed") * Sim.DT)
 	_smother(w)
@@ -601,7 +664,7 @@ func _move(w: Sim, spot: Vector2, speed: float) -> void:
 			elif st == COVER and st_t > 0.5:
 				_go(RISE)
 	var was := pos
-	pos += vel * Sim.DT
+	pos += vel * Sim.DT * (0.5 if air > 0.0 else 1.0)      # nothing to push off up there
 	_stay(w, was)
 
 
@@ -727,7 +790,7 @@ func parts() -> Array:
 	k.swing_at = Vector2(k.swing_at.x, k.swing_at.y * hand) / tall
 	k.swing_way = float(k.swing_way) * hand
 	k.see = Vector3(rel.dot(f), _eye_y / tall, rel.dot(r))
-	k.limb = Vector2(-limb.x * side * hand, limb.y) / tall
+	k.limb = arm() * Vector2(hand, 1.0) / tall
 	var all := GoalieBody.shapes(k)
 	for c: Array in all:
 		for n in 2:

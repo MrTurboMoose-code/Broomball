@@ -26,6 +26,11 @@ func _go() -> void:
 			if pg == "host":
 				menu.host_info("dFlmIBweDEzCFNT5WHQxs", ["192.168.100.100", "100.101.102.103"], false)
 			await _look(pg, shape, screen)
+			if main.phone:                                        # no gray bar across the screen, and it still scrolls when it's too long
+				var roll: ScrollContainer = menu._col.get_parent(); var long := menu._col.size.y > roll.size.y + 2.0
+				roll.scroll_vertical = 9999; await process_frame
+				if roll.get_v_scroll_bar().is_visible_in_tree() or long and roll.scroll_vertical == 0: print("FAIL  ", pg, " ", shape, ": a scroll bar, or no scrolling"); bad += 1
+				roll.scroll_vertical = 0
 			if pg == "quick":                                     # Start is all there without scrolling
 				for b: Button in menu._col.find_children("*", "Button", true, false):
 					if b.text == main.text.menu.start and b.get_global_rect().end.y > screen.y - 8.0: print("FAIL  Start is off the bottom ", shape, " ", b.get_global_rect(), " of ", screen); bad += 1

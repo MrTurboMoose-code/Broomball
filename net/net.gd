@@ -712,7 +712,7 @@ func start_match() -> void:
 	main.where_to(r)
 	if o.team == o.foe:
 		o.foe = (o.foe + 1) % main.teams.size()
-	r.contact = main.contact_for(o.team, o.foe)
+	r.contact = main.contact_now()
 	var humans := [0]
 	var called := [main.my_name()]
 	for g in guests:

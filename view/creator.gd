@@ -75,6 +75,7 @@ func teams() -> void:
 	if main.made.teams.size() < int(rule.most_teams):
 		menu._button(t.new_team, func() -> void:
 			var x := Teams.random_team(rule, _names(), t.new_name, main.opt.league)
+			x.only = main.opt.league
 			main.made.teams.append(x)
 			edit_team(x))
 	menu._button(menu.t.back, menu.open.bind("create"))
@@ -399,6 +400,7 @@ func team_page() -> void:
 				if x.strip_edges() != "":
 					team.short = x.strip_edges().to_upper()
 					changed())
+			menu._choose(menu.t.league, Teams.KINDS.map(func(k: String) -> Array: return [k, menu.t.leagues[k]]) + [["", menu.t.league_any]], str(team.get("only", "")), _put.bind(team, "only"))
 			menu._swatch(t.main_colour, rule.colours, team.shirt, _put.bind(team, "shirt"))
 			menu._swatch(t.second_colour, rule.colours, team.trim, _put.bind(team, "trim"))
 			menu._text(t.clash, 15)
