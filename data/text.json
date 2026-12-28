@@ -192,6 +192,7 @@
     "hit_speed": "Hit Speed"
   },
   "leave": "Main Menu",
+  "leave_sure": "End game? It will be lost",
   "again": "Play Again",
   "offside": "OFFSIDE",
   "icing": "ICING",
@@ -453,7 +454,7 @@
     "skip_touch": "Tap to skip"
   },
   "best": {"title": "BEST PLAYS", "half": "BEST OF THE HALF", "title_case": "Best Plays", "list": "Highlights", "sheet": "Box Score", "goal": "Goal", "save": "Save", "hit": "Hit", "when": "{half}, {time} left",
-    "skip": "SKIP", "watch": "Watch", "keep": "Save", "kept": "Saved", "none": "No saved highlights",
+    "skip": "SKIP", "watch": "Watch", "keep": "Save", "kept": "Saved", "none": "No saved highlights", "angle": "Angle {n}", "angles": "All Angles",
     "video": "Save Video", "video_busy": "Saving...", "video_show": "Show Video", "video_bad": "Try Again"},
   "replay": "REPLAY",
   "signs": [

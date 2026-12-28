@@ -110,6 +110,7 @@ func think(w: Sim) -> Array[SimInput]:
 			if plan.wait <= 0:
 				plan.wait = int(skill[p.team].think * 60.0 * rng.randf_range(0.6, 1.2)) + 1
 				_place(w, p, plan)
+				_wander(w, p, plan)
 			_near_ball(w, p, plan, i)
 			if w.m.mad_at >= 0 and w.m.may_pay(p) and p.idx in _angry(w, 1):
 				_pay_back(w, p, plan, i)
@@ -1265,7 +1266,37 @@ func _clear_out(w: Sim, p: Runner, i: SimInput) -> bool:
 
 
 # ---------------------------------------------------------------- without the ball: poking, hitting, high balls
-func _near_ball(w: Sim, p: Runner, _plan: Dictionary, i: SimInput) -> void:
+## Now and then somebody forgets their job for a moment and drifts over to the ball (playtest, R44). Only while the other team has it, never the one who's going
+## for it, and not twice in a row.
+func _wander(w: Sim, p: Runner, plan: Dictionary) -> void:
+	var often := float(skill[p.team].slips.lost) * 60.0
+	if not plan.has("lost_from"):
+		plan.lost_from = w.tick + int(rng.randf_range(0.2, 1.8) * often)
+		plan.lost_to = 0
+	if w.carrier < 0 or w.runners[w.carrier].team == p.team or plan.must or p.pos.distance_to(w.ball2()) < float(ways.slips.lost_far) or p.idx in [_first[p.team], _step[p.team].who, _fore[p.team].one, _fore[p.team].two]:
+		return
+	if w.tick >= int(plan.lost_from):
+		plan.lost_to = w.tick + int(rng.randf_range(ways.slips.lost_for[0], ways.slips.lost_for[1]) * 60.0)
+		plan.lost_from = int(plan.lost_to) + int(rng.randf_range(0.4, 1.6) * often)
+	if w.tick < int(plan.lost_to):
+		plan.to = (plan.to as Vector2).lerp(w.ball2(), float(ways.slips.lost_pull))
+		plan.sprint = false
+
+
+## A high ball knocked to a teammate by hand. In their own half that's allowed, past centre it's a hand pass.
+func _bat(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
+	var near := float(ways.slips.bat[1])
+	for q: Runner in w.runners:
+		var d := q.pos.distance_to(p.pos)
+		if q.team == p.team and q != p and not q.out and not q.lying() and not w.person(q.idx) and d > float(ways.slips.bat[0]) and d < near and w.bpos.x * p.att > 0.5:
+			near = d
+			plan.bat = w.tick + 16
+			plan.bat_to = Vector3(q.pos.x + q.vel.x * 0.4, 0.1, q.pos.y + q.vel.y * 0.4)
+			i.has_point = true
+			i.point = plan.bat_to
+
+
+func _near_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	if p.st != Sim.St.RUN or w.dead_t > 0.0:
 		return
 	if _clear_out(w, p, i):
@@ -1276,8 +1307,15 @@ func _near_ball(w: Sim, p: Runner, _plan: Dictionary, i: SimInput) -> void:
 	if d > 5.0:
 		return
 	if w.bpos.y > 0.9 and w.carrier < 0 and w.last_by != p.idx:      # a lifted ball: reach or jump
-		if d < 2.2 and w.tick % 5 == 0 and rng.randf() < 0.3 * s.read:
+		if w.tick < int(plan.get("bat", -1)):               # batting it over to somebody
+			i.has_point = true
+			i.point = plan.bat_to
+		elif d < 1.3 and w.bpos.y > w.n("shoulder") and w.bpos.y < w.n("high_broom_top") and w.tick % 5 == 0 and rng.randf() < float(s.slips.high):
+			i.wrist = true                                   # a swing where the hand should have gone
+		elif d < 2.2 and w.tick % 5 == 0 and rng.randf() < 0.3 * s.read:
 			i.kick = true
+			if rng.randf() < float(s.slips.hand):
+				_bat(w, p, plan, i)
 		return
 	if w.carrier < 0 and p.idx == _first[p.team] and d > 1.9 and d < 3.4 and w.bpos.y < 0.5 and w.tick % 6 == 0:
 		# a loose ball they'd lose by half a step: dive for it, mostly near a net
@@ -1311,9 +1349,14 @@ func _near_ball(w: Sim, p: Runner, _plan: Dictionary, i: SimInput) -> void:
 	if all_in > 1.0 and p.poke_cool <= 0.0 and p.in_reach(w, 0.35) and w.tick % 4 == 0 and rng.randf() < s.poke * all_in * 0.08:
 		i.poke = true
 	var to := c.pos + c.vel * 0.15 - p.pos
-	if w.contact != "none" and p.hit_cool <= 0.0 and to.length() < 2.2 and to.length() > 0.9 and p.vel.length() > 3.0:
+	var stuck := _stood > float(ways.person.shove) and to.length() < 1.3 and w.tick % 20 == 0 and c.fwd().dot(to.normalized()) < 0.8
+	if stuck and w.contact != "none" and p.hit_cool <= 0.0:
+		i.wrist = true
+		i.has_point = true
+		i.point = Vector3(p.pos.x + to.x, 0.1, p.pos.y + to.y)
+	elif w.contact != "none" and p.hit_cool <= 0.0 and to.length() < 2.2 and to.length() > 0.9 and p.vel.length() > 3.0:
 		var behind := c.fwd().dot(to.normalized()) > 0.6
-		if w.tick % 6 == 0 and rng.randf() < s.hit * p.skill("check", 0.15) * (0.03 if behind else 0.3 * all_in):
+		if w.tick % 6 == 0 and rng.randf() < float(s.hit) * (float(s.slips.behind) if behind else p.skill("check", 0.15) * 0.3 * all_in):
 			i.wrist = true
 			i.has_point = true
 			i.point = Vector3(p.pos.x + to.x, 0.1, p.pos.y + to.y)

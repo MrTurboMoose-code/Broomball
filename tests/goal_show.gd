@@ -27,6 +27,7 @@ func _go() -> void:
 	for q: Runner in g.runners: q.crease_early = false
 	for q: Goalie in g.goalies: if q.side == s: q.pos.y = -1.3                # out of the way
 	g.touch(p, "broom"); g.shot_by = p.idx; g.last_touch = "wrist"; g.m.foul_who = -1
+	g.m._zone = s
 	g.bpos = Vector3(s * 22.5, 0.3, 1.6); g.bvel = Vector3(s * 21.0, 2.6, -4.2)
 	var t := 0
 	while g.m.phase != Match.Ph.STOP and t < 60: t += 1; await physics_frame

@@ -19,7 +19,7 @@ func game(seed_: int, contact := "big") -> Sim:
 	w.human_team = [0]; w.set_ctrl(0, 0)
 	w.m.phase = Match.Ph.PLAY; w.m.drawn = true; w.m.since_drop = 5.0; w.dead_t = 0.0
 	for p: Runner in w.runners:
-		if not p.out: p.pos = Vector2(-14.0 + p.idx, -10.0 if p.team == 0 else 10.0); p.vel = Vector2.ZERO
+		if not p.out: p.pos = Vector2(-14.0 * w.m.att[0] + p.idx if p.team == 0 else 10.0 * w.m.att[0] + p.idx - 7, -10.0 if p.team == 0 else 10.0); p.vel = Vector2.ZERO
 	var a := w.m.att[0]
 	w.runners[0].pos = Vector2(-2.5 * a, 0); w.runners[0].face = 0.0 if a > 0.0 else PI
 	var q := w.runners[5]

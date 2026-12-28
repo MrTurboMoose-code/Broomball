@@ -17,6 +17,7 @@ func all_of_them() -> Dictionary:
 	for what: String in ["down", "over"]:
 		var p: Runner = await give(false)
 		g.touch(foe_at(p, Vector2(-9, 9)), "broom"); g.shot_live = false
+		g.m._zone = signf(p.pos.x + 4.0 * p.att); g.m.kept = -1
 		g.bpos = Vector3(p.pos.x + 4.0 * p.att, 2.0 if what == "over" else 1.6, p.pos.y); g.bvel = Vector3(-9.0 * p.att, 3.6 if what == "over" else 1.6, 0)
 		out[what] = await until(func() -> bool: return g.events.any(func(e: Dictionary) -> bool: return e.type == ("jump" if what == "over" else "hand")), 60) >= 0
 	# somebody carrying it past: a poke

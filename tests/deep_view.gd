@@ -14,9 +14,9 @@ func _go() -> void:
 	var me := SimInput.new(); main.save_settings = false; main.opt.scenes = false; main.opt.replay = false; main.opt.auto = false; main.scripted = func(_g: Sim) -> SimInput: return me
 	var rules: Dictionary = main.rules.duplicate(); rules.injuries = false; rules.penalties = false; rules.hit_others = false; seed(3)
 	var some := 0; var open := 0; var all := 0; var goal := 0; var deep := [0.0, 0.0]
-	for n in SPOTS.size():
+	for n in SPOTS.size() * 2:      # twice, with other luck: once was too few to say anything (R44)
 		main.begin(rules, main.teams[1], main.teams[2], [0], "medium", 8 + n)
-		var g: Sim = main.sim; var a: float = g.m.att[0]; var spot := Vector2(SPOTS[n][0] * a, SPOTS[n][1] * a)
+		var g: Sim = main.sim; var a: float = g.m.att[0]; var spot := Vector2(SPOTS[n % SPOTS.size()][0] * a, SPOTS[n % SPOTS.size()][1] * a)
 		while not g.m.live() or main.scene: await physics_frame
 		for k in 5:
 			g.runners[k].pos = Vector2([12.0, 15.0, 14.0, 2.0, 1.5][k] * a, [0.0, -6.0, 6.0, -5.0, 5.0][k] * a); g.runners[5 + k].pos = Vector2([17.0, 13.0, 13.0, 22.0, 22.0][k] * a, [1.0, 5.0, -5.0, 3.0, -3.0][k] * a)
@@ -37,7 +37,7 @@ func _go() -> void:
 						here = here or seen; free = free or seen and main.brain._pass_room(g, p, g.ball2(), q.pos) > 0.2
 				some += int(here); open += int(free); goal += int(main.cam.is_position_in_frustum(Vector3(27.0 * a, 0.6, 0.0)))
 				if xs.size() == 2: deep[0] += maxf(xs[0], xs[1]); deep[1] += minf(xs[0], xs[1])
-			if DisplayServer.get_name() != "headless" and k in [160, 250]:
+			if DisplayServer.get_name() != "headless" and n < SPOTS.size() and k in [160, 250]:
 				await RenderingServer.frame_post_draw; var im := root.get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.resize(800, 450, Image.INTERPOLATE_LANCZOS); pics.append(im)
 	print("      defence at %.1f and %.1f m" % [deep[0] / all, deep[1] / all])
 	check("a defender is in the picture while you look round", some > all * 0.6, "%d%%" % (100 * some / all)); check("  and a pass would get there", open > all * 0.2, "%d%%" % (100 * open / all)); check("  and you still see their net", goal > all * 0.9, "%d%%" % (100 * goal / all))

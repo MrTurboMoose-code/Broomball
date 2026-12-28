@@ -39,7 +39,7 @@ func _go() -> void:
 	for how: String in _these(["line change on the board", "off a body", "one comes back"], "off"):
 		await live(); var a: float = g.m.att[0]; g.free_ball(null); g.carrier = -1
 		for q: Runner in g.runners: if not q.out: q.pos = Vector2(-12.0 * a, -8.0 + q.idx * 1.5); q.vel = Vector2.ZERO; q.lost_t = 2.0
-		g.m._zone = -a; g.m.had = 0; g.last_team = 1 if how == "off a body" else 0; g.last_by = 6 if how == "off a body" else 1; g.last_touch = "body" if how == "off a body" else "broom"
+		g.m._zone = -a; g.m.kept = 0; g.last_team = 1 if how == "off a body" else 0; g.last_by = 6 if how == "off a body" else 1; g.last_touch = "body" if how == "off a body" else "broom"
 		if how == "line change on the board": main.hud.tag("LINE 2")
 		var said := 0; var all := 0; var word := ""
 		for k in 50:

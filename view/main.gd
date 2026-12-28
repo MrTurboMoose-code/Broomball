@@ -220,7 +220,7 @@ func _ready() -> void:
 		get_window().set_flag(Window.FLAG_NO_FOCUS, true)
 		set_process_input(false)
 		set_process_unhandled_input(false)
-		watch_kept(Filming.filming())
+		watch_kept(Filming.filming(), Filming.angle())
 		if mode != "kept":
 			get_tree().quit(1)
 
@@ -623,9 +623,9 @@ func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, ski
 	sim = Match.create(balance if net == null else defaults, r, home, away, seed_value)
 	sim.human_team.assign(humans)
 	sim.ctrl = []
-	sim.m._setup_draw(sim, Vector2.ZERO)
 	# people get average help on face-offs from nobody: only computer centres use these
 	sim.m.draw_skill = [skills[skill].draw, skills[skill].draw]
+	sim.m._setup_draw(sim, Vector2.ZERO)
 	# your computer teammates have their own level on easy and medium, so those only make the other side easier
 	var mates: Dictionary = skills.hard if skill == "hard" else skills.mates
 	for k in 2:                              # and so is the goalie you play against
@@ -2454,7 +2454,7 @@ func _next_play() -> bool:
 	if _reel_n + 1 >= _reel.size():
 		return false
 	_reel_n += 1
-	var side := 1.0 if randf() > 0.5 else -1.0
+	var side := Highlights.side_of(_reel[_reel_n])
 	_show_play(_reel[_reel_n], _reel_n, _reel.size(), side)
 	if net and not own_reel():
 		net.replay_on([9, side, _reel[_reel_n].tick, int(_reel[_reel_n].way) % 100 + 100 * _reel_n + 10000 * _reel.size()])
@@ -2474,8 +2474,7 @@ func _show_play(c: Dictionary, n: int, of: int, side: float) -> void:
 	_save_way = int(c.way) % 100
 	_start_replay(0.0, {"goal": 0, "save": 8, "hit": 5}[c.kind])
 	if c.kind == "goal":
-		var sets: Array = Highlights.num.goal
-		_angles = sets[_save_way % sets.size()]
+		_angles = Highlights.cameras(c)
 		_angle = -1
 		_next_angle()
 	_replay_side = side
@@ -2494,6 +2493,7 @@ func _friend_reel(tick: int, code: int, side: float) -> void:
 	if found.is_empty():
 		return
 	found.way = code % 100
+	found.side = side
 	_foul = {}
 	_save = {}
 	_reel_kind = "half"
@@ -2551,7 +2551,7 @@ func skip_replay() -> void:
 
 
 ## A play you kept, from the menu: the two teams on the ice, and the tape.
-func watch_kept(nm: String) -> void:
+func watch_kept(nm: String, angle := 0) -> void:
 	var d := best.load_kept(nm)
 	if d.is_empty():
 		return
@@ -2571,6 +2571,7 @@ func watch_kept(nm: String) -> void:
 	sim.m.score = d.final
 	flip = 1.0
 	var c: Dictionary = d.clip
+	c.angle = angle if c.kind == "goal" else 0
 	if not play_reel("kept", [c]):
 		show_menu()
 

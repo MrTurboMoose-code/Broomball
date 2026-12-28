@@ -5,7 +5,7 @@ extends RefCounted
 enum Ph { DRAW, PLAY, STOP, BREAK, OVER }
 
 const STATE := {"phase": "i", "clock": "F", "half": "i", "spot": "p", "drop_t": "f", "since_drop": "f", "ice": "i", "why": "k",
-	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
+	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "kept": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
 const SPOT_X := 21.0
 const SPOT_Z := 6.6
 const NEUTRAL_X := 7.35
@@ -16,7 +16,7 @@ var r: Dictionary = {}                     # rules.json
 var teams: Array = [{}, {}]                # who's playing (from teams.json)
 var ease := [1.0, 1.0]                     # how much slower each goalie reads a shot (easy computer teams)
 var close := [{}, {}]                      # how good each goalie is when it's busy in front: goalie_close of their level in ai.json, or nothing for the usual
-var draw_skill := [0.5, 0.5]               # how quick each side's computer is on face-offs
+var draw_skill: Array = [[0.13, 0.40], [0.13, 0.40]]      # how long after the drop each side's computer goes for it: from, to (s). `draw` in ai.json
 
 var att: Array[float] = [1.0, -1.0]
 var phase: int = Ph.DRAW
@@ -35,6 +35,9 @@ var quick: Array[float] = [0.3, 0.3]       # when each computer centre will go
 var drawn := false
 var offs: Array[bool] = [false, false]     # delayed offside
 var off_from: Array[int] = [0, 0]
+var kept := -1                             # whose ball it really is: who last had it for a moment. Whacking at it doesn't make it yours
+var kept_t := 0.0                          # how long the other team has had it
+var ahead_t: Array[float] = [0.0, 0.0]     # how long somebody of theirs has been over the line, waiting for a ball that isn't
 var def0 := "mixed"                        # how each team defends: a word from DEFENCES
 var def1 := "mixed"
 var ice := -1                              # team whose ball is on its way to an icing
@@ -42,9 +45,8 @@ var why := ""                              # reason for the last whistle, for th
 var next := ""                             # what happens after this stoppage
 var hurt_by := -1                          # who hit the one who's hurt, or -1
 var ice_up := -1                           # an icing that will really happen, as far as anybody can tell: whose, or -1. The ref's arm is up
-var had := -1                              # who last had the ball in their hands, so to speak: a ball that only bounces off somebody still counts as theirs
 var auto_off: Array[bool] = [false, false] # goalie off by itself because of a penalty on the way (playtest, R39)
-var off_up := -1                           # a delayed offside: which team it's on, or -1. The ref's arm is up
+var off_up := -1                           # an offside: which team it's on, or -1. The ref's arm is up. With their ball still in their own half too (playtest, R44)
 var foul_who := -1                         # delayed penalty
 var foul_kind := ""
 var foul_on := -1                          # and who it was done to (for the replay)
@@ -247,8 +249,11 @@ func _setup_draw(w: Sim, at: Vector2) -> void:
 	won_by = -1
 	early = [0.0, 0.0]
 	offs = [false, false]
+	kept = -1
+	ahead_t = [0.0, 0.0]
+	_zone = signf(at.x) if absf(at.x) > 1.0 else 0.0
 	for k in 2:
-		quick[k] = lerpf(0.42, 0.13, draw_skill[k]) + w.rnd() * 0.2
+		quick[k] = lerpf(draw_skill[k][0], draw_skill[k][1], w.rnd())
 	w.dead_t = 0.0
 	w.shot_live = false
 	w.free_ball(null)
@@ -411,6 +416,7 @@ func _draw(w: Sim, hands: Array) -> void:
 		if i and _pressed(i):
 			if early[team] <= 0.0:
 				w.say("too_early", 1.0, centre(w, team))
+				w.say("whiff", 0.6, centre(w, team))
 			early[team] = r.draw_early
 	if drop_t <= 0.0:
 		phase = Ph.PLAY
@@ -664,23 +670,45 @@ func _follow_control(w: Sim) -> void:
 
 # ---------------------------------------------------------------- offside and icing (centre red line only)
 func _offside(w: Sim) -> void:
+	if w.held():
+		kept = w.goalies[0].team if w.goalies[0].hold > 0.0 else w.goalies[1].team
+	elif w.carrier >= 0:
+		kept_t = kept_t + Sim.DT if w.runners[w.carrier].team != kept else 0.0
+		if kept < 0 or kept_t > float(r.off_kept):
+			kept = w.runners[w.carrier].team
+			kept_t = 0.0
 	_watch_line(w)
 	off_up = 0 if offs[0] else (1 if offs[1] else -1)
+	for team in 2:
+		ahead_t[team] = ahead_t[team] + Sim.DT if _ahead(w, team) else 0.0
+		if off_up < 0 and ahead_t[team] > float(r.off_wait):
+			off_up = team
+
+
+## Their ball, still in their own half, and somebody of theirs is over the line already: offside the moment it follows them in. The arm goes up for that too (playtest, R44).
+func _ahead(w: Sim, team: int) -> bool:
+	var a := att[team]
+	if kept != team or w.bpos.x * a > -0.1:
+		return false
+	for p: Runner in w.runners:
+		if p.team == team and not p.out and p.on_t <= 0.0 and p.idx != w.carrier and p.pos.x * a > float(r.off_ahead):
+			return true
+	return false
 
 
 func _watch_line(w: Sim) -> void:
 	var x := w.bpos.x
 	var was := _zone
-	if absf(x) > 0.25:
+	if absf(x) > 0.12:
 		_zone = signf(x)
 	for team in 2:
 		var a := att[team]
 		if _zone == a and was != a:                  # the ball has just gone into this team's attacking half
-			var bounced: bool = w.last_team == 1 - team and had == team and w.last_touch in ["body", "hand", "kick"]      # off somebody of theirs on the way in
+			var bounced: bool = w.last_team == 1 - team and kept == team      # off somebody of theirs on the way in, or their broom (Art. 62 B 2). Only bringing it in themselves makes it fine
 			if bounced or w.last_team == team and not (w.last_touch == "body" and was == 0.0):
 				var most: Runner = null                 # whoever is furthest past it
 				for p: Runner in w.runners:
-					if p.team == team and not p.out and p.idx != w.carrier and p.idx != w.last_by and p.pos.x * a > 0.35 and (most == null or p.pos.x * a > most.pos.x * a):
+					if p.team == team and not p.out and p.idx != w.carrier and (p.idx != w.last_by or p.pos.distance_to(w.ball2()) > 2.0) and p.pos.x * a > 0.35 and (most == null or p.pos.x * a > most.pos.x * a):
 						most = p
 				if most:
 					offs[team] = true
@@ -777,8 +805,6 @@ func _out_of_crease(w: Sim, team: int) -> bool:
 func on_touch(w: Sim, p: Runner, how: String) -> void:
 	if phase != Ph.PLAY or w.dead_t > 0.0:
 		return
-	if how == "broom" or w.carrier == p.idx:
-		had = p.team
 	if ps >= 0:
 		if w.last_touch == "goalie":            # one shot, no rebounds
 			ps_t = r.shot_seconds

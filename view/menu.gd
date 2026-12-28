@@ -575,15 +575,28 @@ func _kept() -> void:
 		l.custom_minimum_size.x = 500
 		l.add_theme_font_size_override("font_size", 17)
 		row.add_child(l)
-		var go := _button(main.text.best.watch, main.watch_kept.bind(k.file), row)
+		var go := _button(main.text.best.watch, func() -> void: main.watch_kept(k.file, main.best.angle_of(k.file)), row)
 		var no := _sure(t_delete(), t_sure(), func() -> void:
 			main.best.forget(k.file)
 			open("kept"), row)
 		var these: Array[Button] = [go, no]
+		if k.goal:                                # from where: each one can be a video
+			var from := _button(angle_word(main.best.angle_of(k.file)), func() -> void: pass, row)
+			from.pressed.connect(func() -> void:
+				main.best.next_angle(k.file)
+				from.text = angle_word(main.best.angle_of(k.file))
+				_video_words())
+			row.move_child(from, go.get_index())
+			these.append(from)
+		else:
+			var gap := Control.new()               # so the buttons line up
+			gap.custom_minimum_size.x = 150
+			row.add_child(gap)
+			row.move_child(gap, go.get_index())
 		if Filming.can():
 			var v := _button("", _video.bind(k), row)
 			row.move_child(v, no.get_index())
-			these.insert(1, v)
+			these.append(v)
 			_films.append([v, k.file])
 		for b: Button in these:
 			b.add_theme_font_size_override("font_size", 19)
@@ -596,17 +609,23 @@ func _kept() -> void:
 
 
 func _video(k: Dictionary) -> void:
-	if str(main.film.done.get(k.file, "")) != "":
-		main.film.show(k.file)
+	var angle: int = main.best.angle_of(k.file)
+	var one := Filming.name_of(k.file, angle)
+	if str(main.film.done.get(one, "")) != "":
+		main.film.show(one)
 	else:
-		main.film.start(k)
+		main.film.start(k, angle)
+
+
+func angle_word(angle: int) -> String:
+	return main.text.best.angles if angle == Highlights.ALL else (main.text.best.angle as String).format({"n": angle + 1})
 
 
 ## Every Save Video button says how its own highlight is doing.
 func _video_words() -> void:
 	_films = _films.filter(func(f: Array) -> bool: return is_instance_valid(f[0]) and not (f[0] as Button).is_queued_for_deletion())
 	for f: Array in _films:
-		_video_word(f[0], f[1])
+		_video_word(f[0], Filming.name_of(f[1], main.best.angle_of(f[1])))
 
 
 func _video_word(b: Button, file: String) -> void:

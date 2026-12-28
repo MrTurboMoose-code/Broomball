@@ -27,7 +27,9 @@ func _go() -> void:
 	if all.is_empty(): quit(1); return
 	main.menu.open("kept"); await process_frame
 	if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://shots/kept_video.png")
-	main.film.start(all[0]); check("it starts", main.film.busy != ""); var t0 := Time.get_ticks_msec()
+	var angle := 0
+	for a in OS.get_cmdline_user_args(): if a.begins_with("angle="): angle = int(a.substr(6))
+	var one := Filming.name_of(all[0].file, angle); main.film.start(all[0], angle); check("it starts", main.film.busy != ""); var t0 := Time.get_ticks_msec()
 	while main.film.busy != "" and Time.get_ticks_msec() - t0 < 200000: await create_timer(0.3).timeout
-	var at: String = main.film.done.get(all[0].file, ""); check("there's a video", at.ends_with(".mp4") and FileAccess.file_exists(at), "%s after %.0f s" % [at, (Time.get_ticks_msec() - t0) / 1000.0]); check("nothing left lying about", DirAccess.get_files_at(main.folder() + "/film").is_empty())
+	var at: String = main.film.done.get(one, ""); check("there's a video", at.ends_with(".mp4") and FileAccess.file_exists(at), "%s after %.0f s" % [at, (Time.get_ticks_msec() - t0) / 1000.0]); check("nothing left lying about", DirAccess.get_files_at(main.folder() + "/film").is_empty())
 	print("FILE ", at); print("FILM CLIP: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

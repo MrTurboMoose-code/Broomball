@@ -1792,6 +1792,16 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 			quick = 60.0
 		hands = mid + chest * Vector3(0.36 + fat * 1.8, lerpf(-0.45, 0.13, 0.5 - 0.5 * cos(deg_to_rad(deg))) + 0.15 * _over(deg), 0.12)      # back over the shoulder, both hands at the end
 		tip = _arc(hands, deg, lerpf(0.3, 0.5, clampf((deg - 60.0) / 100.0, 0.0, 1.0)) if d.golf else 0.2, SLANT_OUT if not d.golf else 0.0)
+	elif d.has("pull"):                              # too early on a face-off: over the dot, and hauled back past the feet with nothing on it
+		var k: float = d.pull
+		var s: float = d.pull_to
+		var there := Vector3(1.02, 0.1, -0.06 * s)
+		var back := Vector3(0.42, 0.1, 0.72 * s)
+		var drag := smoothstep(0.22, 0.58, k)
+		tip = there.lerp(back, drag) + Vector3(0, 0.10 * sin(PI * clampf(k / 0.22, 0.0, 1.0)), 0)
+		tip = tip.lerp(Vector3(0.86, 0.1, 0.42), smoothstep(0.72, 1.0, k))
+		hands = _hands_to(hands - Vector3(0.10 * drag * (1.0 - smoothstep(0.72, 1.0, k)), 0, 0), tip, mid)
+		quick = 34.0
 	elif d.ball != null:
 		on_ball = true
 		quick = 55.0 if d.has else 45.0 if d.get("meets", false) else 20.0

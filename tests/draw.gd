@@ -1,7 +1,7 @@
 extends SceneTree
 ## Face-offs the way people take them: who wins, does the defence get it, and is it still ours a moment later?
-## godot --headless --path . -s tests/draw.gd -- how=mash|timed|none|early|asleep|shoot [mouse] [skill=medium] [n=60]
-## none = timed, without holding a direction. shoot = win it, then tap Shoot five times a second: how long is the button dead once a teammate has the ball?
+## godot --headless --path . -s tests/draw.gd -- how=mash|timed|none|early|late|asleep|shoot [mouse] [skill=medium] [n=60]
+## early = one press just before the drop, and another once they can. late = half a second after the drop. none = timed, without holding a direction. shoot = win it, then tap Shoot five times a second: how long is the button dead once a teammate has the ball?
 var bad := 0
 var skill := "medium"
 var many := 60
@@ -26,15 +26,19 @@ func _init() -> void:
 	var g := _many()
 	print("      %-28s won %3d%%   first to it after a win: ours %3d%%   ours 2.5 s later %3d%%   sent on by a mashed press %3d%%   whole thing ours %3d%%" % [k, g.won, g.first, g.kept, g.back, g.ours])
 	match how:
-		"mash": check("%s: about as good as the computer" % k, g.won >= 30 and g.won <= 65, "%d%%" % g.won)
-		"timed", "none": check("%s: one press as it drops beats the computer" % k, g.won >= 65, "%d%%" % g.won)
+		"mash": check("%s: mashing loses (playtest, R44)" % k, g.won <= {"easy": 25, "medium": 5, "hard": 3}[skill], "%d%%" % g.won)
+		"timed", "none":
+			var want: Array = {"easy": [78, 100], "medium": [52, 80], "hard": [30, 62]}[skill]      # hard: close to 50/50, and only if they time it right (playtest, R44)
+			check("%s: one press as it drops, by level" % k, g.won >= want[0] and g.won <= want[1], "%d%%" % g.won)
+		"early": check("%s: too early costs them most of it" % k, g.won <= {"easy": 65, "medium": 30, "hard": 10}[skill], "%d%%" % g.won)
+		"late": check("%s: slow only works on easy" % k, g.won <= {"easy": 60, "medium": 25, "hard": 3}[skill], "%d%%" % g.won)
 		"asleep": check("%s: no press, no win" % k, g.won <= 5, "%d%%" % g.won)
 	if how == "shoot":
 		waits.sort()
 		var mid: float = waits[waits.size() / 2] if waits else 99.0
 		print("      shot after a teammate got it: %d of them, half within %.2f s, the slowest %.2f s" % [waits.size(), mid, waits.back() if waits else 99.0])
 		check("Shoot works soon after a won face-off", waits.size() >= 20 and mid <= 0.75 and waits.back() <= 1.3)
-	elif g.won > 5:
+	elif g.won >= 20:
 		check("%s: a win goes to a teammate, who keeps it" % k, g.first >= 85 and g.kept >= 75 and g.back <= 10, "%d%%, %d%%, sent on %d%%" % [g.first, g.kept, g.back])
 	print("DRAW: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad)
 	quit(int(bad > 0))
@@ -47,10 +51,10 @@ func _many() -> Dictionary:
 	for n in many:
 		var w := Match.create(bal, rules, teams[n % 8], teams[(n + 3) % 8], n * 7919 + 1)
 		w.human_team = [0]
-		w.m.draw_skill[1] = float(skills[skill].draw)
+		w.m.draw_skill[1] = skills[skill].draw
 		w.m._setup_draw(w, [Vector2.ZERO, Vector2(20, 7), Vector2(-20, -7)][n % 3] if how != "shoot" else Vector2(20.0 * w.m.att[0], 7.0 if n % 2 else -7.0))
 		var br := Brain.new(skills["mates"], skills[skill], n + 1)
-		var every := 9 + rng.randi() % 5; var held := 0; var eaten := false; var at := rng.randi() % every
+		var every := 6 + rng.randi() % 6; var held := 0; var eaten := false; var at := rng.randi() % every
 		var react := 0.22 + rng.randf() * 0.12; var drop := -1.0; var pressed := false; var t := 0.0
 		var win := -1; var got := -1; var sent := false; var since := 0.0; var ours_end := false; var got_at := 0.0
 		for k in 60 * 7:
@@ -63,9 +67,9 @@ func _many() -> Dictionary:
 				i.has_point = true; i.point = Vector3(w.m.spot.x + a * 6.0, 0.073, w.m.spot.y + 1.5)
 			var has := c.has_ball or w.carrier < 0 and c.in_reach(w, 0.3) and w.bpos.y < 1.5
 			var down := false
-			if how == "mash": down = (k + at) % every < 5 and (got < 0 or t - got_at < 0.55)      # they see it arrive and stop
-			elif how == "early" and w.m.phase == Match.Ph.DRAW: down = w.m.drop_t < 0.9 and w.m.drop_t > 0.8
-			elif how != "asleep": down = drop >= 0.0 and t - drop > react - 0.08 and t - drop < react
+			if how == "mash": down = (k + at) % every < 3 and (got < 0 or t - got_at < 0.55)      # they see it arrive and stop
+			elif how == "early" and w.m.phase == Match.Ph.DRAW: down = w.m.drop_t < 0.35 and w.m.drop_t > 0.25
+			elif how != "asleep": var on := react + (0.22 if how == "late" else 0.15 if how == "early" else 0.0); down = drop >= 0.0 and t - drop > on - 0.08 and t - drop < on
 			if down and held == 0 and not has:
 				i.swap = true; eaten = true
 			if not down and held > 0 and not eaten: i.pass_power = clampf((held / 60.0 - 0.08) / 0.45, 0.0, 1.0)

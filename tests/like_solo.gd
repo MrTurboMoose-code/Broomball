@@ -136,6 +136,7 @@ func _goal(g: Sim, skip: bool) -> void:
 		g.m.foul_who = -1; main._foul = {}                      # a real foul may be waiting for its whistle
 		g.touch(g.runners[1], "broom"); g.free_ball(null)
 		g.goalies[1].pos.y = 1.6
+		g.m._zone = g.m.att[0]
 		g.bpos = Vector3(26.3 * g.m.att[0], 0.3, -0.3); g.bvel = Vector3(20 * g.m.att[0], 0, 0)
 	var t := await until(func() -> bool: return main._replay >= 0.0 and main._replay_cam < 3, 2000)      # (a real penalty before it has one too)
 	check("a goal gets a replay", t >= 0 and g.m.score[0] + g.m.score[1] == before + 1 and main._replay_cam < 3, "%d ticks of tape, camera %d, score %d to %d, why %s" % [main._tape.size(), main._replay_cam, before, g.m.score[0] + g.m.score[1], g.m.why])

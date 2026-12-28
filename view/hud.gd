@@ -161,9 +161,12 @@ func _build_pause() -> void:
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	col.add_child(buttons)
-	for b: Array in [["resume", func() -> void: pause_pressed.emit()], ["fullscreen", toggle_fullscreen], ["leave", func() -> void: leave_pressed.emit()]]:
+	for b: Array in [["resume", func() -> void: pause_pressed.emit()], ["fullscreen", toggle_fullscreen], ["leave", _leave]]:
 		if b[0] != "fullscreen" or not main.phone:
-			_pause_button(text[b[0]], b[1], buttons)
+			var bt := _pause_button(text[b[0]], b[1], buttons)
+			if b[0] == "leave":
+				_leave_bt = bt
+				bt.focus_exited.connect(_ask_leave.bind(false))
 	var who := VBoxContainer.new()
 	_choice_row = who
 	who.add_theme_constant_override("separation", 12)
@@ -176,6 +179,22 @@ func _build_pause() -> void:
 	row.add_child(_how)
 	pause.set_meta("first", buttons.get_child(0))
 	pause.visible = false
+
+
+var _leave_bt: Button
+
+
+## Main Menu in the middle of a game: once more to be sure, because the game is gone after that (playtest, R44). Practice has nothing to lose.
+func _leave() -> void:
+	if main.mode != "game" or _leave_bt.text == text.leave_sure:
+		_ask_leave(false)
+		leave_pressed.emit()
+	else:
+		_ask_leave(true)
+
+
+func _ask_leave(on: bool) -> void:
+	_leave_bt.text = text.leave_sure if on else text.leave
 
 
 func _pause_button(what: String, act: Callable, into: Control) -> Button:
@@ -306,6 +325,7 @@ func set_pause(on: bool, who := "") -> void:
 	main.drop_presses()
 	_pause_title.text = (text.friend_paused as String).format({"who": who}) if who != "" else text.paused
 	_knocks = 0
+	_ask_leave(false)
 	_show_lab()
 	main.lab.visible = false
 	if on:

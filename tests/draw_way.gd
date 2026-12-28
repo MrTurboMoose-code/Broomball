@@ -26,7 +26,7 @@ func _init() -> void:
 			for n in many:
 				var w := Match.create(bal, rules, teams[n % 8], teams[(n + 3) % 8], n * 7919 + 1)
 				w.human_team = [0]
-				w.m.draw_skill[1] = float(skills["medium"].draw)
+				w.m.draw_skill[1] = skills["medium"].draw
 				var a := w.m.att[0]
 				w.m._setup_draw(w, Vector2(spots[at].x * a, spots[at].y * (1 if n % 2 else -1)))
 				var br := Brain.new(skills["mates"], skills["medium"], n + 1)

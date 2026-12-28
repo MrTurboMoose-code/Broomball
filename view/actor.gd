@@ -32,6 +32,7 @@ var _owed := 0.0
 static var eyes: Variant = null        # everybody watches this spot (a Vector3) instead of the ball: a fight
 var last := {}                         # what was last drawn, kept for replays
 
+var pull_t := -1.0                     # went too early on a face-off: seconds into pulling at a ball that isn't there, or -1
 var over_t := 0.0                      # coming over the boards
 const BACK := 0.44                      # how far behind the boards a climb starts, and how far past them it ends
 const PAST := 0.5
@@ -68,8 +69,22 @@ func _alone(w: Sim, p: Runner) -> bool:
 	return true
 
 
+## Too early on a face-off: the broom goes in and pulls back nothing. Mashing doesn't start it over, it does the whole thing and then again (playtest, R44).
+func _pull(w: Sim, p: Runner, dt: float) -> void:
+	var on: bool = w.m != null and not w.m.drawn and w.m.early[p.team] > 0.0 and (w.m.phase == Match.Ph.DRAW or w.m.phase == Match.Ph.PLAY) and w.m.centre(w, p.team) == p
+	if pull_t < 0.0:
+		pull_t = 0.0 if on else -1.0
+		return
+	pull_t += dt
+	if w.m == null or w.m.drawn or p.st != Sim.St.RUN:
+		pull_t = -1.0
+	elif pull_t >= float(w.m.r.draw_pull):
+		pull_t = 0.0 if on else -1.0
+
+
 func tick(w: Sim, p: Runner, dt: float) -> void:
 	ache_t = ache_t + dt if w.m and w.m.hurt_who == p.idx and p.lying() else 0.0
+	_pull(w, p, dt)
 	age += dt
 	push_t = maxf(push_t - dt, 0.0)
 	if cheer > 0.0:
@@ -127,6 +142,8 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		ball = local
 	if w.m and w.m.phase == Match.Ph.DRAW:              # brooms down on the ice until it drops
 		ball = null
+	if pull_t >= 0.0:
+		ball = null
 	var high: Variant = null
 	if (p.trap_t > 0.0 or p.hop_t > 0.0) and rel.length() < 2.4 and bp.y > 0.8:
 		high = Vector3(clampf(local.x, -0.1, 0.6), minf(bp.y, 2.35 + p.hop_y()), clampf(local.z, -0.6, 0.6))
@@ -157,6 +174,9 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		"tumble": tumble if p.st == Sim.St.DOWN and not p.dived else "", "trips": tumble if p.st == Sim.St.STUMBLE else "", "trip_k": clampf(1.0 - (p.st_t - a * Sim.DT) / _st_len, 0.0, 1.0), "spin": spin,
 		"alone": ball != null and p.has_ball and _alone(w, p),
 		"rise": p.getting_up(w) > 0.0 or p.st == Sim.St.KNEES and p.knee_struck, "up": _risen(w, p, a)}
+	if pull_t >= 0.0:
+		d.pull = clampf((pull_t + (a - 1.0) * Sim.DT) / float(w.m.r.draw_pull), 0.0, 1.0)
+		d.pull_to = p.hand
 	if over.has("vault"):
 		d.vault = over.vault
 	elif not over.is_empty():

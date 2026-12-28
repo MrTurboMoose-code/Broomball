@@ -38,7 +38,7 @@ slot; timeout 75 "$G" --headless --path . -s tests/falls.gd > "$O/falls" 2>&1 & 
 for t in hats slam keeper saves season_pics cloth party pause hurt climb; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 k=0; for t in "door.gd" "door.gd --scenes who=1" "jitter.gd ball every=200 seed=2 mood=hard" "jitter.gd seed=4"; do k=$((k+1)); set -- $t; slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$1 -- --no-settings "${@:2}" > "$O/still_$k" 2>&1 & pids+=($!); names+=("$t"); done
 for t in "" --phone "--phone --button"; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/draw_keys.gd -- --no-settings $t > "$O/draw_keys$t" 2>&1 & pids+=($!); names+=("draw_keys$t"); done
-k=0; for t in "how=mash mouse" "how=mash" "how=timed mouse" "how=none mouse" "how=early" "how=shoot"; do k=$((k+1)); slot; timeout 75 "$G" --headless --path . -s tests/draw.gd -- $t > "$O/draw_$k" 2>&1 & pids+=($!); names+=("draw $t"); done
+k=0; for t in "how=mash mouse" "how=mash skill=easy" "how=timed mouse" "how=timed skill=easy" "how=timed skill=hard" "how=none mouse" "how=early" "how=late" "how=shoot"; do k=$((k+1)); slot; timeout 75 "$G" --headless --path . -s tests/draw.gd -- $t > "$O/draw_$k" 2>&1 & pids+=($!); names+=("draw $t"); done
 for w in against together; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/couch.gd -- --no-settings $w > "$O/couch_$w" 2>&1 & pids+=($!); names+=("couch_$w"); done
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings couch 4000 23 > "$O/mash23" 2>&1 & pids+=($!); names+=("mash23")
 for t in pass_speed; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
@@ -66,6 +66,7 @@ slot; timeout 110 "$G" --headless --path . -s tests/smooth.gd -- --no-settings s
 slot; timeout 75 "$G" --headless --path . -s tests/breaks.gd > "$O/breaks" 2>&1 & pids+=($!); names+=("breaks")
 slot; timeout 75 "$G" --headless --path . -s tests/rim.gd > "$O/rim" 2>&1 & pids+=($!); names+=("rim")
 for k in soft near lurking far; do slot; timeout 200 "$G" --headless --path . -s tests/smart.gd -- part=$k > "$O/smart_$k" 2>&1 & pids+=($!); names+=("smart_$k"); done
+mkdir "$O/angles_throwaway"; slot; LOCALAPPDATA="$(cygpath -w "$O/angles_throwaway")" timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/angles.gd -- --no-settings --best > "$O/angles" 2>&1 & pids+=($!); names+=("angles")
 slot; LOCALAPPDATA="$(cygpath -w "$O/throwaway")" timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/best.gd -- --no-settings --best > "$O/best" 2>&1 & pids+=($!); names+=("best")
 for k in 1 2 3; do slot; timeout 100 "$G" --headless --path . -s tests/net_push.gd -- seed=$k secs=200 > "$O/net_push$k" 2>&1 & pids+=($!); names+=("net_push$k"); done
 slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings --best 4000 24 > "$O/mash24" 2>&1 & pids+=($!); names+=("mash24 best")
@@ -101,8 +102,11 @@ for k in "quality=high fps=120 hits=12 seed=2" "quality=low fps=60 hits=12 seed=
 slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/watching.gd -- --no-settings --scenes > "$O/watching" 2>&1 & pids+=($!); names+=("watching")
 slot; timeout 170 "$G" --headless --fixed-fps 60 --path . -s tests/net_poke.gd -- --no-settings > "$O/net_poke" 2>&1 & pids+=($!); names+=("net_poke")
 for t in goalie_turns ball_colour on_net "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
-for a in centre theirs own; do for k in 0.2 0.4; do slot; timeout 100 "$G" --headless --path . -s tests/draw_way.gd -- at=$a after=$k n=16 > "$O/draw_way_$a$k" 2>&1 & pids+=($!); names+=("draw_way $a $k"); done; done
+for a in centre theirs own; do for k in 0.2 0.4; do slot; timeout 100 "$G" --headless --path . -s tests/draw_way.gd -- at=$a after=$k n=32 > "$O/draw_way_$a$k" 2>&1 & pids+=($!); names+=("draw_way $a $k"); done; done
 for k in "at=centre" "at=theirs" "at=own" "at=centre after=0"; do slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/draw_tap.gd -- --no-settings $k > "$O/draw_tap_${k// /_}" 2>&1 & pids+=($!); names+=("draw_tap $k"); done
+slot; timeout 75 "$G" --headless --path . -s tests/taken_over.gd > "$O/taken_over" 2>&1 & pids+=($!); names+=("taken_over")
+slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/leave.gd -- --no-settings > "$O/leave" 2>&1 & pids+=($!); names+=("leave")
+for k in ahead stays broom theirs; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/off_arm.gd -- --no-settings part=$k > "$O/off_arm_$k" 2>&1 & pids+=($!); names+=("off_arm $k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/hit_press.gd > "$O/hit_press" 2>&1 & pids+=($!); names+=("hit_press")
 slot; timeout 75 "$G" --headless --path . -s tests/full_shots.gd -- who=steady check > "$O/full_shots" 2>&1 & pids+=($!); names+=("full_shots")
 # last, when it is quieter: it checks how many presses come in on time

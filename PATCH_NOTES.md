@@ -1,5 +1,19 @@
 # Patch notes
 
+## 0.43.1 (2026-12-28)
+- Saved goals have an Angle button in Highlights: six angles, or All Angles for three of them in a row. Save Video uses the one you picked, so you can save each one. Works for goals you already saved.
+- Fixed: a highlight was shown from the left or the right by chance each time, and its video could be from the other side.
+
+## 0.43.0 (2026-12-28)
+- Face-offs depend on the difficulty. Press as the ball drops: you win most of them on Easy, about six in ten on Medium and about half on Hard.
+- Press too early at a face-off and your player pulls at nothing, which costs you time. Mashing the button no longer works.
+- Offside is shown the moment somebody is over the red line while their team still has the ball in its own half: the referee's arm goes up and it says Delayed Offside.
+- The other team touching the ball on its way over the line no longer cancels an offside. If they bring it back in themselves, it still isn't one.
+- Computer players make a mistake now and then: a hit from behind, a high broom, a hand pass, or getting drawn out of position.
+- Switch to a teammate who is about to hit somebody and the hit goes through.
+- Main Menu asks once more during a game, so you can't lose it by accident.
+- Standing still beside your own net no longer keeps the ball safe for good.
+
 ## 0.42.1 (2026-12-28)
 - Pressing Shoot to hit somebody who has the ball is always a hit now. It used to turn into a shot down the ice if you held it a bit long, or if the ball came loose just before.
 - Simple controls no longer poke the ball away while you're holding Shoot for a hit.

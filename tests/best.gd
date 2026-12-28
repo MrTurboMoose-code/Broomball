@@ -38,6 +38,7 @@ func score(team: int) -> void:
 		g.free_ball(null); g.m.offs[team] = false; g.m.foul_who = -1
 		for q: Runner in g.runners: q.crease_early = false
 		p.pos = Vector2(s * 17.0, 1.0); p.vel = Vector2.ZERO; g.goalies[1 - team].pos.y = 1.5
+		g.m._zone = s
 		g.bpos = Vector3(s * 20.0, 0.1, 0.0); g.touch(p, "broom"); g.shot_away(p); g.shot_read = Vector2(1.6, 0)
 		g.bvel = Vector3(s * 24.0, 1.2, -2.2)
 		if await until(func() -> bool: return g.m.score[team] > was, 60) >= 0: return

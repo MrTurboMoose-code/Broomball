@@ -6,7 +6,7 @@ extends Node
 signal changed                             # what to show for a highlight is different now
 
 var main: Node3D
-var busy := ""                             # the highlight being filmed
+var busy := ""                             # the highlight being filmed (what name_of says)
 var done := {}                             # highlight -> its video, or "" if that didn't work
 var _pid := -1
 var _step := 0                             # 1 filming, 2 making the .mp4
@@ -25,14 +25,21 @@ func _tmp(what: String) -> String:
 	return main.folder() + "/film/" + what
 
 
-func start(k: Dictionary) -> void:
+## The same highlight from another angle is another video.
+static func name_of(file: String, angle: int) -> String:
+	return file if angle == 0 else "%s#%d" % [file, angle]
+
+
+func start(k: Dictionary, angle := 0) -> void:
 	if busy != "":
 		return
-	busy = k.file
+	busy = name_of(k.file, angle)
 	done.erase(busy)
 	_title = "Broomball %s %s" % [k.date, " ".join((k.name as String).split(" ", false))]
+	if angle > 0:
+		_title += " " + main.menu.angle_word(angle)
 	if PhoneFilm.there():
-		_on_phone(k.file)
+		_on_phone(k.file, angle)
 		return
 	DirAccess.make_dir_recursive_absolute(_tmp("").trim_suffix("/"))
 	for f: String in ["film.avi", "film.mp4"]:
@@ -40,7 +47,7 @@ func start(k: Dictionary) -> void:
 	var args: PackedStringArray = []
 	if OS.has_feature("editor"):
 		args = ["--path", ProjectSettings.globalize_path("res://")]
-	args.append_array(["--write-movie", _tmp("film.avi"), "--fixed-fps", "60", "--disable-vsync", "--windowed", "--resolution", "1280x720", "--position", "%d,%d" % [-4000, -3000], "--", "--film=" + busy])
+	args.append_array(["--write-movie", _tmp("film.avi"), "--fixed-fps", "60", "--disable-vsync", "--windowed", "--resolution", "1280x720", "--position", "%d,%d" % [-4000, -3000], "--", "--film=" + k.file, "--angle=%d" % angle])
 	if not main.save_settings:
 		args.append("--no-settings")
 	_step = 1
@@ -52,12 +59,12 @@ func start(k: Dictionary) -> void:
 
 
 ## It plays right here, once, and that's what gets filmed.
-func _on_phone(file: String) -> void:
+func _on_phone(file: String, angle: int) -> void:
 	if phone == null:
 		phone = PhoneFilm.new()
 		add_child(phone)
 	AudioServer.set_bus_mute(0, false)              # turned off, nothing would reach the video
-	main.watch_kept(file)
+	main.watch_kept(file, angle)
 	if main.mode != "kept" or not phone.start():
 		if main.mode == "kept":
 			main._stop_replay()                 # and the button says Try Again
@@ -147,6 +154,13 @@ func show(file: String) -> void:
 func _exit_tree() -> void:
 	if busy != "" and OS.is_process_running(_pid):
 		OS.kill(_pid)
+
+
+static func angle() -> int:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--angle="):
+			return clampi(a.substr(8).to_int(), 0, Highlights.ALL)
+	return 0
 
 
 ## This copy of the game is only here to film: which highlight, or "".

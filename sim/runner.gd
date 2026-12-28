@@ -9,13 +9,15 @@ const STATE := {
 	"swing_power": "u", "swing_aim": "f2", "trap_t": "z", "poke_t": "z", "poke_cool": "z", "fed_t": "z", "dived": "b", "dive_hold": "b",
 	"knee_side": "z", "knee_struck": "b", "knee_was": "b", "push_cool": "z", "boost_t": "z", "recover_t": "z", "hop_t": "z",
 	"hit_t": "z", "hit_cool": "z", "hit_dir": "f2", "crease_early": "b", "was_in_crease": "b", "out": "b", "who": "i", "since_ball": "f",
-	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b"}
+	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b", "go_t": "z", "go_at": "i"}
 enum Fell { FALL, TRIP, HIT, BIG, SLIP, BOARDS, PUNCH }      # what put them down: it looks different (data/falls.json)
 const SHOTS: Array[String] = ["wrist", "half", "full", "golf"]
 const HOP_TIME := 0.55
 const EDGE := 0.32                     # as close as somebody on their feet gets to the boards
 const HALF := 0.34                     # and how much room they need on both sides, lying down
 
+var go_t := 0.0                        # somebody has just taken them over on their way into a hit: seconds they still go through with it
+var go_at := 0                         # and on whom
 var idx := 0
 var team := 0
 var job := 0                           # 0 centre, 1 and 2 wings, 3 and 4 defence, 5 = the extra player when the goalie is off
@@ -520,6 +522,51 @@ func _had_it(w: Sim, far: float) -> Runner:
 	return best
 
 
+## You've just been given this one. If they were about to run into whoever has the ball they finish that, or they'd pull up beside them while you find out
+## who you are now (playtest, R44). Only when it was as good as sure, and never from behind: that would be your penalty.
+func taken_over(w: Sim) -> void:
+	go_t = 0.0
+	if w.m == null or w.m.phase != Match.Ph.PLAY or w.dead_t > 0.0 or w.m.ps >= 0 or w.held() or w.contact == "none" or w.carrier < 0:
+		return
+	var q := w.runners[w.carrier]
+	if q.team == team or out or st != Sim.St.RUN or hit_t > 0.0 or hit_cool > 0.0 or recover_t > 0.0 or on_t > 0.0 or q.on_t > 0.0 or vel.length() < w.n("go_speed"):
+		return
+	var to := q.pos - pos
+	var rel := vel - q.vel
+	if to.length() > w.n("go_far") or rel.dot(to.normalized()) < w.n("go_closing") or _at_back(q):
+		return
+	var when := to.dot(rel) / rel.length_squared()
+	if when < w.n("go_time") and (to - rel * when).length() < w.n("go_miss"):
+		go_t = w.n("go_time")
+		go_at = q.idx
+
+
+func _at_back(q: Runner) -> bool:
+	return q.fwd().dot((q.pos - pos).normalized()) > 0.6
+
+
+## What they do with it: on into the hit. Any shot, pass or dive of yours is what counts instead, and so is running the other way once you've had a moment.
+func go_on(w: Sim, i: SimInput) -> SimInput:
+	go_t = maxf(go_t - Sim.DT, 0.0)
+	var q := w.runners[go_at]
+	var to := q.pos + q.vel * 0.15 - pos
+	var yours := i.wrist or i.windup or i.release_shot or i.pass_power >= 0.0 or i.flip_power >= 0.0 or i.dive or i.knee or i.shield
+	var away := i.move.length() > 0.5 and absf(i.move.angle_to(to)) > 1.6 and go_t < w.n("go_time") - w.n("go_notice")
+	if yours or away or st != Sim.St.RUN or hit_t > 0.0 or hit_cool > 0.0 or w.dead_t > 0.0 or w.held() or q.out or q.lying() or w.carrier != q.idx and (w.carrier >= 0 or q.since_ball > 0.3) or _at_back(q):
+		go_t = 0.0
+		return i
+	var o := i.copy()
+	o.move = to.normalized()
+	o.aim = o.move
+	o.has_point = true
+	o.point = Vector3(pos.x + to.x, 0.1, pos.y + to.y)
+	o.sprint = i.sprint or vel.length() > w.n("jog_speed")
+	o.poke = false
+	o.kick = false
+	o.wrist = w.carrier == q.idx and to.length() < w.n("go_hit")
+	return o
+
+
 func _hit_way(i: SimInput) -> Vector2:
 	if i.has_point:
 		return (Vector2(i.point.x, i.point.z) - pos).normalized()
@@ -761,6 +808,8 @@ func step_hands(w: Sim, i: SimInput) -> void:
 		return
 	if trap_t > 0.0 and w.bpos.y < 2.35 + hop_y() and w.bpos.y > 0.3 and free and w.ball2().distance_to(pos) < 1.25:
 		var to := vel + (pos + fwd() * 0.7 - w.ball2()) * 2.0
+		if i.has_point and not w.person(idx):      # the computer, forgetting itself: batted over to a teammate. That's a hand pass
+			to = (Vector2(i.point.x, i.point.z) - w.ball2()).limit_length(1.0) * w.n("bat_speed")
 		to = _off_our_line(w, to)
 		w.touch(self, "hand" if w.bpos.y > 0.9 else "kick")
 		w.shot_live = false

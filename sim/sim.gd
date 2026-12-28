@@ -165,6 +165,8 @@ func step(people: Variant, brains: Variant = null) -> void:
 		var h := ctrl.find(p.idx)
 		if h >= 0 and h < hands.size():
 			i = hands[h]
+			if p.go_t > 0.0:
+				i = p.go_on(self, i)
 		if m and m.frozen():
 			i = _idle
 		inp.append(i)
@@ -286,7 +288,10 @@ func swap_to_ball(h: int) -> void:
 func set_ctrl(h: int, idx: int) -> void:
 	while ctrl.size() <= h:
 		ctrl.append(-1)
+	var taken := idx >= 0 and idx != ctrl[h] and not person(idx)
 	ctrl[h] = idx
+	if taken:
+		runners[idx].taken_over(self)
 
 
 func ctrl_of(h: int) -> int:

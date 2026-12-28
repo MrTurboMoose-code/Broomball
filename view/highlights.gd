@@ -7,8 +7,11 @@ const MARK := 0x42504c59                # how one of our files starts
 const FORMAT := 1                       # goes up when an old file can't be shown any more
 static var num: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/goals.json")).best_plays
 
+const ALL := 6                          # a goal has angles 0 to 5, and this: three of them after each other
+
 var main: Node3D
 var clips: Array[Dictionary] = []       # of this game, oldest first
+var _picked: Variant = null             # kept highlight -> the angle picked for it
 var _open: Array[Dictionary] = []       # happened just now: the rest of the tape is still to come
 
 
@@ -185,7 +188,7 @@ func keep(c: Dictionary) -> bool:
 		return false
 	var date := Time.get_date_string_from_system()
 	f.store_32(MARK)
-	f.store_var({"v": FORMAT, "name": w.name, "line": w.line, "date": date, "colour": main._shirts_on()[c.team][0]})
+	f.store_var({"v": FORMAT, "name": w.name, "line": w.line, "date": date, "goal": c.kind == "goal", "colour": main._shirts_on()[c.team][0]})
 	f.store_var({"clip": c, "home": g.teams[0], "away": g.teams[1], "final": g.score, "place": g.r.place, "rink": g.r.rink})
 	var ok := f.get_error() == OK
 	f.close()
@@ -202,6 +205,8 @@ func kept() -> Array[Dictionary]:
 		var head: Variant = f.get_var() if f and f.get_32() == MARK else null
 		if head is Dictionary and head.get("v") == FORMAT:
 			head.file = nm
+			if not head.has("goal"):          # kept before 0.43.1
+				head.goal = (head.line as String).begins_with(main.text.best.goal + "  ")
 			out.append(head)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.file.naturalnocasecmp_to(b.file) > 0)
 	return out
@@ -219,5 +224,43 @@ func load_kept(nm: String) -> Dictionary:
 	return d
 
 
+# ---------------------------------------------------------------- from where
+## Which side of the rink it's seen from. Belongs to the play, so it looks the same every time.
+static func side_of(c: Dictionary) -> float:
+	var side: float = c.get("side", 1.0 if int(c.way) / 100 % 2 == 0 else -1.0)
+	return -side if int(c.get("angle", 0)) in [3, 4, 5] else side
+
+
+## The cameras for a goal, one after the other. 0 is how the game showed it, 1 and 2 the other sets, 3 to 5 the same from across.
+static func cameras(c: Dictionary) -> Array:
+	var sets: Array = num.goal
+	var own := int(c.way) % 100
+	if int(c.get("angle", 0)) == ALL:
+		var out := []
+		for k in sets.size():
+			out.append_array(sets[(own + k) % sets.size()])
+		return out
+	return sets[(own + int(c.get("angle", 0)) % 3) % sets.size()]
+
+
+func angle_of(nm: String) -> int:
+	if _picked == null:
+		_picked = main._read("highlights/angles.json")
+		if not _picked is Dictionary:
+			_picked = {}
+	var n: Variant = _picked.get(nm)
+	return clampi(int(n), 0, ALL) if n is float or n is int else 0
+
+
+func next_angle(nm: String) -> void:
+	var n := (angle_of(nm) + 1) % (ALL + 1)      # this also reads the file, the first time
+	_picked[nm] = n
+	if main.save_settings:
+		main._write("highlights/angles.json", _picked)
+
+
 func forget(nm: String) -> void:
+	angle_of(nm)
+	if _picked.erase(nm) and main.save_settings:
+		main._write("highlights/angles.json", _picked)
 	DirAccess.remove_absolute(folder() + "/" + nm.get_file())

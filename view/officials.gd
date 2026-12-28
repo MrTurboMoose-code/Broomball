@@ -17,6 +17,7 @@ var _signal_at := 0.0
 var _signal_age := 0.0
 var _caller := 0
 var _up := ""                         # an arm that stays up until play stops: penalty, offside or icing
+var _up_real := false                 # an offside with the ball in there already. Before that nobody has to wave anything off
 var _up_who := -1                     # who the penalty is on
 var _up_t := 0.0
 var _up_ref := 0
@@ -65,7 +66,8 @@ func _where(sim: Sim, k: int, a: float) -> Vector2:
 	return at
 
 
-## Is a call waiting for the whistle? A penalty until the other side loses the ball, an offside until everyone's back over centre, and a
+## Is a call waiting for the whistle? A penalty until the other side loses the ball, an offside until everyone's back over centre (also when their ball
+## hasn't followed them in yet), and a
 ## long one down the ice until it's touched or crosses the line. The arm goes up and stays up.
 static func waiting(sim: Sim) -> String:
 	var g := sim.m
@@ -84,9 +86,11 @@ func _arms_up(sim: Sim, dt: float) -> void:
 	_up_t += dt
 	_washed -= dt
 	var now := waiting(sim)
+	if now == "offside" and (sim.m.offs[0] or sim.m.offs[1]):
+		_up_real = true
 	if now == _up:
 		return
-	if now == "" and _up in ["offside", "icing"] and sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0:
+	if now == "" and (_up == "offside" and _up_real or _up == "icing") and sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0:
 		_washed = 0.9                                         # nothing in it after all: both arms swept out flat
 	if now != "":
 		var b := sim.ball2()
@@ -94,6 +98,7 @@ func _arms_up(sim: Sim, dt: float) -> void:
 		_up_t = 0.0
 		_up_who = sim.m.foul_who
 	_up = now
+	_up_real = now == "offside" and (sim.m.offs[0] or sim.m.offs[1])
 
 
 func update(sim: Sim, bp: Vector3, flip: float, dt: float) -> void:
