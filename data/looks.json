@@ -166,8 +166,8 @@
     "old": {"ice_mid": 0.98, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [42, 14.2, 22], "slope": 0.12, "crowd": 0.68, "lamp": 4.0, "gl": 1.75, "lamp_tint": "#ffeed2"},
     "lake": {"ambient": 0.62, "key": 1.5, "fill": 0.0, "sun": [-0.62, 0.42, 0.66], "key_tint": "#ffe2bd", "hall": [900, 900, 900], "slope": 0.0, "crowd": 1.0, "ice_share": 0.62, "mood_share": 0.3, "far": 520.0, "sky": 1.0},
     "_roof": "roof: [how far from the middle, how high the camera can go there]. sides: how far to either side it can go",
-    "stclaude": {"ice_mid": 0.94, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6]},
-    "minnedosa": {"hall": [40, 13.6, 22], "slope": 0.12, "crowd": 0.90, "lamp": 5.0, "glow_tint": "#f4f8ff", "roof": [[0, 11.3], [11, 10.6], [20, 8.3]], "sides": [-16.8, 20.0]}
+    "stclaude": {"ice_mid": 0.94, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6], "ends": [-33.2, 35.3]},
+    "minnedosa": {"hall": [40, 13.6, 22], "slope": 0.12, "crowd": 0.90, "lamp": 5.0, "glow_tint": "#f4f8ff", "roof": [[0, 11.3], [11, 10.6], [20, 8.3]], "sides": [-16.8, 20.0], "ends": [-39.0, 33.6]}
   },
 	"light": {
     "_about": "ambient: soft light from all round. key and fill: the two shadow lights. exposure: overall brightness. tone: 2 filmic, 3 aces, 4 agx.",

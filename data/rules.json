@@ -74,6 +74,8 @@
 
   "_pull_left": "A computer team that is behind late in the game swaps its goalie for an extra player with this many seconds left on the game clock",
   "pull_left": 120,
+  "_pull_from": "But only once it has the ball this far up the ice (metres from the red line; the blue line is at 9). With a face-off in its own end the goalie goes back in",
+  "pull_from": 9.0,
   "_delay_pull_from": "A penalty on its way: the other team's goalie leaves for an extra attacker by itself once the ball is this far up the ice (metres from the red line, minus = own half)",
   "delay_pull_from": -14.0,
   "_icing_reach": "The arm only goes up for an icing if nobody can get to the ball first: how far they reach (metres) and how fast they run (metres a second)",

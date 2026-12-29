@@ -75,9 +75,8 @@ for s in (1, -1): quad("stick", [(SX + s * .05, -4.2, 9.72 + UP), (SX + s * .05,
 beam("white", (SX, 4.1, 9.86 + UP), (SX, 5.7, 10.30 + UP), .10, .34); beam("olddark", (SX, 5.2, 10.16 + UP), (SX, 5.75, 10.32 + UP), .115, .36); beam("olddark", (SX, -4.7, 9.86 + UP), (SX, -4.2, 9.86 + UP), .12, .30)
 for y in (-3.4, 0, 3.4): pipe("olddark", [(SX, y, 10.0 + UP), (SX, y, rz(y) - .3)], .012, 4)
 for s in (1, -1): quad("oflag", [(SX + s * .02, -1.1, 8.3 + UP), (SX + s * .02, 1.1, 8.3 + UP), (SX + s * .02, 1.1, 9.6 + UP), (SX + s * .02, -1.1, 9.6 + UP)], (s * 99, 0, 9 + UP), (-1.1, 1.1, 8.3 + UP, 9.6 + UP, -s, 0, 1))
-# --- x = +: tall white boards behind the net, signs on a white wall and the scoreboard over the door
-for a, b in ((-9.5, -1.7), (1.7, 9.5)): box("white", 31.0, 31.12, a, b, 0, 2.5)
-box("white", 31.0, 31.12, -1.7, 1.7, 2.1, 2.5); box("olddark", 31.4, 31.45, -1.7, 1.7, 0, 2.1)
+# --- x = +: signs on a white wall and the scoreboard over the door. The real one has tall white boards behind this net too: they stood in front of the game's camera (playtest, R45)
+box("olddark", 35.74, 35.8, -1.7, 1.7, 0, 2.1)
 box("white", 35.8, 36.0, -10.4, 10.4, 0, 6.4)
 for k in range(6): WALL_ADS.append((k * 2 + 1, (35.78, (-6.6 if k < 3 else 6.6), 3.25 + (k % 3) * 1.12), (0, -1, 0), (-1, 0, 0), 1.35))
 def hang(m, x, y0, y1, z0, z1, s, k, n): parts.setdefault(m, []).append(([(x, y0, z0), (x, y1, z0), (x, y1, z1), (x, y0, z1)], [(3, 2, 1, 0) if s > 0 else (0, 1, 2, 3)], (y0, y1, z0, z1, s, k, n)))

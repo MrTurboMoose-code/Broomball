@@ -1,5 +1,13 @@
 # Patch notes
 
+## 0.45.0 (2026-12-29)
+- New in Settings on PC: Controls. Pick what you want to change and press the key, mouse button or gamepad button you'd rather use. If it did something already, the two trade places. Reset to Default puts it all back.
+- The pause screen shows your own buttons, and the controls for whatever you paused with. It used to show the one you were playing with.
+- Teams no longer change ends for overtime. Both keep the end they had in the second half.
+- No pulling the goalie in overtime, for you or the computer. On a delayed penalty the goalie still leaves by itself, like in the rest of the game.
+- When it's behind late, the computer pulls its goalie only with the ball in your end. For a face-off in its own end the goalie goes back in.
+- St. Claude: the white wall behind one of the nets is gone. It blocked the camera, most of all after a goal.
+
 ## 0.44.0 (2026-12-28)
 - Local Multiplayer is for two to four people on one PC: up to four gamepads, or the keyboard and three gamepads.
 - Everybody picks their own team: 2 on 2, 3 on 1, or all together against the computer.

@@ -11,8 +11,32 @@ const SPOTS := {
 	"lt": [Vector2(-136, -122), -1, -132.0], "lb": [Vector2(-150, -92), -1, -84.0], "ls": [Vector2(-138, -32), -1, -28.0], "down": [Vector2(-58, 52), -1, 62.0],
 	"rt": [Vector2(136, -122), 1, -140.0], "rb": [Vector2(150, -92), 1, -92.0], "y": [Vector2(125, -62), 1, -54.0], "b": [Vector2(155, -32), 1, -22.0], "a": [Vector2(125, -2), 1, 20.0], "rs": [Vector2(84, 36), 1, 100.0],
 	"back": [Vector2(-26, -40), 0, -174.0], "start": [Vector2(26, -40), 0, -174.0]}
+# the ones that do nothing until you say so. Their lines go round the rest: the way there, and then which side and how high
+const MORE := {"x": [[Vector2(84, -18), Vector2(94, 18), Vector2(150, 44)], 1, 46.0], "up": [[Vector2(-58, 10), Vector2(-66, 6), Vector2(-160, 6)], -1, 6.0], "left": [[Vector2(-84, 36), Vector2(-160, 36)], -1, 34.0],
+	"right": [[Vector2(-32, 36), Vector2(-28, 76), Vector2(-160, 92)], -1, 92.0]}
+const IDS := {JOY_BUTTON_A: "a", JOY_BUTTON_B: "b", JOY_BUTTON_X: "x", JOY_BUTTON_Y: "y", JOY_BUTTON_BACK: "back", JOY_BUTTON_LEFT_STICK: "ls", JOY_BUTTON_RIGHT_STICK: "rs", JOY_BUTTON_LEFT_SHOULDER: "lb", JOY_BUTTON_RIGHT_SHOULDER: "rb",
+	JOY_BUTTON_DPAD_UP: "up", JOY_BUTTON_DPAD_DOWN: "down", JOY_BUTTON_DPAD_LEFT: "left", JOY_BUTTON_DPAD_RIGHT: "right", Controls.TRIGGER + JOY_AXIS_TRIGGER_LEFT: "lt", Controls.TRIGGER + JOY_AXIS_TRIGGER_RIGHT: "rt"}
+
+
+## What everything does, with your own buttons.
+static func words_for(text: Dictionary) -> Array:
+	var on := {}
+	for w: Array in text.pad_always:
+		on[w[0]] = (w[1] as Array).duplicate()
+	for id: String in text.actions:
+		if not Controls.pads.has(id):
+			continue
+		var code: int = Controls.pads["shield" if id == "knee" else id]      # the hand pass goes with the shield
+		if not on.has(IDS[code]):
+			on[IDS[code]] = []
+		for row: Array in text.actions[id].pad:
+			var what: String = (row[1] as String).replace("{key}", Controls.name_of(id, true))
+			(on[IDS[code]] as Array).append([row[0], (text.button_names.click as String).format({"what": what}) if code in [JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK] else what, row[2]])
+	return on.keys().map(func(k: String) -> Array: return [k, on[k]])
+
 
 func _init(what: Array) -> void:
+	reach = Vector2(-190, 170)
 	super(what, Vector2(860, 372), Vector2(430, 198))
 
 
@@ -70,7 +94,10 @@ func _buttons() -> void:
 			cross.append(c + p.rotated(k * PI * 0.5))
 	draw_circle(c, 33.0, KNOB, true, -1.0, true)
 	_shape(cross, SHELL.lightened(0.14), RIM, 1.5)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-5, 15), c + Vector2(5, 15), c + Vector2(0, 22)]), Style.PAPER)      # down is the one that does something
+	for w: Array in words:                           # the ones that do something
+		if w[0] in ["up", "down", "left", "right"]:
+			var turn: float = {"down": 0.0, "left": PI * 0.5, "up": PI, "right": -PI * 0.5}[w[0]]
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-5, 15).rotated(turn), c + Vector2(5, 15).rotated(turn), c + Vector2(0, 22).rotated(turn)]), Style.PAPER)
 	for f: String in FACES:
 		var at: Vector2 = FACES[f][0]
 		draw_circle(at, 14.5, KNOB, true, -1.0, true)
@@ -89,9 +116,15 @@ func _buttons() -> void:
 
 
 func _way(id: String) -> Array:
+	if MORE.has(id):
+		var line := PackedVector2Array(MORE[id][0])
+		line.append(Vector2(EDGE * MORE[id][1], MORE[id][2]))
+		return [line, MORE[id][1], MORE[id][2]]
 	var from: Vector2 = SPOTS[id][0]
 	var side: int = SPOTS[id][1]
 	var y: float = SPOTS[id][2]
 	if side == 0:                                    # straight up
+		if words.any(func(w: Array) -> bool: return w[0] == id and (w[1] as Array).size() > 1):
+			y += 9.0                                 # two lines: a bit lower, or the top one is off the picture
 		return [PackedVector2Array([from, Vector2(from.x, y + 13.0)]), signi(int(from.x))]
 	return [PackedVector2Array([from, Vector2(maxf(absf(from.x) + absf(from.y - y) * 0.6, EDGE - 26.0) * side, y), Vector2(EDGE * side, y)]), side]

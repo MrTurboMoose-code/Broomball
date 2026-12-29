@@ -32,7 +32,7 @@ It's free, with no ads and no accounts. To update, download the new file. Your s
 | ![In front of the net](docs/pictures/net.jpg) | ![Main menu](docs/pictures/menu.jpg) |
 
 ## Controls
-Press Esc (or Start, or the pause button on a phone) in a game for the full list.
+Press Esc (or Start, or the pause button on a phone) in a game for the full list. On PC you can change the keys and buttons in Settings > Controls.
 
 | | Keyboard and mouse | Gamepad | Phone |
 |---|---|---|---|

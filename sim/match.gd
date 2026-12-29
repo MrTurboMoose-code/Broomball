@@ -237,7 +237,7 @@ func wear(p: Runner) -> void:
 
 
 func _setup_draw(w: Sim, at: Vector2) -> void:
-	_goalies_settle(w)
+	_goalies_settle(w, at)
 	phase = Ph.DRAW
 	spot = at
 	drop_t = r.draw_wait + w.rnd() * r.draw_vary
@@ -1439,7 +1439,8 @@ func after_stop(w: Sim) -> void:
 	if next == "half":
 		half += 1
 		clock = float(r.half_minutes if half < 3 else r.ot_minutes) * 60.0
-		att = [-att[0], -att[1]]
+		if half < 3:                               # no changing ends for overtime (playtest; Art. 43 c)
+			att = [-att[0], -att[1]]
 		_sides(w)
 		if half == 3:
 			pens.clear()
@@ -1584,6 +1585,8 @@ func pull(w: Sim, team: int) -> void:
 	var g := w.goalies[team]
 	if ps >= 0 or g.hold > 0.0 or phase == Ph.OVER:
 		return
+	if half >= 3 and g.off == Goalie.IN and not (foul_who >= 0 and _team_of(foul_who) != team):      # not in overtime, unless the other team has a penalty coming: then nobody can score on them (playtest)
+		return
 	g.off = [Goalie.LEAVING, Goalie.RETURNING, Goalie.WANTED, Goalie.OFF, Goalie.LEAVING][g.off]
 	if g.off == Goalie.LEAVING:
 		w.say("goalie_off", 1.0, w.runners[team * 5])
@@ -1622,10 +1625,14 @@ func extra_on(w: Sim, team: int) -> void:
 
 
 ## At a whistle everybody has time to get where they're going.
-func _goalies_settle(w: Sim) -> void:
+func _goalies_settle(w: Sim, at: Vector2) -> void:
 	for g: Goalie in w.goalies:
 		if auto_off[g.team]:                       # that was only until the whistle
 			auto_off[g.team] = false
+			g.off = Goalie.IN
+		if half >= 3 and not quiet:
+			g.off = Goalie.IN
+		if g.off != Goalie.IN and not quiet and not g.team in w.human_team and at.x * att[g.team] < -NEUTRAL_X - 0.1:      # a face-off in their own end: the computer wants its goalie there (playtest)
 			g.off = Goalie.IN
 		if g.off == Goalie.LEAVING:
 			g.off = Goalie.OFF
@@ -1651,7 +1658,9 @@ func _coach(w: Sim) -> void:
 		var x := w.bpos.x * att[team]
 		var down := score[1 - team] - score[team]
 		var g := w.goalies[team]
-		if g.off == Goalie.IN and half == 2 and (down == 1 or down == 2) and clock < float(r.pull_left) * down and x > 0.0 and w.last_team == team and foul_who < 0:
+		if g.off == Goalie.IN and half == 2 and (down == 1 or down == 2) and clock < float(r.pull_left) * down and x > float(r.pull_from) and w.last_team == team and foul_who < 0:
+			pull(w, team)
+		elif g.off == Goalie.LEAVING and not auto_off[team] and x < 0.0 and w.last_team != team:      # lost it before the goalie was at the bench: back in net
 			pull(w, team)
 		elif g.off in [Goalie.LEAVING, Goalie.OFF] and down <= 0 and not auto_off[team]:
 			pull(w, team)

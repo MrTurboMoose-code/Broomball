@@ -101,7 +101,7 @@ for k in "how=all seed=1" "how=big seed=2" "how=off seed=4 minutes=1" "how=all s
 for k in "quality=high fps=120 hits=12 seed=2" "quality=low fps=60 hits=12 seed=3"; do set -- $k; slot; timeout 170 "$G" --headless --fixed-fps ${2#fps=} --path . -s tests/boards_shake.gd -- --no-settings $k > "$O/boards_shake_$1" 2>&1 & pids+=($!); names+=("boards_shake $k"); done
 slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/watching.gd -- --no-settings --scenes > "$O/watching" 2>&1 & pids+=($!); names+=("watching")
 slot; timeout 170 "$G" --headless --fixed-fps 60 --path . -s tests/net_poke.gd -- --no-settings > "$O/net_poke" 2>&1 & pids+=($!); names+=("net_poke")
-for t in goalie_turns ball_colour on_net "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for t in goalie_turns ball_colour on_net own_keys "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for a in centre theirs own; do for k in 0.2 0.4; do slot; timeout 100 "$G" --headless --path . -s tests/draw_way.gd -- at=$a after=$k n=32 > "$O/draw_way_$a$k" 2>&1 & pids+=($!); names+=("draw_way $a $k"); done; done
 for k in "at=centre" "at=theirs" "at=own" "at=centre after=0"; do slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/draw_tap.gd -- --no-settings $k > "$O/draw_tap_${k// /_}" 2>&1 & pids+=($!); names+=("draw_tap $k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/taken_over.gd > "$O/taken_over" 2>&1 & pids+=($!); names+=("taken_over")

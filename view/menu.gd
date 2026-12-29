@@ -125,7 +125,11 @@ func open(which: String) -> void:
 		_near = null
 	_team_picks.clear()
 	_hits = {}
-	_col.add_theme_constant_override("separation", 5 if which == "home" else 3 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick", "couch"] else 7 if which in ["season", "cup"] else 12)      # the long ones
+	_ask = {}
+	if _shown_keys:
+		_shown_keys.queue_free()
+		_shown_keys = null
+	_col.add_theme_constant_override("separation", 5 if which == "home" else 3 if which in ["settings", "controls"] else (2 if main.phone else 4) if which in ["host", "quick", "couch"] else 7 if which in ["season", "cup"] else 12)      # the long ones
 	main.fit_teams(which in TWO_TEAMS)
 	call("_" + which)
 	if main.phone:
@@ -168,6 +172,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			"create": open("home")
 			"my_players", "my_teams": open("create")
 			"season_people", "season_rules": open(_which)
+			"controls": open("settings")
 			"player": maker.leave_player()
 			"photo": open("player")
 			"team": maker.leave_team()
@@ -197,7 +202,7 @@ func _beside() -> void:
 		elif s.foe() != "":
 			_show_pair(main._with_own(s.book[s.d.mine], true), main._with_own(s.book[s.foe()], false))
 	_turn.visible = making
-	_shade.visible = making
+	_shade.visible = making or page == "controls"
 	if making:
 		_duel.visible = true
 		maker.show_on(_duel, page)
@@ -821,6 +826,9 @@ func _person(k: int) -> void:
 
 ## Press anything on a gamepad and its player lights up, so you can see which one you're holding.
 func _input(e: InputEvent) -> void:
+	if visible and not _ask.is_empty():
+		_hear(e)
+		return
 	if not visible or page != "couch":
 		return
 	var who := -1
@@ -1037,8 +1045,150 @@ func _settings() -> void:
 	var last := HBoxContainer.new()                 # side by side, or the page is too long for the screen
 	last.add_theme_constant_override("separation", 8)
 	_col.add_child(last)
-	for b: Button in [_button(t.back, open.bind("home"), last), _button(t.fullscreen, func() -> void: main.hud.toggle_fullscreen(), last)]:
-		b.custom_minimum_size.x = 260
+	for b: Button in [_button(t.back, open.bind("home"), last), _button(t.controls, open.bind("controls"), last), _button(t.fullscreen, func() -> void: main.hud.toggle_fullscreen(), last)]:
+		b.custom_minimum_size.x = 150
+
+
+# ---------------------------------------------------------------- your own keys and buttons
+var _ask := {}                            # the button that's waiting for a press: id, pad, bt
+var _key_bts: Array = []                  # [id, pad, the button]
+var _shown_keys: ControlsPicture          # the same picture as on the pause screen, beside the list
+var _pad_shown := false
+
+func _controls() -> void:
+	_title(t.controls)
+	_key_bts.clear()
+	var grid := _grid(3)
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 3)
+	for what: String in ["", t.keys, (t.pad as String).format({"n": ""}).strip_edges()]:
+		_cell(what, grid)
+	for id: String in main.text.actions:
+		var a: Dictionary = main.text.actions[id]
+		_cell(a.name, grid)
+		if id == "move":
+			var four := HBoxContainer.new()
+			four.add_theme_constant_override("separation", 4)
+			grid.add_child(four)
+			for way: String in ["up", "left", "down", "right"]:
+				_key_button(way, false, four, 47)
+			_cell(main.text.button_names.sticks[0], grid)
+			continue
+		_key_button(id, false, grid, 200)
+		if a.has("stick"):
+			_cell(main.text.button_names.sticks[1], grid)
+		else:
+			_key_button(id, true, grid, 130)
+	_gap(4)
+	var last := HBoxContainer.new()
+	last.add_theme_constant_override("separation", 8)
+	_col.add_child(last)
+	for b: Button in [_button(t.back, open.bind("settings"), last), _button(t.reset, _reset_keys, last)]:
+		b.custom_minimum_size = Vector2(150, 40)
+		b.add_theme_font_size_override("font_size", 21)
+	_pad_shown = main.pad_last
+	_show_keys()
+
+
+func _cell(what: String, into: Control) -> void:
+	var l := Label.new()
+	l.text = what
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", Style.DIM)
+	into.add_child(l)
+
+
+func _key_button(id: String, pad: bool, into: Control, wide: float) -> void:
+	var b := Button.new()
+	b.name = "%s_%s" % ["pad" if pad else "key", id]
+	b.add_theme_font_size_override("font_size", 18)
+	b.custom_minimum_size = Vector2(wide, 32)
+	b.clip_text = true
+	if wide < 60.0:                              # room for more than one letter
+		for look: String in ["normal", "hover", "pressed", "focus"]:
+			var box := b.get_theme_stylebox(look, "Button").duplicate() as StyleBox
+			box.content_margin_left = 5.0
+			box.content_margin_right = 3.0
+			b.add_theme_stylebox_override(look, box)
+	b.pressed.connect(func() -> void:
+		_ask = {"id": id, "pad": pad, "bt": b}
+		b.text = t.press if wide > 60.0 else "...")
+	b.focus_entered.connect(func() -> void:
+		if _pad_shown != pad:
+			_pad_shown = pad
+			_show_keys())
+	into.add_child(b)
+	_key_bts.append([id, pad, b])
+
+
+## Waiting for the new one. The wrong kind of press, Esc or Start leaves it as it was.
+func _hear(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		return
+	get_viewport().set_input_as_handled()
+	var code: Variant = null
+	if e is InputEventJoypadMotion:
+		if _ask.pad and e.axis_value > 0.5:
+			code = Controls.TRIGGER + e.axis
+		if code == null or not Controls.allowed(code, true):            # a stick, or a trigger on its way
+			return
+	elif not e.is_pressed() or e.is_echo():
+		return
+	elif e is InputEventJoypadButton:
+		code = e.button_index if _ask.pad and e.button_index != JOY_BUTTON_START else null
+	elif e is InputEventKey:
+		if not _ask.pad and e.physical_keycode != KEY_ESCAPE:
+			code = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+	elif e is InputEventMouseButton:
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			return
+		code = -e.button_index if not _ask.pad else null
+	else:
+		return
+	if code != null and not Controls.allowed(code, _ask.pad):           # one the game needs itself: still waiting
+		return
+	if code != null:
+		Controls.bind(_ask.id, code, _ask.pad)
+		_keep_keys()
+	_ask = {}
+	_show_keys()
+
+
+func _reset_keys() -> void:
+	Controls.use({}, false)
+	Controls.use({}, true)
+	_keep_keys()
+	_show_keys()
+
+
+func _keep_keys() -> void:
+	main.opt.own_keys = Controls.changed(false)
+	main.opt.own_pad = Controls.changed(true)
+	main.save_options()
+	main.hud._how_for = ""                       # the pause screen draws its picture again
+
+
+func _show_keys() -> void:
+	for k: Array in _key_bts:
+		var b: Button = k[2]
+		b.text = ControlsPicture.pad_words(k[0]) if k[1] else Controls.name_of(k[0], false)
+		b.add_theme_font_size_override("font_size", Style.fit(b.get_theme_font("font"), b.text, 18, b.custom_minimum_size.x - (22.0 if b.custom_minimum_size.x > 60.0 else 9.0)))
+	if _shown_keys:
+		_shown_keys.queue_free()
+	_shown_keys = ControlsPicture.yours(main.text, _pad_shown)
+	if _shown_keys:
+		_root.add_child(_shown_keys)
+		_place_keys()
+
+
+## Beside the list, as big as there's room for.
+func _place_keys() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var from := 64.0 + 560.0 + 24.0
+	var big := _shown_keys.custom_minimum_size
+	var s := minf((screen.x - from - 16.0) / big.x, 1.0)
+	_shown_keys.scale = Vector2.ONE * s
+	_shown_keys.position = Vector2(from, (screen.y - big.y * s) * 0.5)
 
 
 func _online() -> void:

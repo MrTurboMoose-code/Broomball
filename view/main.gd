@@ -61,7 +61,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false, "own_keys": {}, "own_pad": {}}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -163,6 +163,7 @@ func _ready() -> void:
 	built_in = teams.size()
 	skills = Brain.load_skills()
 	text = JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
+	Controls.names = text.button_names
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/shooters.json"))
 	for id: String in people:
 		if not id.begins_with("_"):
@@ -1077,8 +1078,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		match e.physical_keycode:
 			KEY_ESCAPE: pause_game()
 			KEY_F11: hud.toggle_fullscreen()
-			KEY_G: if mode == "practice": next_style()
-			KEY_H: if mode == "practice": next_shooter()
+			KEY_G: if mode == "practice" and not Controls.busy(KEY_G, false): next_style()
+			KEY_H: if mode == "practice" and not Controls.busy(KEY_H, false): next_shooter()
 			KEY_TAB: if net == null: hud.panel.visible = not hud.panel.visible
 	elif e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_START:
 		pause_game()
@@ -2181,6 +2182,8 @@ func _under_roof(at: Vector3) -> Vector3:
 	if arena.look.has("roof"):                         # the real ones: how high there's room for it, by how far from the middle
 		at.z = clampf(at.z, arena.look.sides[0], arena.look.sides[1])
 		at.x = clampf(at.x, -40.6, 40.6)
+		var high := clampf((at.y - 5.5) / 2.5, 0.0, 1.0)      # low down it stays in front of the walls behind the nets, higher up it looks over them
+		at.x = clampf(at.x, lerpf(arena.look.ends[0], -40.6, high), lerpf(arena.look.ends[1], 40.6, high))
 		var under: Array = arena.look.roof
 		for k in range(1, under.size()):
 			if absf(at.z) <= under[k][0] or k == under.size() - 1:
@@ -2751,6 +2754,8 @@ func _load_options() -> void:
 	if opt.auto and not opt.fair:                    # up to 0.19.1 one hitch was enough to turn it down for good: find out again, once
 		opt.quality = start
 	opt.fair = true
+	Controls.use(opt.own_keys, false)
+	Controls.use(opt.own_pad, true)
 	opt.bright = clampi(opt.bright, 60, 150)
 	for k: String in SIDES:
 		opt[k] = clampi(opt[k], 0, 1)

@@ -137,7 +137,7 @@ func _go() -> void:
 	check("every page fits on the screen %s" % [over], over.is_empty())
 	# no more brackets in the menus
 	var brackets := []
-	for page: String in ["home", "quick", "settings", "create", "my_players", "my_teams"]:
+	for page: String in ["home", "quick", "settings", "controls", "create", "my_players", "my_teams"]:
 		menu.open(page); await wait(2)
 		for l: Node in menu._col.find_children("*", "", true, false):
 			if (l is Button or l is Label) and "(" in str(l.text): brackets.append(l.text)

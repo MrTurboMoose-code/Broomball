@@ -24,39 +24,36 @@
   "fullscreen": "Toggle Full Screen",
   "paused": "Paused",
   "friend_paused": "{who} paused",
-  "_pad_picture": "The pictures on the pause screen: gamepad, keyboard, phone, phone with Simple Controls. Each button: [which way the stick goes: u d l r, what it does, with = needs the ball, without = when you don't have it, empty = always]",
-  "pad_picture": [
-    ["lt", [["", "Shield Ball", "with"], ["", "+ X  Hand Pass", "with"]]],
-    ["lb", [["", "Sprint", ""]]],
-    ["ls", [["", "Move / Aim", ""], ["", "Click: Force Switch", "without"]]],
-    ["down", [["", "Defensive Style", ""]]],
-    ["back", [["", "Pull / Return Goalie", ""]]],
+  "_actions": "The pictures on the pause screen and Settings > Controls. name = in the settings, keys and pad = in the pictures. Each line: [which way the stick goes: u d l r, what it does, with = needs the ball, without = when you don't have it, empty = always]. {key} = the button. touch_picture and simple_picture are the phone's",
+  "actions": {
+    "move": {"name": "Move"},
+    "shoot": {"name": "Shoot / Hit", "keys": [["", "Wrist Shot", "with"], ["", "Hold: Power Shot", "with"], ["", "Hit / Shoot Loose Ball", "without"]], "stick": true},
+    "pass": {"name": "Pass / Switch Player", "keys": [["", "Pass", "with"], ["", "Switch Player", "without"]], "pad": [["", "Pass", "with"], ["", "Switch Player", "without"]]},
+    "flip": {"name": "Scoop / Poke Check", "keys": [["", "Scoop", "with"], ["", "Poke Check / Deflect", "without"]], "pad": [["", "Scoop", "with"], ["", "Poke Check", "without"]]},
+    "kick": {"name": "Kick Pass / Jump", "keys": [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]], "pad": [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]]},
+    "shield": {"name": "Shield Ball", "keys": [["", "Shield Ball", "with"]], "pad": [["", "Shield Ball", "with"]]},
+    "knee": {"name": "Hand Pass", "keys": [["", "Hold: Hand Pass", "with"]], "pad": [["", "+ {key}  Hand Pass", "with"]]},
+    "sprint": {"name": "Sprint", "keys": [["", "Sprint", ""]], "pad": [["", "Sprint", ""]]},
+    "dive": {"name": "Dive", "keys": [["", "Dive", "without"]], "pad": [["", "Dive", "without"]]},
+    "side": {"name": "Forehand / Backhand", "keys": [["", "Forehand / Backhand", "with"]], "stick": true},
+    "swap": {"name": "Force Switch", "keys": [["", "Force Switch", "without"]], "pad": [["", "Force Switch", "without"]]},
+    "change": {"name": "Line Change", "keys": [["", "Line Change", ""]], "pad": [["", "Line Change", ""]]},
+    "tactic": {"name": "Defensive Style", "keys": [["", "Defensive Style", ""]], "pad": [["", "Defensive Style", ""]]},
+    "pull": {"name": "Pull / Return Goalie", "keys": [["", "Pull / Return Goalie", ""]], "pad": [["", "Pull / Return Goalie", ""]]}
+  },
+  "_always": "The ones nobody can change",
+  "pad_always": [
+    ["ls", [["", "Move / Aim", ""]]],
     ["start", [["", "Pause", ""]]],
-    ["rt", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
-    ["rb", [["", "Scoop", "with"], ["", "Poke Check", "without"]]],
-    ["y", [["", "Line Change", ""]]],
-    ["b", [["", "Dive", "without"]]],
-    ["a", [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]]],
     ["rs", [["u", "Wrist Shot", "with"], ["du", "Power Shot", "with"], ["lr", "Forehand / Backhand", "with"], ["u", "Hit", "without"]]]
   ],
-  "keys_picture": [
+  "keys_always": [
     ["ESC", [["", "Pause", ""]]],
-    ["Q", [["", "Forehand / Backhand", "with"]]],
     ["W", [["", "Move", ""]]],
-    ["E", [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]]],
-    ["SHIFT", [["", "Sprint", ""]]],
-    ["CTRL", [["", "Shield Ball", "with"]]],
-    ["F", [["", "Dive", "without"]]],
-    ["G", [["", "Pull / Return Goalie", ""]]],
-    ["L", [["", "Line Change", ""]]],
-    ["X", [["", "Force Switch", "without"]]],
-    ["C", [["", "Hold: Hand Pass", "with"]]],
-    ["V", [["", "Defensive Style", ""]]],
-    ["SPACE", [["", "Scoop", "with"], ["", "Poke Check / Deflect", "without"]]],
-    ["left", [["", "Wrist Shot", "with"], ["", "Hold: Power Shot", "with"], ["", "Hit / Shoot Loose Ball", "without"]]],
-    ["right", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
     ["mouse", [["", "Aim", ""]]]
   ],
+  "_button_names": "Gamepad: the numbers are Godot's buttons, 104 and 105 the triggers",
+  "button_names": {"click": "Click: {what}", "sticks": ["Left stick", "Right stick"], "mouse": {"1": "Left click", "2": "Right click", "3": "Middle click", "8": "Mouse 4", "9": "Mouse 5"}, "pad": {"0": "A", "1": "B", "2": "X", "3": "Y", "4": "Back", "7": "L3", "8": "R3", "9": "LB", "10": "RB", "11": "Pad Up", "12": "Pad Down", "13": "Pad Left", "14": "Pad Right", "104": "LT", "105": "RT"}},
   "touch_picture": [
     ["change", [["", "Line Change", ""]]],
     ["defence", [["", "Defensive Style", ""]]],
@@ -81,11 +78,11 @@
   "without_ball": "Orange: Without the Ball",
   "controls_pad": [
     ["FACE-OFF", 0, [
-      ["RT", "Win Draw (time the drop)"],
+      ["{pass}", "Win Draw (time the drop)"],
       ["Left stick", "Draw Direction"]]],
     ["FIGHTING", 1, [
       ["Any shot or pass", "Punch"],
-      ["Stick down / B", "Duck"],
+      ["Stick down / {dive}", "Duck"],
       ["Stick left / right", "Dodge"]]]
   ],
   "controls_touch": [
@@ -127,12 +124,12 @@
   },
   "controls_keys": [
     ["FACE-OFF", 0, [
-      ["Right click", "Win Draw (time the drop)"],
-      ["W A S D", "Draw Direction"]]],
+      ["{pass}", "Win Draw (time the drop)"],
+      ["{up} {left} {down} {right}", "Draw Direction"]]],
     ["FIGHTING", 1, [
       ["Any shot or pass", "Punch"],
-      ["S / F", "Duck"],
-      ["A / D", "Dodge"]]]
+      ["{down} / {dive}", "Duck"],
+      ["{left} / {right}", "Dodge"]]]
   ],
   "aim_tip": "Hold passes, scoops and shots for more power. Overcharged scoops hit the roof.",
   "tune_title": "GAMEPLAY SLIDERS",
@@ -172,11 +169,7 @@
   "hurt_line": "Out {n} minutes",
   "defence_row": "DEF: {how}",
   "defences": {"mixed": "Balanced", "man": "Man-to-Man", "house": "House"},
-  "defence_key": "V",
-  "defence_pad": "PAD DOWN",
   "line": "LINE {n}",
-  "line_key": "L",
-  "line_pad": "Y",
   "hand_pass": "HAND PASS",
   "tripping": "TRIPPING",
   "interference": "INTERFERENCE",
@@ -294,6 +287,9 @@
     "create": "Create",
     "turn": "Drag to Rotate",
     "settings": "Settings",
+    "controls": "Controls",
+    "press": "Press...",
+    "reset": "Reset to Default",
     "simple": "Simple Controls",
     "saver": "Battery Saver",
     "quit": "Quit",

@@ -5,6 +5,90 @@ extends RefCounted
 const OVER_WAIT := 0.35          # how long a full flip can be held before it starts going too high
 const OVER_TIME := 0.6
 
+## What does what, and what people can change in Settings > Controls. Keyboard: a key's code, or a mouse button as a minus number. Gamepad: a button, or a trigger as 100 + its axis.
+const KEYS := {"up": KEY_W, "left": KEY_A, "down": KEY_S, "right": KEY_D, "shoot": -MOUSE_BUTTON_LEFT, "pass": -MOUSE_BUTTON_RIGHT, "flip": KEY_SPACE, "kick": KEY_E, "knee": KEY_C, "shield": KEY_CTRL,
+	"sprint": KEY_SHIFT, "dive": KEY_F, "side": KEY_Q, "swap": KEY_X, "change": KEY_L, "tactic": KEY_V, "pull": KEY_G}
+const PADS := {"pass": TRIGGER + JOY_AXIS_TRIGGER_RIGHT, "flip": JOY_BUTTON_RIGHT_SHOULDER, "kick": JOY_BUTTON_A, "knee": JOY_BUTTON_X, "shield": TRIGGER + JOY_AXIS_TRIGGER_LEFT,
+	"sprint": JOY_BUTTON_LEFT_SHOULDER, "dive": JOY_BUTTON_B, "swap": JOY_BUTTON_LEFT_STICK, "change": JOY_BUTTON_Y, "tactic": JOY_BUTTON_DPAD_DOWN, "pull": JOY_BUTTON_BACK}
+const TRIGGER := 100
+const TAKEN := [KEY_ESCAPE, KEY_TAB, KEY_F11, KEY_META, KEY_PRINT, KEY_NONE, KEY_UNKNOWN]      # the game or Windows needs these
+const NOT_IN_PRACTICE := ["swap", "change", "tactic", "pull"]
+static var keys := KEYS.duplicate()
+static var pads := PADS.duplicate()
+static var names := {}            # what the buttons are called: button_names in data/text.json
+
+
+## Can this be used for anything?
+static func allowed(code: int, for_pad: bool) -> bool:
+	if for_pad:
+		return code in [TRIGGER + JOY_AXIS_TRIGGER_LEFT, TRIGGER + JOY_AXIS_TRIGGER_RIGHT] or code >= 0 and code <= JOY_BUTTON_DPAD_RIGHT and not code in [JOY_BUTTON_START, JOY_BUTTON_GUIDE]
+	return -code in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] if code < 0 else not code in TAKEN and OS.get_keycode_string(code) != ""
+
+
+## Something else for this one. If that did something already, the two change places, so nothing is ever left without a button.
+static func bind(id: String, code: int, for_pad: bool) -> bool:
+	var all := pads if for_pad else keys
+	if not all.has(id) or not allowed(code, for_pad):
+		return false
+	var other: Variant = all.find_key(code)
+	if other != null:
+		all[other] = all[id]
+	all[id] = code
+	return true
+
+
+## Only what's different from the start, for the settings.
+static func changed(for_pad: bool) -> Dictionary:
+	var out := {}
+	var all := pads if for_pad else keys
+	var start := PADS if for_pad else KEYS
+	for id: String in start:
+		if all[id] != start[id]:
+			out[id] = all[id]
+	return out
+
+
+## From the settings. The file can be edited or broken by hand: anything that can't be, and it's back to the start.
+static func use(raw: Dictionary, for_pad: bool) -> void:
+	var start := PADS if for_pad else KEYS
+	var all := start.duplicate()
+	for id: Variant in raw:
+		if start.has(id) and (raw[id] is float or raw[id] is int) and allowed(int(raw[id]), for_pad):
+			all[id] = int(raw[id])
+	var seen := {}
+	for id: String in all:
+		seen[all[id]] = true
+	if seen.size() < all.size():
+		all = start.duplicate()
+	if for_pad:
+		pads = all
+	else:
+		keys = all
+
+
+## Used for something in practice, so it can't be New Ball or one of those as well.
+static func busy(code: int, for_pad: bool) -> bool:
+	var id: Variant = (pads if for_pad else keys).find_key(code)
+	return id != null and not id in NOT_IN_PRACTICE
+
+
+static func name_of(id: String, for_pad: bool) -> String:
+	return called((pads if for_pad else keys)[id], for_pad)
+
+
+static func called(code: int, for_pad: bool) -> String:
+	if for_pad:
+		return names.pad[str(code)]
+	return names.mouse[str(-code)] if code < 0 else OS.get_keycode_string(code)
+
+
+## Words with buttons in them, like "{down} / {dive}".
+static func filled(words: String, for_pad: bool) -> String:
+	for id: String in pads if for_pad else keys:
+		words = words.replace("{%s}" % id, name_of(id, for_pad))
+	return words
+
+
 var only := ""                    # two people on one PC: "keys" or "pad", and this one listens to nothing else
 var side_on := false             # the camera is beside the rink, so up on the stick is across the ice
 var had := -1                    # who they were playing a moment ago
@@ -79,12 +163,12 @@ func draw_press(i: SimInput) -> void:
 func fight_press(i: SimInput) -> void:
 	var to := _way
 	i.wrist = _went or i.wrist
-	i.shield = i.shield or to.y > 0.55 or _key(KEY_F) or _btn(JOY_BUTTON_B) or _finger("duck")
+	i.shield = i.shield or to.y > 0.55 or _on("dive") or _finger("duck")
 	i.poke = _pressed("fight_side", absf(to.x) > 0.6 and to.y < 0.55 or _finger("dodge"))
 	i.windup = false; i.release_shot = false; i.pass_power = -1.0; i.flip_power = -1.0; i.kick = false; i.knee = false; i.dive = false
 	i.swap = false; i.change = false; i.pull = false; i.tactic = false; i.move = Vector2.ZERO; i.sprint = false
 	forget()
-	_lmb = -99.0 if _mouse(MOUSE_BUTTON_LEFT) or _finger("shoot") else 0.0
+	_lmb = -99.0 if _shoot_down() or _finger("shoot") else 0.0
 
 
 ## The game stopped with something held down: that shot or pass is off, or it would go by itself when the game goes on.
@@ -134,6 +218,24 @@ func _mouse(b: int) -> bool:
 	return not by_touch() and only != "pad" and Input.is_mouse_button_pressed(b)
 
 
+## Whatever does this is down, on the keyboard, the mouse or the gamepad.
+func _on(id: String) -> bool:
+	var k: int = keys[id]
+	if _mouse(-k) and not mouse_blocked if k < 0 else _key(k):
+		return true
+	var p: int = pads.get(id, -1)
+	return p >= 0 and (_axis(p - TRIGGER) > 0.35 if p >= TRIGGER else _btn(p))
+
+
+func _pad_on(id: String) -> bool:
+	var p: int = pads[id]
+	return (_axis(p - TRIGGER) > 0.35 if p >= TRIGGER else _btn(p)) and not (_mouse(-keys[id]) if keys[id] < 0 else _key(keys[id]))
+
+
+func _shoot_down() -> bool:
+	return _mouse(-keys.shoot) if keys.shoot < 0 else _key(keys.shoot)
+
+
 func _stick(ax: int, ay: int) -> Vector2:
 	var v := Vector2(_axis(ax), _axis(ay))
 	var l := v.length()
@@ -167,10 +269,8 @@ func _full(h: float, full: float, over: bool) -> float:
 ## hand: +1 if the player shoots right, -1 left. flip: +1 when you attack away from the camera's usual end, -1 when it's turned round. has: you have the ball (or it's a loose one at your feet).
 func read(dt: float, mouse_point: Vector3, flip := 1.0, has := true, game := false, hand := 1.0) -> SimInput:
 	var i := SimInput.new()
-	var key := _key as Callable
-	var btn := _btn as Callable
 	var ls := _stick(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
-	var kb := Vector2(float(key.call(KEY_D)) - float(key.call(KEY_A)), float(key.call(KEY_W)) - float(key.call(KEY_S)))
+	var kb := Vector2(float(_on("right")) - float(_on("left")), float(_on("up")) - float(_on("down")))
 	if by_touch():
 		ls = touch.stick
 	_way = ls if ls != Vector2.ZERO else Vector2(kb.x, -kb.y)
@@ -182,20 +282,19 @@ func read(dt: float, mouse_point: Vector3, flip := 1.0, has := true, game := fal
 		i.move = Vector2(i.move.y, -i.move.x)
 	i.move *= flip
 	i.aim = i.move
-	i.sprint = key.call(KEY_SHIFT) or btn.call(JOY_BUTTON_LEFT_SHOULDER) or by_touch() and touch.sprint
-	i.shield = key.call(KEY_CTRL) or _axis(JOY_AXIS_TRIGGER_LEFT) > 0.35 or _finger("shield")
-	i.kick = _pressed("kick", key.call(KEY_E) or btn.call(JOY_BUTTON_A))
-	i.dive = _pressed("dive", key.call(KEY_F) or btn.call(JOY_BUTTON_B) or _finger("dive"))
-	i.knee = key.call(KEY_C) or (i.shield and btn.call(JOY_BUTTON_X))
+	i.sprint = _on("sprint") or by_touch() and touch.sprint
+	i.shield = _on("shield") or _finger("shield")
+	i.kick = _pressed("kick", _on("kick"))
+	i.dive = _pressed("dive", _on("dive") or _finger("dive"))
+	i.knee = _on("knee") and (i.shield or not _pad_on("knee"))       # on a gamepad together with the shield
 	if by_touch():
 		_kick_button(i, dt, has)
-	var rmb := _mouse(MOUSE_BUTTON_RIGHT) and not mouse_blocked
-	var pass_down: bool = rmb or _axis(JOY_AXIS_TRIGGER_RIGHT) > 0.35 or _finger("pass")
-	var flip_down: bool = key.call(KEY_SPACE) or btn.call(JOY_BUTTON_RIGHT_SHOULDER) or _finger("flip")
+	var pass_down: bool = _on("pass") or _finger("pass")
+	var flip_down: bool = _on("flip") or _finger("flip")
 	if _pressed("pass_edge", pass_down) and game and not has:       # no ball: change player
 		i.swap = true
 		_eaten.pass = true
-	if _pressed("switch", key.call(KEY_X) or btn.call(JOY_BUTTON_LEFT_STICK) or _finger("switch")) and game:      # always changes, even with a loose ball at your feet
+	if _pressed("switch", _on("swap") or _finger("switch")) and game:      # always changes, even with a loose ball at your feet
 		i.swap = true
 	if _pressed("flip_edge", flip_down) and not has:                # no ball: poke at it
 		i.poke = true
@@ -204,18 +303,18 @@ func read(dt: float, mouse_point: Vector3, flip := 1.0, has := true, game := fal
 	i.flip_power = _held("flip", flip_down and not _eaten.flip, 0.6, dt, true)
 	_eaten.pass = _eaten.pass and pass_down
 	_eaten.flip = _eaten.flip and flip_down
-	if _pressed("swap", key.call(KEY_Q) or _finger("side")):
+	if _pressed("swap", _on("side") or _finger("side")):
 		side_pref = -side_pref
-	if _pressed("change", key.call(KEY_L) or btn.call(JOY_BUTTON_Y) or _finger("change")) and game:
+	if _pressed("change", _on("change") or _finger("change")) and game:
 		i.change = true
-	if _pressed("pull", key.call(KEY_G) or btn.call(JOY_BUTTON_BACK) or _finger("pull")) and game:
+	if _pressed("pull", _on("pull") or _finger("pull")) and game:
 		i.pull = true
-	if _pressed("tactic", key.call(KEY_V) or btn.call(JOY_BUTTON_DPAD_DOWN) or _finger("defence")) and game:
+	if _pressed("tactic", _on("tactic") or _finger("defence")) and game:
 		i.tactic = true
 	_right_stick(i, dt, hand)
 	_went = _pressed("draw_pass", pass_down) or i.wrist or i.kick
 	_went = _pressed("draw_flip", flip_down) or _went
-	_went = _pressed("draw_shot", _mouse(MOUSE_BUTTON_LEFT) and not mouse_blocked or _finger("shoot")) or _went
+	_went = _pressed("draw_shot", _on("shoot") or _finger("shoot")) or _went
 	_mouse_shot(i, dt)
 	i.side = side_pref * hand
 	if by_touch():
@@ -282,8 +381,8 @@ func _right_stick(i: SimInput, dt: float, hand: float) -> void:
 
 
 func _mouse_shot(i: SimInput, dt: float) -> void:
-	var down := _mouse(MOUSE_BUTTON_LEFT) or _finger("shoot")
-	if down and (_lmb > 0.0 or not mouse_blocked):
+	var down := _shoot_down() or _finger("shoot")
+	if down and (_lmb > 0.0 or not mouse_blocked or keys.shoot > 0):
 		_lmb += dt
 		if _lmb > 0.13:
 			i.windup = true
@@ -303,11 +402,11 @@ func shoot_down() -> bool:
 
 
 func new_ball() -> bool:
-	return _pressed("new", _key(KEY_R) or _finger("new") or _btn(JOY_BUTTON_BACK))
+	return _pressed("new", _key(KEY_R) and not busy(KEY_R, false) or _finger("new") or _btn(JOY_BUTTON_BACK) and not busy(JOY_BUTTON_BACK, true))
 
 
 func high_ball() -> bool:
-	return _pressed("high", _key(KEY_T) or _finger("high") or _btn(JOY_BUTTON_DPAD_UP))
+	return _pressed("high", _key(KEY_T) and not busy(KEY_T, false) or _finger("high") or _btn(JOY_BUTTON_DPAD_UP) and not busy(JOY_BUTTON_DPAD_UP, true))
 
 
 func rumble(weak: float, strong: float, time: float) -> void:

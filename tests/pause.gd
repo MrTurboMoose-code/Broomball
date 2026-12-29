@@ -29,6 +29,15 @@ func hold(what: Array, down: bool) -> void:
 		e = InputEventKey.new(); e.physical_keycode = what[1]; e.keycode = what[1]
 	e.pressed = down
 	Input.parse_input_event(e)
+## Start or Esc to pause; once it's paused something harmless.
+func press(pad: bool) -> void:
+	for down: bool in [true, false]:
+		var e: InputEvent
+		if pad: e = InputEventJoypadButton.new(); e.button_index = JOY_BUTTON_LEFT_STICK if main.hud.pause.visible else JOY_BUTTON_START
+		else: e = InputEventKey.new(); e.physical_keycode = KEY_K if main.hud.pause.visible else KEY_ESCAPE
+		e.pressed = down
+		Input.parse_input_event(e)
+		for k in 2: await process_frame
 func _go() -> void:
 	main.save_settings = false
 	for k in 5: await process_frame
@@ -37,8 +46,16 @@ func _go() -> void:
 		else: main.start_practice()
 		for k in 20: await physics_frame
 		for pad: bool in [false, true]:
-			main.controls.using_pad = pad; main.hud.show_controls(pad)
+			main.controls.using_pad = pad; main.pad_last = pad
 			main.hud.toggle_pause(); await fits("%s_%s" % [mode, "pad" if pad else "keys"]); main.hud.toggle_pause()
+	for pad: bool in [true, false]:                                    # playing with one, pausing with the other: the picture is for the one they paused with
+		main.pad_last = not pad; main.hud.show_controls(not pad)
+		for k in 2:                                                     # and then something on the other one while it's paused
+			var it := pad == (k == 0); await press(it)
+			for j in 4: await process_frame
+			var ok: bool = main.hud.pause.visible and main.hud._how_for == ("controls_pad" if it else "controls_keys"); fails += int(not ok)
+			print("%s  %s with the %s: its picture" % ["ok  " if ok else "FAIL", "pausing" if k == 0 else "then a press", "gamepad" if it else "keyboard"])
+		main.hud.toggle_pause()
 	main.start_game()
 	for k in 20: await physics_frame
 	for easy: bool in [false, true]:                                    # a phone's

@@ -56,7 +56,7 @@ func _go() -> void:
 		if waited > 900: bad("a scene goes on for ever"); break
 		if t % 12 == 0: box.mv = Vector2.from_angle(rng.randf() * TAU) if rng.randf() < 0.4 else (main.sim.ball2() - main.sim.runners[maxi(main.sim.ctrl0, 0)].pos).limit_length(1.0)
 		if rng.randf() < 0.002: main.hud.toggle_pause(); await process_frame; await process_frame; main.hud.toggle_pause()
-		if rng.randf() < 0.0004: main.show_menu(); main.menu.open(["home", "quick", "season", "cup", "settings", "create", "couch"][rng.randi() % 7]); await process_frame; continue
+		if rng.randf() < 0.0004: main.show_menu(); main.menu.open(["home", "quick", "season", "cup", "settings", "create", "couch", "controls"][rng.randi() % 8]); await process_frame; continue
 		if rng.randf() < 0.0006 and main.sim.m.live(): main.sim.m.foul(main.sim, main.sim.runners[5], "tripping", main.sim.runners[1]); main.sim.m.next = "shot"
 		if rng.randf() < 0.001: main.set_quality(["high", "medium", "low"][rng.randi() % 3])
 		if rng.randf() < 0.0006 and main.sim.m.live():                  # fouls, goals and broken balls are rare on their own

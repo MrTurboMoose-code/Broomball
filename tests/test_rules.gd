@@ -104,13 +104,31 @@ func _init() -> void:
 	# --- halves, overtime, the end
 	w = flow(Vector2(0, 0)); w.m.clock = 0.01; saw = run(w, int(60 * (w.m.r.break_wait + 1.5)))
 	check("half time: teams change ends", w.m.half == 2 and w.m.att[0] == -1.0 and w.runners[0].att == -1.0)
+	var ends := w.m.att.duplicate()
 	w.m.phase = Match.Ph.PLAY; w.m.drawn = true; w.m.clock = 0.01; run(w, int(60 * (w.m.r.break_wait + 1.5)))
 	on = w.runners.filter(func(p: Runner) -> bool: return not p.out).size()
 	check("tied after two: three on three overtime", w.m.half == 3 and on == 6, "half %d, %d on" % [w.m.half, on])
+	check("  and nobody changes ends for it", w.m.att == ends and w.goalies[0].side == -ends[0], str(w.m.att))
+	for who in 2: w.m.pull(w, who)
+	check("  and nobody gets their goalie off", w.goalies[0].off == Goalie.IN and w.goalies[1].off == Goalie.IN)
+	var ow := flow(Vector2(0, 0)); ow.m.half = 3; ow.last_team = 1; ow.m.foul_who = 0; ow.m.foul_kind = "tripping"; ow.m._sixth_on_delay(ow)      # our 0 did it, their ball
+	check("  but with a penalty on its way the other team's goalie leaves (playtest)", ow.goalies[1].off == Goalie.LEAVING and ow.goalies[0].off == Goalie.IN)
+	ow.m.pull(ow, 0); check("  and not the guilty team's", ow.goalies[0].off == Goalie.IN)
+	ow.m.foul_who = -1; ow.goalies[1].off = Goalie.OFF; ow.m._setup_draw(ow, Vector2.ZERO); check("  back in net at the whistle", ow.goalies[1].off == Goalie.IN)
 	for more in 2:                                     # and it stays that way (playtest, R35)
 		w.m.score.assign([0, 0]); w.m.phase = Match.Ph.PLAY; w.m.drawn = true; w.m.clock = 0.01; run(w, int(60 * (w.m.r.break_wait + 1.5)))
 		on = w.runners.filter(func(p: Runner) -> bool: return not p.out).size()
 		check("  still three on three in overtime %d" % (more + 2), w.m.half == 4 + more and on == 6, "half %d, %d on" % [w.m.half, on])
+	check("  nor for the ones after it", w.m.att == ends, str(w.m.att))
+	# --- a computer team's goalie: off only with the ball in the other end (playtest). Team 1 attacks to the left
+	for o: Array in [["in their own end", 15.0, 1, false], ["just over the red line", -4.0, 1, false], ["in your end, but it's your ball", -15.0, 0, false], ["in your end", -15.0, 1, true]]:
+		w = flow(Vector2(o[1], 0.0)); w.m.half = 2; w.m.score.assign([2, 1]); w.m.clock = 60.0; w.last_team = o[2]; w.tick = 30; w.m._coach(w)
+		check("behind by one with a minute left, ball %s: goalie %s" % [o[0], "off" if o[3] else "stays"], (w.goalies[1].off == Goalie.LEAVING) == o[3])
+	w.last_team = 0; w.bpos.x = 5.0; w.m._coach(w)
+	check("ball lost before the goalie is at the bench: back in net", w.goalies[1].off == Goalie.RETURNING)
+	for o: Array in [["their own end", 21.0, Goalie.IN], ["the middle", 0.0, Goalie.OFF], ["your end", -21.0, Goalie.OFF]]:
+		w.goalies[1].off = Goalie.OFF; w.m._setup_draw(w, Vector2(o[1], 5.0))
+		check("goalie off, face-off in %s: %s" % [o[0], "back in net" if o[2] == Goalie.IN else "stays off"], w.goalies[1].off == o[2] and w.runners[11].out == (o[2] == Goalie.IN))
 	w = flow(Vector2(0, 0)); w.m.half = 2; w.m.score.assign([2, 1]); w.m.clock = 0.01; saw = run(w, int(60 * (w.m.r.break_wait + 1.5)))
 	check("ahead after two: game over", w.m.phase == Match.Ph.OVER and saw.has("game_over") and w.m.won_by == 0)
 	w = flow(Vector2(0, 0)); w.last_team = 1; w.m.foul(w, w.runners[0], "tripping"); w.m.high_broom(w, w.runners[7])

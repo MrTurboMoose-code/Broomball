@@ -222,8 +222,12 @@ func show_controls(pad: bool) -> void:
 		_how.remove_child(c)
 		c.queue_free()
 	match which:                                     # a picture with the buttons on it (from playtest's testers), and under it what a picture can't show
-		"controls_pad": _how.add_child(PadPicture.new(text.pad_picture))
-		"controls_keys": _how.add_child(KeysPicture.new(text.keys_picture))
+		"controls_pad", "controls_keys":
+			var pic := ControlsPicture.yours(text, pad)
+			if pic:
+				_how.add_child(pic)
+			else:
+				_list_controls(pad)
 		"controls_touch": _how.add_child(TouchPicture.new(text.touch_picture, touch.set_up, false, text.touch))
 		"controls_simple": _how.add_child(TouchPicture.new(text.simple_picture, touch.set_up, true, text.touch))
 	var sides := HBoxContainer.new()
@@ -251,7 +255,7 @@ func show_controls(pad: bool) -> void:
 		for line: Array in group[2]:
 			for j in 2:
 				var l := Label.new()
-				l.text = line[j]
+				l.text = Controls.filled(line[j], pad) if j == 0 else line[j]
 				l.add_theme_font_size_override("font_size", 18)
 				l.add_theme_color_override("font_color", Style.PAPER if j == 0 else Style.DIM)
 				l.custom_minimum_size.x = 176 if j == 0 else 226
@@ -271,6 +275,7 @@ func show_controls(pad: bool) -> void:
 	key.add_theme_font_size_override("font_size", 18)
 	key.add_theme_color_override("font_color", Style.HOT)
 	last.add_child(key)
+	key.visible = not _how.find_children("*", "ControlsPicture", true, false).is_empty()      # nothing is orange in the list
 
 
 func show_choices(golf: bool, who: String, _changed: bool) -> void:
@@ -319,6 +324,34 @@ func over() -> bool:
 	return _end.visible
 
 
+## Your own keys, when they're too far apart to draw: a list.
+func _list_controls(pad: bool) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 4)
+	_how.add_child(grid)
+	for line: Array in ControlsPicture.list(text, pad):
+		for j in 2:
+			var l := Label.new()
+			l.text = line[j]
+			l.add_theme_font_size_override("font_size", 18)
+			l.add_theme_color_override("font_color", Style.PAPER if j == 0 else Style.DIM)
+			l.custom_minimum_size.x = 156 if j == 0 else 250
+			grid.add_child(l)
+
+
+## The line at the bottom in practice, without the keys you use for something else.
+func _still_works(line: String, pad: bool) -> String:
+	var codes := {"Back": JOY_BUTTON_BACK, "D-pad Up": JOY_BUTTON_DPAD_UP} if pad else {"R": KEY_R, "T": KEY_T, "G": KEY_G, "H": KEY_H}
+	var out := PackedStringArray()
+	for part in line.split("     "):
+		var key := part.get_slice(":", 0)
+		if not codes.has(key) or not Controls.busy(codes[key], pad):
+			out.append(part)
+	return "     ".join(out)
+
+
 func toggle_pause() -> void:
 	if not _end.visible:
 		set_pause(not pause.visible)
@@ -332,6 +365,8 @@ func say_paused(why: String) -> void:
 
 ## who: whoever else did it, online.
 func set_pause(on: bool, who := "") -> void:
+	if on:
+		show_controls(main.pad_last)                # for whatever it was paused with, also when that isn't what they play with
 	pause.visible = on
 	get_tree().paused = on
 	if main.phone:
@@ -346,6 +381,13 @@ func set_pause(on: bool, who := "") -> void:
 		(pause.get_meta("first") as Button).grab_focus()
 		if main.lab.on != "":
 			main.lab.open()
+
+
+## Paused, and somebody presses something on the other one: its picture. Not for a click, or the buttons would move away from under it.
+func _input(e: InputEvent) -> void:
+	if pause.visible and get_tree().paused and e.is_pressed() and (e is InputEventKey or e is InputEventJoypadButton):
+		main.pad_last = e is InputEventJoypadButton
+		show_controls(main.pad_last)
 
 
 ## While it's paused only this part of the game is awake.
@@ -743,7 +785,8 @@ func update(_from: Node3D, dt: float) -> void:
 		_score.text = (text.score as String).format({"goals": sim.goals, "shots": sim.shots})
 		_shot.text = (text.shot_speed as String).format({"kmh": roundi(sim.last_shot_kmh)}) if sim.last_shot_kmh > 0.0 else ""
 	var pad: bool = main.controls.using_pad
-	_hint.text = text.hint_pad if pad else text.hint_keys
+	if practice:
+		_hint.text = _still_works(text.hint_pad if pad else text.hint_keys, pad)
 	_hint.visible = practice and not touch.on
 	_lab_line.text = main.lab.showing.capitalize()
 	_skip.visible = main.replay_on() and Filming.filming() == "" and not main.film.on_phone() and not main.scene and not main.menu.visible and not pause.visible
@@ -976,9 +1019,9 @@ class Lines extends Control:
 				for job in 5:
 					hurt = hurt or g.hurt[team][k * 5 + job] > 0.0 and not g.gone(team, k * 5 + job)
 				_rows.append({"name": (words.line as String).format({"n": k + 1}), "legs": legs, "on": g.line[team] == k, "hurt": hurt})
-		_key = words.line_pad if pad else words.line_key
+		_key = Controls.name_of("change", pad).to_upper()
 		_how = "" if touch else (words.defence_row as String).format({"how": (words.defences["house" if g.shorthanded(sim, team) else g.defence(team)] as String).to_upper()})
-		_how_key = words.defence_pad if pad else words.defence_key
+		_how_key = Controls.name_of("tactic", pad).to_upper()
 		queue_redraw()
 
 	func tall() -> float:
