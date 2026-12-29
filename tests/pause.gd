@@ -11,6 +11,13 @@ func fits(what: String) -> void:
 		if (c is Label or c is Button) and c.is_visible_in_tree():
 			n += 1
 			if not page.encloses(c.get_global_rect()): fails += 1; print("FAIL  %s: off the screen: %s" % [what, c.text])
+	for pic: Node in main.hud.pause.find_children("*", "ControlsPicture", true, false):
+		n += pic.boxes.size()
+		for k in pic.boxes.size():                                # its words are on the page, and none over another
+			var r: Rect2 = pic.boxes[k]
+			if not page.encloses(Rect2(pic.global_position + r.position, r.size)) or not Rect2(Vector2.ZERO, pic.size).encloses(r): fails += 1; print("FAIL  %s: a word is off the picture: %s" % [what, r])
+			for j in k:
+				if r.grow(-1).intersects(pic.boxes[j]): fails += 1; print("FAIL  %s: words over each other: %s %s" % [what, r, pic.boxes[j]])
 	if n < 20: fails += 1; print("FAIL  %s: only %d things on the page" % [what, n])
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw; root.get_texture().get_image().save_png("res://shots/pause_%s.png" % what)
@@ -32,6 +39,12 @@ func _go() -> void:
 		for pad: bool in [false, true]:
 			main.controls.using_pad = pad; main.hud.show_controls(pad)
 			main.hud.toggle_pause(); await fits("%s_%s" % [mode, "pad" if pad else "keys"]); main.hud.toggle_pause()
+	main.start_game()
+	for k in 20: await physics_frame
+	for easy: bool in [false, true]:                                    # a phone's
+		main.opt.easy = easy; main.hud.touch.on = true; main.controls.using_pad = false; main.pad_last = false; main.hud.show_controls(false)
+		main.hud.toggle_pause(); await fits("phone_%s" % ("simple" if easy else "all")); main.hud.toggle_pause()
+	main.opt.easy = false; main.hud.touch.on = false
 	# a shot, pass or flip that was being held when the game stopped doesn't go by itself afterwards
 	main.controls.using_pad = false
 	for held: Array in [[MOUSE_BUTTON_LEFT, 0], [MOUSE_BUTTON_RIGHT, 0], [0, KEY_SPACE]]:

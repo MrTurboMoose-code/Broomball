@@ -24,100 +24,93 @@
   "fullscreen": "Toggle Full Screen",
   "paused": "Paused",
   "friend_paused": "{who} paused",
+  "_pad_picture": "The pictures on the pause screen: gamepad, keyboard, phone, phone with Simple Controls. Each button: [which way the stick goes: u d l r, what it does, with = needs the ball, without = when you don't have it, empty = always]",
+  "pad_picture": [
+    ["lt", [["", "Shield Ball", "with"], ["", "+ X  Hand Pass", "with"]]],
+    ["lb", [["", "Sprint", ""]]],
+    ["ls", [["", "Move / Aim", ""], ["", "Click: Force Switch", "without"]]],
+    ["down", [["", "Defensive Style", ""]]],
+    ["back", [["", "Pull / Return Goalie", ""]]],
+    ["start", [["", "Pause", ""]]],
+    ["rt", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
+    ["rb", [["", "Scoop", "with"], ["", "Poke Check", "without"]]],
+    ["y", [["", "Line Change", ""]]],
+    ["b", [["", "Dive", "without"]]],
+    ["a", [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]]],
+    ["rs", [["u", "Wrist Shot", "with"], ["du", "Power Shot", "with"], ["lr", "Forehand / Backhand", "with"], ["u", "Hit", "without"]]]
+  ],
+  "keys_picture": [
+    ["ESC", [["", "Pause", ""]]],
+    ["Q", [["", "Forehand / Backhand", "with"]]],
+    ["W", [["", "Move", ""]]],
+    ["E", [["", "Kick Pass", "with"], ["", "Jump / Knock Down", "without"]]],
+    ["SHIFT", [["", "Sprint", ""]]],
+    ["CTRL", [["", "Shield Ball", "with"]]],
+    ["F", [["", "Dive", "without"]]],
+    ["G", [["", "Pull / Return Goalie", ""]]],
+    ["L", [["", "Line Change", ""]]],
+    ["X", [["", "Force Switch", "without"]]],
+    ["C", [["", "Hold: Hand Pass", "with"]]],
+    ["V", [["", "Defensive Style", ""]]],
+    ["SPACE", [["", "Scoop", "with"], ["", "Poke Check / Deflect", "without"]]],
+    ["left", [["", "Wrist Shot", "with"], ["", "Hold: Power Shot", "with"], ["", "Hit / Shoot Loose Ball", "without"]]],
+    ["right", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
+    ["mouse", [["", "Aim", ""]]]
+  ],
+  "touch_picture": [
+    ["change", [["", "Line Change", ""]]],
+    ["defence", [["", "Defensive Style", ""]]],
+    ["pause", [["", "Pause", ""]]],
+    ["stick", [["", "Move / Aim", ""], ["", "Past Ring: Sprint", ""]]],
+    ["shoot", [["", "Wrist Shot", "with"], ["", "Hold: Power Shot", "with"], ["", "Slide: Aim Shot", "with"], ["", "Hit", "without"]]],
+    ["pass", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
+    ["flip", [["", "Scoop", "with"], ["", "Poke Check", "without"]]],
+    ["kick", [["", "Kick Pass", "with"], ["", "Hold: Hand Pass", "with"], ["", "Jump / Knock Down", "without"]]],
+    ["low", [["", "Shield Ball", "with"], ["", "Dive", "without"]]],
+    ["side", [["", "Forehand / Backhand", "with"], ["", "Switch Player", "without"]]]
+  ],
+  "simple_picture": [
+    ["change", [["", "Line Change", ""]]],
+    ["defence", [["", "Defensive Style", ""]]],
+    ["pause", [["", "Pause", ""]]],
+    ["stick", [["", "Move / Aim", ""], ["", "Past Ring: Sprint", ""]]],
+    ["shoot", [["", "Wrist Shot", "with"], ["", "Hold: Power Shot", "with"], ["", "Slide: Aim Shot", "with"], ["", "Hit", "without"]]],
+    ["pass", [["", "Pass", "with"], ["", "Switch Player", "without"]]],
+    ["flip", [["", "Scoop", "with"], ["", "Dive", "without"]]]
+  ],
+  "without_ball": "Orange: Without the Ball",
   "controls_pad": [
-    ["MOVEMENT", [
-      ["Left stick", "Move / Aim"],
-      ["LB", "Sprint"],
-      ["Move off the boards", "Push Off"]]],
-    ["OFFENCE", [
-      ["Right stick forward", "Wrist Shot"],
-      ["Right stick back, forward", "Power Shot"],
-      ["Right stick left, right", "Forehand / Backhand"],
-      ["RT", "Pass"],
-      ["RB", "Scoop"],
-      ["A", "Kick Pass"],
-      ["LT", "Shield Ball"],
-      ["LT and X", "Hand Pass"]]],
-    ["DEFENCE", [
-      ["Right stick forward", "Hit"],
-      ["RT", "Switch Player"],
-      ["Click left stick", "Force Switch"],
-      ["RB", "Poke Check"],
-      ["A", "Jump / Knock Down"],
-      ["B", "Dive"]]],
-    ["BENCH", [
-      ["Y", "Line Change"],
-      ["Pad down", "Defensive Style"],
-      ["Back", "Pull / Return Goalie"]]],
-    ["FACE-OFF", [
+    ["FACE-OFF", 0, [
       ["RT", "Win Draw (time the drop)"],
       ["Left stick", "Draw Direction"]]],
-    ["FIGHTING", [
+    ["FIGHTING", 1, [
       ["Any shot or pass", "Punch"],
       ["Stick down / B", "Duck"],
       ["Stick left / right", "Dodge"]]]
   ],
   "controls_touch": [
-    ["MOVEMENT", [
-      ["Left thumb", "Move / Aim"],
-      ["Past the ring", "Sprint"],
-      ["Move off the boards", "Push Off"]]],
-    ["OFFENCE", [
-      ["Tap Shoot", "Wrist Shot"],
-      ["Hold Shoot, let go", "Power Shot"],
-      ["Slide on Shoot", "Aim Shot"],
-      ["Pass", "Pass"],
-      ["Scoop", "Scoop"],
-      ["Tap Kick", "Kick Pass"],
-      ["Hold Kick, let go", "Hand Pass"],
-      ["Side", "Forehand / Backhand"],
-      ["Shield", "Shield Ball"]]],
-    ["DEFENCE", [
-      ["Hit", "Hit / Shoot Loose Ball"],
-      ["Switch", "Switch Player"],
-      ["Poke", "Poke Check / Deflect"],
-      ["Jump", "Jump / Knock Down"],
-      ["Dive", "Dive"]]],
-    ["BENCH", [
-      ["Tap your lines", "Line Change"],
-      ["Tap DEF", "Defensive Style"],
-      ["Pull Goalie", "Late Game, Trailing"]]],
-    ["FACE-OFF", [
+    ["FACE-OFF", 0, [
       ["Pass", "Win Draw (time the drop)"],
       ["Stick", "Draw Direction"]]],
-    ["FIGHTING", [
+    ["BENCH", 0, [
+      ["Pull Goalie", "Late Game, Trailing"]]],
+    ["FIGHTING", 1, [
       ["PUNCH", "Punch"],
       ["DUCK / stick down", "Duck"],
       ["DODGE / stick sideways", "Dodge"]]]
   ],
   "controls_simple": [
-    ["MOVEMENT", [
-      ["Left thumb", "Move / Aim"],
-      ["Past the ring", "Sprint"],
-      ["Move off the boards", "Push Off"]]],
-    ["OFFENCE", [
-      ["Tap Shoot", "Wrist Shot"],
-      ["Hold Shoot, let go", "Power Shot"],
-      ["Slide on Shoot", "Aim Shot"],
-      ["Pass", "Pass"],
-      ["Scoop", "Scoop"]]],
-    ["DEFENCE", [
-      ["Hit", "Hit / Shoot Loose Ball"],
-      ["Switch", "Switch Player"],
-      ["Dive", "Dive"]]],
-    ["AUTOMATIC", [
+    ["AUTOMATIC", 0, [
       ["High balls", "Jump / Knock Down"],
       ["Defending", "Poke Check, Switch Player"],
       ["With the ball", "Forehand, Backhand, Shield"],
       ["All buttons", "Turn Off Simple Controls"]]],
-    ["BENCH", [
-      ["Tap your lines", "Line Change"],
-      ["Tap DEF", "Defensive Style"],
+    ["BENCH", 0, [
       ["Pull Goalie", "Late Game, Trailing"]]],
-    ["FACE-OFF", [
+    ["FACE-OFF", 1, [
       ["Pass", "Win Draw (time the drop)"],
       ["Stick", "Draw Direction"]]],
-    ["FIGHTING", [
+    ["FIGHTING", 1, [
       ["PUNCH", "Punch"],
       ["DUCK / stick down", "Duck"],
       ["DODGE / stick sideways", "Dodge"]]]
@@ -133,35 +126,10 @@
     "high": "HIGH BALL"
   },
   "controls_keys": [
-    ["MOVEMENT", [
-      ["W A S D", "Move"],
-      ["Mouse", "Aim"],
-      ["Shift", "Sprint"],
-      ["Move off the boards", "Push Off"]]],
-    ["OFFENCE", [
-      ["Left click", "Wrist Shot"],
-      ["Hold left click", "Power Shot"],
-      ["Right click", "Pass"],
-      ["Space", "Scoop"],
-      ["E", "Kick Pass"],
-      ["Q", "Forehand / Backhand"],
-      ["Ctrl", "Shield Ball"],
-      ["Hold C, let go", "Hand Pass"]]],
-    ["DEFENCE", [
-      ["Left click", "Hit / Shoot Loose Ball"],
-      ["Right click", "Switch Player"],
-      ["X", "Force Switch"],
-      ["Space", "Poke Check / Deflect"],
-      ["E", "Jump / Knock Down"],
-      ["F", "Dive"]]],
-    ["BENCH", [
-      ["L", "Line Change"],
-      ["V", "Defensive Style"],
-      ["G", "Pull / Return Goalie"]]],
-    ["FACE-OFF", [
+    ["FACE-OFF", 0, [
       ["Right click", "Win Draw (time the drop)"],
       ["W A S D", "Draw Direction"]]],
-    ["FIGHTING", [
+    ["FIGHTING", 1, [
       ["Any shot or pass", "Punch"],
       ["S / F", "Duck"],
       ["A / D", "Dodge"]]]
@@ -305,6 +273,7 @@
   "you_win": "YOU WIN!",
   "you_lose": "YOU LOSE",
   "one_wins": "PLAYER {n} WINS!",
+  "side_wins": "TEAM {n} WINS!",
   "pad_gone": "Gamepad Disconnected",
   "tied": "TIE GAME",
   "menu": {
@@ -314,10 +283,10 @@
     "online": "Online Multiplayer",
     "paste": "Paste",
     "couch": "Local Multiplayer",
-    "one_team": "P1 Team",
-    "two_team": "P2 Team",
-    "one_with": "P1 Controls",
-    "two_with": "P2 Controls",
+    "one_team": "Team 1",
+    "two_team": "Team 2",
+    "player_off": "Off",
+    "pads_found": "Gamepads Connected: {n}",
     "keys": "Keyboard & Mouse",
     "pad": "Gamepad {n}",
     "need_pad": "Connect a gamepad to play",

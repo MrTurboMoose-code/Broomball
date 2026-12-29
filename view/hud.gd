@@ -82,9 +82,10 @@ func _ready() -> void:
 	add_child(_lines)
 	_lines.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_lines.position += Vector2(34, -108)
-	_plate2 = Plate.new()                       # two people on this PC: the second one's, over the little map
-	add_child(_plate2)
-	_plate2.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	for k in 3:                                 # more people on this PC: theirs are over the lines, and over the little map
+		var plate := Plate.new()
+		add_child(plate)
+		_plates.append(plate)
 	_lines2 = Lines.new()
 	add_child(_lines2)
 	_lines2.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -175,7 +176,7 @@ func _build_pause() -> void:
 	_shooter_bt = _pause_button("", func() -> void: shooter_pressed.emit(), who)
 	_lab_bt = _pause_button("", func() -> void: main.lab.open(), col)
 	_how = VBoxContainer.new()
-	_how.add_theme_constant_override("separation", 18)
+	_how.add_theme_constant_override("separation", 12)
 	row.add_child(_how)
 	pause.set_meta("first", buttons.get_child(0))
 	pause.visible = false
@@ -220,6 +221,11 @@ func show_controls(pad: bool) -> void:
 	for c in _how.get_children():
 		_how.remove_child(c)
 		c.queue_free()
+	match which:                                     # a picture with the buttons on it (from playtest's testers), and under it what a picture can't show
+		"controls_pad": _how.add_child(PadPicture.new(text.pad_picture))
+		"controls_keys": _how.add_child(KeysPicture.new(text.keys_picture))
+		"controls_touch": _how.add_child(TouchPicture.new(text.touch_picture, touch.set_up, false, text.touch))
+		"controls_simple": _how.add_child(TouchPicture.new(text.simple_picture, touch.set_up, true, text.touch))
 	var sides := HBoxContainer.new()
 	sides.add_theme_constant_override("separation", 44)
 	_how.add_child(sides)
@@ -230,7 +236,7 @@ func show_controls(pad: bool) -> void:
 		sides.add_child(side[k])
 	for k in (text[which] as Array).size():
 		var group: Array = text[which][k]
-		var into := side[0 if k < 2 else 1]
+		var into := side[group[1]]
 		var head := Label.new()
 		head.text = group[0]
 		head.add_theme_font_override("font", Style.font("bold"))
@@ -242,7 +248,7 @@ func show_controls(pad: bool) -> void:
 		grid.add_theme_constant_override("h_separation", 18)
 		grid.add_theme_constant_override("v_separation", 4)
 		into.add_child(grid)
-		for line: Array in group[1]:
+		for line: Array in group[2]:
 			for j in 2:
 				var l := Label.new()
 				l.text = line[j]
@@ -253,10 +259,18 @@ func show_controls(pad: bool) -> void:
 		var gap := Control.new()
 		gap.custom_minimum_size.y = 8
 		into.add_child(gap)
+	var last := HBoxContainer.new()
+	last.add_theme_constant_override("separation", 44)
+	_how.add_child(last)
 	var tip := Label.new()
 	tip.text = text.aim_tip
 	tip.add_theme_font_size_override("font_size", 18)
-	_how.add_child(tip)
+	last.add_child(tip)
+	var key := Label.new()
+	key.text = text.without_ball
+	key.add_theme_font_size_override("font_size", 18)
+	key.add_theme_color_override("font_color", Style.HOT)
+	last.add_child(key)
 
 
 func show_choices(golf: bool, who: String, _changed: bool) -> void:
@@ -288,7 +302,7 @@ func _knock(e: InputEvent) -> void:
 func _show_lab() -> void:
 	_lab_bt.text = main.lab.set_up.open
 	_lab_bt.visible = main.lab.on != "" or main.mode == "practice" and main.opt.lab
-var _plate2: Plate
+var _plates: Array[Plate] = []           # the others' on this PC
 var _lines2: Lines
 var _edges: Edges
 var _tags: Tags
@@ -641,7 +655,7 @@ func game_over(sim: Sim, my_team: int, carries_on := "") -> void:
 	_goals_bt.visible = not main.best.listed().is_empty()
 	_end_title.text = text.tied if g.won_by < 0 else (text.you_win if g.won_by == my_team else text.you_lose)
 	if g.won_by >= 0 and main.beside():
-		_end_title.text = (text.one_wins as String).format({"n": sim.human_team.find(g.won_by) + 1})
+		_end_title.text = (text.one_wins as String).format({"n": sim.human_team.find(g.won_by) + 1}) if sim.human_team.count(g.won_by) == 1 else (text.side_wins as String).format({"n": g.won_by + 1})
 	_end_text.text = "%s  %d  -  %d  %s" % [g.teams[0].name, g.result()[0], g.result()[1], g.teams[1].name]
 	if g.forfeit() >= 0:
 		_end_text.text += "      " + (text.forfeit as String).format({"team": g.teams[g.forfeit()].short})
@@ -708,14 +722,15 @@ func update(_from: Node3D, dt: float) -> void:
 	_map.visible = game and not (touch.on and main.lab.on != "")      # on a phone "again" sits there
 	_plate.visible = game
 	_lines.visible = game
-	var two: bool = game and main.second != null
-	_plate2.visible = two
+	var two: bool = game and not main.others.is_empty()
+	for k in _plates.size():
+		_plates[k].visible = game and k < main.others.size()
 	_edges.visible = two
 	_sign.visible = game and not touch.on
 	if _sign.visible:
 		_sign.show_draw(main)
 	_ring_side.show_fight(main)
-	_tags.visible = game and main.net != null and main.net.names.size() > 2
+	_tags.visible = game and (main.net != null and main.net.names.size() > 2 or main.others.size() > 1)
 	if _tags.visible:
 		_tags.show_names(main)
 	_lines2.visible = two and main.beside()
@@ -742,18 +757,45 @@ func update(_from: Node3D, dt: float) -> void:
 		_plate.show_player(sim, at, main.shirts(sim.m.teams[0], sim.m.teams[1]), text.creator)
 		_lines.show_lines(sim, main._my_team(), text, pad, touch.on)
 		_plate.mark = main.RING[0] if two else Color.TRANSPARENT
+		_plate.scale = Vector2.ONE
 		if two:
-			_plate2.mark = main.RING[1]
-			_plate2.show_player(sim, sim.ctrl1, main.shirts(sim.m.teams[0], sim.m.teams[1]), text.creator)
+			var apart: bool = main.beside()
+			if apart:
+				var their: int = 1 - sim.human_team[0]
+				_lines2.show_lines(sim, their, text, main.everyone()[sim.human_team.find(their)].using_pad)
 			var all := get_viewport().get_visible_rect().size
-			_plate2.position = Vector2(all.x - 20.0 - _plate2.wide(), all.y - 170.0)
-			_lines2.show_lines(sim, sim.human_team[1], text, main.second.using_pad)
+			var left := all.y - 108.0 - _lines.tall()                  # your side's go up from the lines, the others' from the little map
+			var right := all.y - 170.0
+			var small := 0.72 if main.others.size() > 1 else 1.0        # three or four people: smaller ones, or there's no ice left to see
+			_plate.scale = Vector2.ONE * small
+			right += 53.0 * (1.0 - small)
+			for k in main.others.size():
+				var plate := _plates[k]
+				plate.scale = Vector2.ONE * small
+				plate.mark = main.RING[k + 1]
+				plate.show_player(sim, sim.ctrl_of(k + 1), main.shirts(sim.m.teams[0], sim.m.teams[1]), text.creator)
+				if (sim.human_team[k + 1] == sim.human_team[0]) if apart else k % 2 == 1:
+					left -= 60.0 * small
+					plate.position = Vector2(28.0, left)
+				else:
+					plate.position = Vector2(all.x - 20.0 - plate.wide() * small, right)
+					if apart and right > all.y - 180.0:
+						right = all.y - 182.0 - _lines2.tall()
+					right -= 60.0 * small
 			_edges.show_edges(main)
 		_board.show_game(sim, text, main.net, main.shirts(sim.m.teams[0], sim.m.teams[1]), _under_score(sim, dt))
 		_map.show_game(main)
 	_tag_t -= dt
 	if panel.visible:
 		_fps.text = "%d frames a second" % Engine.get_frames_per_second()
+
+
+## What hangs over people, once more after the camera has moved, or it trails behind them.
+func over_heads() -> void:
+	if _tags.visible:
+		_tags.show_names(main)
+	if _edges.visible:
+		_edges.show_edges(main)
 
 
 ## A call on its way matters more than which line came on.
@@ -939,6 +981,9 @@ class Lines extends Control:
 		_how_key = words.defence_pad if pad else words.defence_key
 		queue_redraw()
 
+	func tall() -> float:
+		return (_rows.size() + (1 if _how != "" else 0)) * ROW + 3.0
+
 	func _draw() -> void:
 		var f := Style.font("bold")
 		if _how != "":
@@ -975,7 +1020,7 @@ class Edges extends Control:
 	func show_edges(main: Node3D) -> void:
 		_at.clear()
 		var cam: Camera3D = main.cam
-		for h in 2:
+		for h in main.sim.human_team.size():
 			var k: int = main.ctrl_of(h)
 			if k < 0 or main.sim.runners[k].out or main._replay >= 0.0:
 				continue
@@ -985,7 +1030,7 @@ class Edges extends Control:
 				p = Vector2(size.x - p.x, size.y + 200.0)
 			if not Rect2(Vector2.ZERO, size).grow(10.0).has_point(p):
 				var to := Vector2(clampf(p.x, IN, size.x - IN), clampf(p.y, IN + 60.0, size.y - (IN if p.x > 500.0 and p.x < size.x - 500.0 else 240.0)))
-				_at.append([to, (p - to).normalized(), main.RING[h]])
+				_at.append([to, (p - to).normalized(), main.ring_of(h)])
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1003,8 +1048,8 @@ class DrawSign extends Control:
 
 	func show_draw(main: Node3D) -> void:
 		_at.clear()
-		for h in (2 if main.second else 1):
-			var k: int = main.ctrl_of(h) if main.second else main.my_ctrl()
+		for h in 1 + main.others.size():
+			var k: int = main.ctrl_of(h) if main.others else main.my_ctrl()
 			var how: String = main.draw_state(k)
 			if main.fights(k) and main.sim.m.fight.ko < 0 and main.sim.m.fight.t < 4.0 and not (main.controls as Controls).by_touch():      # any button: that's a punch
 				how = "wait" if not main.sim.m.fight.ready(main.sim.m.r) or fmod(main.sim.m.fight.t, 0.4) < 0.2 else "now"
@@ -1012,7 +1057,7 @@ class DrawSign extends Control:
 				continue
 			var feet: Vector3 = main.actors[k].fig.global_position
 			if not main.cam.is_position_behind(feet):
-				_at.append([main.cam.unproject_position(feet) + Vector2(-150, -30), how, (main.second if h == 1 else main.controls).using_pad])
+				_at.append([main.cam.unproject_position(feet) + Vector2(-150, -30), how, main.everyone()[h].using_pad])
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1082,7 +1127,7 @@ class FightBars extends Control:
 			draw_string(f, c + Vector2(-100, -24), d[3], HORIZONTAL_ALIGNMENT_CENTER, 200, px, Color.WHITE)
 
 
-# ---------------------------------------------------------------- three or more online: who's who, over everybody's head but yours
+# ---------------------------------------------------------------- three or more people: who's who. Online over everybody's head but yours, on one PC over everybody's
 class Tags extends Control:
 	var _at: Array = []
 
@@ -1090,13 +1135,14 @@ class Tags extends Control:
 		_at.clear()
 		var cam: Camera3D = main.cam
 		if main.sim.m.phase in [Match.Ph.DRAW, Match.Ph.PLAY, Match.Ph.STOP] and main._replay < 0.0:
-			for h: int in main.net.names.size():
+			var here: bool = main.net == null
+			for h: int in (main.sim.human_team.size() if here else main.net.names.size()):
 				var k: int = main.ctrl_of(h)
-				if h == main.me or k < 0 or main.sim.runners[k].out:
+				if h == main.me and not here or k < 0 or main.sim.runners[k].out:
 					continue
 				var at: Vector3 = main.actors[k].fig.global_position + Vector3(0, 2.05, 0)
 				if not cam.is_position_behind(at):
-					_at.append([cam.unproject_position(at), main.net.names[h]])
+					_at.append([cam.unproject_position(at), "P%d" % (h + 1) if here else main.net.names[h], Color(main.ring_of(h), 1.0) if here else Style.PAPER])
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1105,7 +1151,7 @@ class Tags extends Control:
 			var w := f.get_string_size(d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			var to: Vector2 = d[0] - Vector2(w * 0.5, 0)
 			draw_string_outline(f, to, d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 6, Color(Style.INK, 0.8))
-			draw_string(f, to, d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Style.PAPER)
+			draw_string(f, to, d[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, d[2])
 
 
 # ---------------------------------------------------------------- the little map
@@ -1140,7 +1186,7 @@ class MiniMap extends Control:
 			var at := _at(p.pos)
 			for h in main.sim.human_team.size():
 				if p.idx == main.ctrl_of(h):
-					draw_circle(at, 7.5, main.RING[0 if h == main.me else 1])
+					draw_circle(at, 7.5, main.ring_of(h))
 			draw_circle(at, 5.5, Color(0.05, 0.07, 0.12))
 			draw_circle(at, 4.3, looks[p.team][0])
 		draw_circle(_at(main.sim.ball2()), 3.6, main.ball_dot)

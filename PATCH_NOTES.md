@@ -1,5 +1,13 @@
 # Patch notes
 
+## 0.44.0 (2026-12-28)
+- Local Multiplayer is for two to four people on one PC: up to four gamepads, or the keyboard and three gamepads.
+- Everybody picks their own team: 2 on 2, 3 on 1, or all together against the computer.
+- Gamepads show up as soon as you plug them in, and each player gets one. Press any button on a gamepad and its player lights up.
+- With three or four people, P1 to P4 stands over your player in your colour.
+- The pause screen shows the controls as a picture: an Xbox gamepad, the keyboard and mouse, or the phone, whichever you're using. Orange is what a button does without the ball.
+- Ball out of play or off the roof from your own team's touch in the attacking end: the face-off is outside the blue line now, not in that end.
+
 ## 0.43.2 (2026-12-28)
 - Local Multiplayer: with two gamepads plugged in, each player gets one. Player 1 used to start on the keyboard until you changed it.
 - Fixed: if both gamepads lost their connection for a moment, both players could end up on the same one.

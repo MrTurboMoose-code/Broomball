@@ -23,7 +23,7 @@ var land_ring: MeshInstance3D
 var draw_ring: MeshInstance3D                 # round the face-off dot: orange = wait, green = now, red = you went too early
 var _draw_dots: Array[MeshInstance3D] = []     # and from there to who gets it
 var aim_mark: MeshInstance3D
-var aim_mark2: MeshInstance3D           # the second person's
+var aim_marks: Array[MeshInstance3D] = []      # the others' on this PC
 var scripted2: Callable
 var broken: Broken
 var puffs: CPUParticles3D
@@ -52,13 +52,16 @@ var _for_cup := false
 var _sheet := []                        # what the game-over sheet needs, kept until the scene is over
 var mode := ""                          # demo (behind the menu), practice, game
 var me := 0                             # which person I am: 0, or 1 and up as a guest online
-var second: Controls                    # the other person on this PC, if there is one
+var others: Array[Controls] = []        # the other people on this PC: up to three (playtest, 0.44)
+var second: Controls:                   # the first of them, if there is one
+	get: return others[0] if others else null
+var scripted_all: Callable              # tests: plays for everybody here, asked with who and the game
 var pad_last := false                   # the last thing touched was a gamepad
 var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "couch_side": "against", "hand_a": "keys", "hand_b": "pad1", "name": "", "lab": false}
+var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false}
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -81,7 +84,7 @@ var _back := Vector3(-15.2, 10.6, 0)
 var _fov := 48.0
 var _up := 0.4
 var _goal_who := -1
-var _pass_to := [-1, -1]                # who'd get a pass right now, from each of the two people
+var _pass_to := [-1, -1, -1, -1]        # who'd get a pass right now, from each of the people here
 var _play_t := 9.0                      # how long since the ball dropped
 var _goal_at := 0
 var _goal_x := 27.0
@@ -235,7 +238,7 @@ func show_menu() -> void:
 	hud.close_all()
 	playing = ""
 	me = 0
-	second = null
+	others = []
 	controls.only = ""
 	_start_demo()
 	menu.open("home")
@@ -258,7 +261,7 @@ func start_practice() -> void:
 	lab.stop()
 	announcer.stop()
 	mode = "practice"
-	second = null
+	others = []
 	controls.only = ""
 	controls.side_on = false
 	_go_to("arena", "cold")
@@ -278,18 +281,24 @@ func start_game() -> void:
 		open_scene("start")
 
 
-## Two people on this PC, against each other or on one team.
+## Two to four people on this PC, split over the teams any way they like.
 func start_couch() -> void:
 	fix_hands()
-	var together: bool = opt.couch_side == "together"
 	var r := _my_rules()
 	r.stay = -1
 	r.contact = contact_now()
 	r.league = opt.league
-	var other := Controls.new()
-	_give_hand(controls, opt.hand_a)
-	_give_hand(other, opt.hand_b)
-	begin(r, side(opt.team, true), side(opt.foe, false), [0, 0] if together else [0, 1], opt.skill, randi() % 1000000, other)
+	var more: Array[Controls] = []
+	var on: Array[int] = []
+	for k in HANDS.size():
+		if opt[HANDS[k]] == "off":
+			continue
+		var c := controls if k == 0 else Controls.new()
+		_give_hand(c, opt[HANDS[k]])
+		if k > 0:
+			more.append(c)
+		on.append(clampi(opt[SIDES[k]], 0, 1))
+	begin(r, side(opt.team, true), side(opt.foe, false), on, opt.skill, randi() % 1000000, more)
 	if scenes_on():
 		open_scene("start")
 
@@ -298,38 +307,93 @@ func pads() -> Array[int]:
 	return fake_pads if not fake_pads.is_empty() else Input.get_connected_joypads()
 
 
-## What each of the two can play with: the keyboard, or one of the gamepads that are plugged in.
+const HANDS := ["hand_a", "hand_b", "hand_c", "hand_d"]      # what each of the four plays with: keys, pad1 and up, or off
+const SIDES := ["side_a", "side_b", "side_c", "side_d"]      # and for which team
+
+## What people here can play with: the keyboard, or one of the gamepads that are plugged in.
 func hands_here() -> Array[String]:
 	var all: Array[String] = ["keys"]
-	for k in mini(pads().size(), 4):
+	for k in mini(pads().size(), 8):
 		all.append("pad%d" % (k + 1))
 	return all
 
 
-## Never the same thing twice, and never one that isn't there. last: who chose last, and so keeps their choice.
-func fix_hands(last := "hand_a") -> void:
+## Is there room for this one? Always for the first; the others need something left to play with, and nobody comes before the one above.
+func can_join(k: int) -> bool:
+	return k < 1 or hands_here().size() > k and opt[HANDS[k - 1]] != "off"
+
+
+## Never the same thing twice, and never one that isn't there. The first two always play. last: who chose last, and so keeps their choice.
+func fix_hands(last := 0) -> void:
 	var here := hands_here()
-	var rest := "hand_b" if last == "hand_a" else "hand_a"
-	if opt[last] not in here:
-		opt[last] = here[0]
-	if opt[rest] not in here or opt[rest] == opt[last]:
-		for w in here:
-			if w != opt[last]:
-				opt[rest] = w
-				if w != "keys":                    # a gamepad before the keyboard
-					break
+	var used: Array[String] = []
+	var order: Array[int] = [last]
+	for k in HANDS.size():
+		if k != last:
+			order.append(k)
+	for k in order:
+		if opt[HANDS[k]] in here and opt[HANDS[k]] not in used:
+			used.append(opt[HANDS[k]])
+		else:
+			opt[HANDS[k]] = "off"
+	for k in 2:
+		if opt[HANDS[k]] != "off":
+			continue
+		for w: String in here.slice(1) + ["keys"]:                 # a gamepad before the keyboard
+			if w not in used:
+				opt[HANDS[k]] = w
+				used.append(w)
+				break
+		for from: int in ([3, 2] if last != 3 else [2, 3]):        # nothing left: from whoever doesn't have to play
+			if opt[HANDS[k]] == "off" and opt[HANDS[from]] != "off":
+				opt[HANDS[k]] = opt[HANDS[from]]
+				opt[HANDS[from]] = "off"
+	if opt.hand_c == "off" and opt.hand_d != "off":                # no gap: Player 4 becomes Player 3
+		opt.hand_c = opt.hand_d
+		opt.side_c = opt.side_d
+		opt.hand_d = "off"
 
 
-var _pads_were := 0                      # how many gamepads the page for two saw last time
+## Somebody picks what they play with. Whoever had it gets what they had.
+func pick_hand(k: int, what: String) -> void:
+	for o: String in HANDS:
+		if o != HANDS[k] and what != "off" and opt[o] == what:
+			opt[o] = opt[HANDS[k]]
+	opt[HANDS[k]] = what
+	_own_hands = true
+	fix_hands(k)
 
-## Two gamepads plugged in: one each, not the keyboard. Only when that's new, so whoever picks the keyboard after that keeps it.
+
+var _pads_were := 0                      # how many gamepads the page for local games saw last time
+var _own_hands := false                  # somebody picked for themselves since the game was started
+
+## A gamepad each as soon as there are two or more. Once somebody has picked for themselves, a new one only goes to a free place.
 func share_pads() -> void:
 	var n := pads().size()
-	if n != _pads_were and n >= 2 and "keys" in [opt.hand_a, opt.hand_b]:
-		opt.hand_a = "pad1"
-		opt.hand_b = "pad2"
+	if n > _pads_were and n >= 2:
+		if not _own_hands:
+			for k in HANDS.size():
+				opt[HANDS[k]] = "pad%d" % (k + 1) if k < n else "off"
+		else:
+			for g in range(_pads_were, n):
+				var w := "pad%d" % (g + 1)
+				var now := HANDS.map(func(o: String) -> String: return opt[o])
+				if w not in now and "off" in now:
+					opt[HANDS[now.find("off")]] = w
 	_pads_were = n
 	fix_hands()
+
+
+## Who on the page has this one? device: a gamepad's number, or -1 for the keyboard. -1 = nobody.
+func whose(device: int) -> int:
+	var at := pads().find(device)
+	if device >= 0 and at < 0:
+		return -1
+	var what := "keys" if device < 0 else "pad%d" % (at + 1)
+	for k in HANDS.size():
+		if opt[HANDS[k]] == what:
+			return k
+	return -1
 
 
 func _give_hand(c: Controls, what: String) -> void:
@@ -339,6 +403,13 @@ func _give_hand(c: Controls, what: String) -> void:
 		c.pad = pads()[int(what.trim_prefix("pad")) - 1]
 
 
+## Everybody playing on this PC, in order.
+func everyone() -> Array[Controls]:
+	var all: Array[Controls] = [controls]
+	all.append_array(others)
+	return all
+
+
 ## A gamepad was plugged in or pulled out.
 func _pads_changed(which: int, here: bool) -> void:
 	if menu.visible:
@@ -346,23 +417,24 @@ func _pads_changed(which: int, here: bool) -> void:
 		return
 	if mode != "game":
 		return
-	for c: Controls in [controls, second]:
-		if c == null or not c.using_pad:
-			continue
-		var other := second if c == controls else controls
-		if here and c.pad not in pads():             # it came back under another number, unless that's the other person's
-			if other == null or not other.using_pad or other.pad != which:
+	var all := everyone().filter(func(c: Controls) -> bool: return c.using_pad)
+	if here:                                             # it came back under another number, unless that one is somebody's
+		if all.any(func(c: Controls) -> bool: return c.pad == which):
+			return
+		for c: Controls in all:
+			if c.pad not in pads():
 				c.pad = which
-		elif not here and c.pad == which and not hud.over():
-			if not hud.pause.visible:
-				pause_game()
-			if hud.pause.visible:
-				hud.say_paused(text.pad_gone)
+				return
+	elif not hud.over() and all.any(func(c: Controls) -> bool: return c.pad == which):
+		if not hud.pause.visible:
+			pause_game()
+		if hud.pause.visible:
+			hud.say_paused(text.pad_gone)
 
 
-## Two people here against each other: the camera is beside the rink, the same for both.
+## People here against each other: the camera is beside the rink, the same for everybody.
 func beside() -> bool:
-	return second != null and sim.human_team.size() > 1 and sim.human_team[0] != sim.human_team[1]
+	return not others.is_empty() and 0 in sim.human_team and 1 in sim.human_team
 
 
 func _look_way() -> float:
@@ -412,7 +484,10 @@ func _hand_of(who: int) -> Controls:
 		return null
 	if who == my_ctrl():
 		return controls
-	return second if second and who == sim.ctrl1 else null
+	for k in others.size():
+		if who == ctrl_of(k + 1):
+			return others[k]
+	return null
 
 
 func _my_rules() -> Dictionary:
@@ -623,11 +698,11 @@ func _with_own(t: Dictionary, mine: bool, friends := []) -> Dictionary:
 
 
 ## Used by a quick game and by both sides of an online game.
-func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, skill: String, seed_value: int, other: Controls = null) -> void:
+func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, skill: String, seed_value: int, more: Array[Controls] = []) -> void:
 	lab.stop()
 	mode = "game"
-	second = other
-	if second == null:
+	others = more
+	if others.is_empty():
 		controls.only = ""
 	drop_presses()
 	if not _keep_night:
@@ -669,7 +744,7 @@ func _again() -> void:
 	elif hud.for_season != "":
 		show_menu()
 		menu.open(hud.for_season)
-	elif second:
+	elif others:
 		start_couch()
 	else:
 		start_game()
@@ -808,8 +883,10 @@ func _build_world() -> void:
 		dot.visible = false
 		_draw_dots.append(dot)
 	aim_mark = Shapes.add(self, Shapes.ball(0.06), Shapes.mat(Color(0.1, 0.8, 0.3, 0.8), 1.0, true))
-	aim_mark2 = Shapes.add(self, Shapes.ball(0.06), Shapes.mat(Color(0.25, 0.65, 1.0, 0.8), 1.0, true))
-	aim_mark2.visible = false
+	for k in range(1, RING.size()):
+		var mark := Shapes.add(self, Shapes.ball(0.06), Shapes.mat(Color(RING[k], 0.8), 1.0, true))
+		mark.visible = false
+		aim_marks.append(mark)
 	ball = Node3D.new()
 	add_child(ball)
 	var gear := (load("res://assets/models/gear.glb") as PackedScene).instantiate()
@@ -1044,9 +1121,8 @@ func pause_game() -> void:
 
 
 func drop_presses() -> void:
-	for c: Controls in [controls, second]:
-		if c:
-			c.forget()
+	for c in everyone():
+		c.forget()
 
 
 func _mouse_point(way: float) -> Vector3:
@@ -1074,9 +1150,11 @@ func my_input(dt: float) -> SimInput:
 
 ## Everyone who's playing on this PC, in order.
 func _hands(dt: float) -> Array:
+	if scripted_all.is_valid():
+		return range(1 + others.size()).map(func(h: int) -> SimInput: return scripted_all.call(h, sim))
 	var all := [my_input(dt)]
-	if second:
-		all.append(scripted2.call(sim) if scripted2.is_valid() else _presses(second, sim.ctrl1, sim.human_team[1], dt))
+	for k in others.size():
+		all.append(scripted2.call(sim) if k == 0 and scripted2.is_valid() else _presses(others[k], ctrl_of(k + 1), sim.human_team[k + 1], dt))
 	return all
 
 
@@ -1158,8 +1236,8 @@ func _physics_process(dt: float) -> void:
 		else:
 			sim.step(i)
 		_aim(i)
-		if second:
-			_aim(all[1], 1)
+		for k in others.size():
+			_aim(all[k + 1], k + 1)
 		if mode == "game":
 			for x: SimInput in all:
 				skip_ahead(x)
@@ -1186,8 +1264,8 @@ func skip_ahead(i: SimInput) -> void:
 
 func _aim(i: SimInput, h := -1) -> void:
 	var at := my_ctrl() if h < 0 else ctrl_of(h)
-	var mark := aim_mark2 if h == 1 else aim_mark
-	var k := 1 if h == 1 else 0
+	var k := maxi(h, 0)
+	var mark := aim_marks[k - 1] if k > 0 else aim_mark
 	mark.visible = false
 	_pass_to[k] = -1
 	if mode == "demo" or at < 0:
@@ -1483,9 +1561,8 @@ func _react(type: String, power: float, who: int) -> void:
 				_skip_party = false
 				_party_cut = false
 				_net_cut = false
-				for c: Controls in [controls, second]:
-					if c:
-						c.rumble(0.8, 0.8, 0.4)
+				for c in everyone():
+					c.rumble(0.8, 0.8, 0.4)
 		"big_save":                                      # (also for the best plays) the best one since the last whistle gets a replay
 			if mode == "game" and who >= 0:
 				best.note("save", who, power)
@@ -1765,6 +1842,7 @@ func _process(dt: float) -> void:
 		var l := sim.landing()
 		land_ring.position = Vector3(l.x, 0.014, l.y)
 	_camera(dt, false)
+	hud.over_heads()
 
 
 ## Who's standing next to whom, so brooms go past people and not through them.
@@ -1825,7 +1903,14 @@ func _show_ball(bp: Vector3) -> void:
 	ball_shadow.scale = Vector3.ONE * (1.0 + bp.y * 0.6)
 
 
-const RING: Array[Color] = [Color(1.0, 0.95, 0.25, 0.95), Color(0.25, 0.75, 1.0, 0.9)]
+const RING: Array[Color] = [Color(1.0, 0.95, 0.25, 0.95), Color(0.25, 0.75, 1.0, 0.9), Color(1.0, 0.35, 0.85, 0.95), Color(0.58, 0.32, 1.0, 0.95)]
+
+
+## The colour of somebody's ring. On one PC everybody has their own; online the others are all the same.
+func ring_of(h: int) -> Color:
+	return RING[mini(h, RING.size() - 1)] if others else RING[0 if h == me else 1]
+
+
 
 ## A ring under each person's player. Yours is bright, your friends' are blue.
 ## A face-off that's yours to take: "wait", "now", or "early" while you're locked out for going too soon. "" = none.
@@ -1842,11 +1927,13 @@ const DRAW_COLOURS := {"wait": Color(1.0, 0.5, 0.05, 0.85), "now": Color(0.15, 0
 func _draw_signs() -> void:
 	var at := my_ctrl()
 	var how := draw_state(at)
-	if how == "" and second:
-		at = ctrl_of(1)
-		how = draw_state(at)
+	var to: int = _pass_to[0]
+	for k in others.size():
+		if how == "":
+			at = ctrl_of(k + 1)
+			how = draw_state(at)
+			to = _pass_to[k + 1]
 	draw_ring.visible = how != ""
-	var to: int = _pass_to[0] if at == my_ctrl() else _pass_to[1]
 	for dot in _draw_dots:
 		dot.visible = how != "" and to >= 0
 	if how == "":
@@ -1876,11 +1963,11 @@ func _rings() -> void:
 			continue
 		var r := actors[at].ring
 		r.visible = true
-		var c := RING[0] if h == me else RING[1]
+		var c := ring_of(h)
 		if sim.runners[at].crease_early and sim.m.live():      # red: in the crease before the ball, so a goal wouldn't count
 			c = Color(0.95, 0.12, 0.08, 0.95)
 		(r.material_override as StandardMaterial3D).albedo_color = c
-		if (h == me or second) and at != _last_ctrl.get(h, -1):
+		if (h == me or others) and at != _last_ctrl.get(h, -1):
 			_last_ctrl[h] = at
 			r.scale = Vector3.ONE * 2.2                    # flash when your player changes
 		r.scale = r.scale.lerp(Vector3.ONE, 0.15)
@@ -1893,8 +1980,9 @@ var _fight_cam := 0.0
 func _camera(dt: float, snap: bool) -> void:
 	var b := sim.bpos
 	var at := my_ctrl()
-	if second and sim.ctrl1 >= 0 and (at < 0 or sim.runners[at].out):      # only the other one is on the ice
-		at = sim.ctrl1
+	for k in others.size():                                                # only somebody else here is on the ice
+		if (at < 0 or sim.runners[at].out) and ctrl_of(k + 1) >= 0:
+			at = ctrl_of(k + 1)
 	var want: Vector3
 	var back := Vector3(-12.6, 8.4, 0)
 	var fov := 48.0
@@ -1941,7 +2029,7 @@ func _camera(dt: float, snap: bool) -> void:
 			back = Vector3(-5.2, 4.0, 1.9 * flip)                      # over the shoulder, so your own player doesn't hide the ball
 			fov = 44.0
 			up = 0.7
-			if second:                                                 # room for the one on the wing
+			if others:                                                 # room for the one on the wing
 				back = Vector3(-9.0, 6.4, 0.0)
 				fov = 52.0
 				fit = true
@@ -1971,12 +2059,14 @@ func _camera(dt: float, snap: bool) -> void:
 			up = 1.0
 			zoom_quick = 3.0
 		elif beside():                                                 # two people against each other: from beside the rink, wide enough for both
-			var them := [Vector2(x, b.z), Vector2(px, p.y)]
-			if sim.ctrl1 >= 0:
-				them.append(sim.runners[sim.ctrl1].pos)
+			var them := _people_at()
+			var deep := b.z * 0.5
+			var close := b.z                                           # nobody right under the camera
+			for v in them:
+				deep += v.y * 0.5 / them.size()
+				close = maxf(close, v.y)
+			them.append(Vector2(x, b.z))
 			var draw: bool = sim.m.phase == Match.Ph.DRAW
-			var deep := b.z * 0.5 + (p.y + sim.runners[sim.ctrl1].pos.y if sim.ctrl1 >= 0 else p.y * 2.0) * 0.25
-			var close := maxf(b.z, maxf(p.y, sim.runners[sim.ctrl1].pos.y if sim.ctrl1 >= 0 else p.y))      # nobody right under the camera
 			var deep_at := clampf(maxf(deep * 0.6, close - 4.5), -4.0, 7.0) - 0.5
 			var mid := x                                               # as far from the left edge as from the right, the way it looks from there
 			for k in 5:
@@ -1995,20 +2085,29 @@ func _camera(dt: float, snap: bool) -> void:
 			fit = true
 		else:
 			var spread := Vector2(px - x, p.y - b.z).length()
-			if second and sim.ctrl1 >= 0:                              # two people on one team: whoever is further back stays in the picture, and so does the ball
-				var q := sim.runners[sim.ctrl1].pos
-				spread = maxf(maxf(spread, Vector2(q.x * flip - x, q.y - b.z).length()), p.distance_to(q) * 0.8) + 2.0
-				p = Vector2(minf(minf(px, q.x * flip), x) * flip, (p.y + q.y) * 0.5)
-				px = p.x * flip
+			var them := _people_at()
+			if others and them.size() > 1:                             # more people on one team: whoever is furthest back stays in the picture, and so does the ball
+				var least := x
+				var mid := 0.0
+				var gap := 0.0
+				for v in them:
+					spread = maxf(spread, Vector2(v.x * flip - x, v.y - b.z).length())
+					least = minf(least, v.x * flip)
+					mid += v.y / them.size()
+					for w in them:
+						gap = maxf(gap, v.distance_to(w))
+				spread = maxf(spread, gap * 0.8) + 2.0
+				p = Vector2(least * flip, mid)
+				px = least
 				fit = true
-			var zoom := clampf(0.92 + (spread - 6.0) * 0.022, 0.92, 1.4 if second else 1.2)
+			var zoom := clampf(0.92 + (spread - 6.0) * 0.022, 0.92, 1.4 if others else 1.2)
 			var close := clampf((x - 14.0) / 8.0, 0.0, 1.0)            # near their net: closer, so you can see where to shoot
 			var deep := _deep_view(x, b.z, dt)
 			zoom -= 0.14 * close * clampf(1.6 - spread / 9.0, 0.0, 1.0) * lerpf(1.0, float(DEEP.zoom), deep)
 			back = Vector3(-15.2, 10.6, 0) * zoom * {"close": 0.85, "normal": 1.0, "far": 1.2}[opt.camera]
 			var lead := clampf(sim.bvel.x * flip * 0.12, -1.5, 2.0)    # look where the ball's going
 			var ax := clampf(lerpf(px, x, 0.6) + 3.0 + lead, px - 9.0, px + 6.5)
-			want = Vector3(clampf(ax, -20.5, 23.0) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if second else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
+			want = Vector3(clampf(ax, -20.5, 23.0) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if others else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
 			if _play_t < 2.0:
 				zoom_quick = 2.6
 		want.x *= flip
@@ -2046,17 +2145,28 @@ func _deep_view(x: float, z: float, dt: float) -> float:
 	return smoothstep(0.0, 1.0, _deep)
 
 
-## Zoom out until both people here and the ball are in the picture, with a little room round them.
+const TOO_FAR := 14.0                    # three or four people here: this far from the ball the picture stops waiting for you, and an arrow shows where you are
+
+## Where everybody playing here is, for the camera.
+func _people_at() -> Array[Vector2]:
+	var all: Array[Vector2] = []
+	var ball_at := sim.ball2()
+	for h in sim.human_team.size():
+		var k := ctrl_of(h)
+		if k >= 0 and not sim.runners[k].out:
+			var at := sim.runners[k].pos + actors[k].off
+			all.append(at if others.size() < 2 else ball_at + (at - ball_at).limit_length(TOO_FAR))
+	return all
+
+
+## Zoom out until the people here and the ball are in the picture, with a little room round them.
 func _wide_enough(eye: Vector3, to: Vector3, least: float) -> float:
 	var see := Transform3D(Basis.looking_at(to - eye), eye).affine_inverse()
 	var s := get_viewport().get_visible_rect().size
 	var need := tan(deg_to_rad(least) * 0.5)
 	var them: Array[Vector3] = [Vector3(sim.bpos.x, 0, sim.bpos.z)]
-	for h in 2:
-		var k := ctrl_of(h)
-		if k >= 0 and not sim.runners[k].out:
-			var at := sim.runners[k].pos + actors[k].off
-			them.append_array([Vector3(at.x, 0, at.y), Vector3(at.x, 1.8, at.y)])
+	for at in _people_at():
+		them.append_array([Vector3(at.x, 0, at.y), Vector3(at.x, 1.8, at.y)])
 	for v in them:
 		var q := see * v
 		if q.z < -1.0:
@@ -2296,7 +2406,8 @@ func _show_replay(dt: float) -> void:
 	loose.put(f.get("o", []), nx.get("o", []), a)
 	land_ring.visible = false
 	aim_mark.visible = false
-	aim_mark2.visible = false
+	for mark in aim_marks:
+		mark.visible = false
 	var s := signf(_goal_x)
 	var eye := Vector3.ZERO
 	var to := Vector3(bp.x, clampf(bp.y, 0.3, 1.5), bp.z)
@@ -2571,7 +2682,7 @@ func watch_kept(nm: String, angle := 0) -> void:
 		return
 	menu.close()
 	mode = "kept"
-	second = null
+	others = []
 	var r := _my_rules()
 	r.place = d.get("place", "arena") if rules.places.has(d.get("place", "arena")) else "arena"
 	r.rink = d.get("rink", "cold") if rules.rinks.has(d.get("rink", "cold")) else "cold"
@@ -2641,6 +2752,8 @@ func _load_options() -> void:
 		opt.quality = start
 	opt.fair = true
 	opt.bright = clampi(opt.bright, 60, 150)
+	for k: String in SIDES:
+		opt[k] = clampi(opt[k], 0, 1)
 	if not opt.announcer in ["all", "big", "off"]: opt.announcer = "all"
 	if not Figure.looks().balls.has(opt.ball): opt.ball = "orange"
 	if not opt.league in Teams.KINDS: opt.league = "men"

@@ -1315,6 +1315,15 @@ func _nearest_spot(at: Vector2) -> Vector2:
 	return best
 
 
+## The ball left the ice, or hit the roof: the nearest dot. But whoever put it out there gets nothing for it: out of their attacking end the face-off
+## is outside the blue line (playtest; Art. 61 a and 69 a). Off the goal frame it counts as the goalie's (69 b). Not for a ball lying on the net: that stays in that end (D232).
+func _out_spot(w: Sim, faulty := true) -> Vector2:
+	var at := _nearest_spot(Vector2(clampf(w.bpos.x, -21.0, 21.0), w.bpos.z))
+	if faulty and w.last_team >= 0 and w.off_frame == 0 and at.x * att[w.last_team] > NEUTRAL_X + 0.1:
+		at.x = NEUTRAL_X * att[w.last_team]
+	return at
+
+
 func _whistle(w: Sim, reason: String, at: Vector2, by: Runner = null) -> void:
 	if phase != Ph.PLAY or quiet:
 		return
@@ -1386,7 +1395,7 @@ func hard_hit(w: Sim, speed: float) -> void:
 ## The simulation asks to stop play (ball over the glass). False = ignore it.
 func on_stop(w: Sim, reason: String) -> bool:
 	if phase == Ph.PLAY:
-		_whistle(w, reason, _nearest_spot(Vector2(clampf(w.bpos.x, -21.0, 21.0), w.bpos.z)))
+		_whistle(w, reason, _out_spot(w, reason in ["out", "roof"]))
 	return false
 
 

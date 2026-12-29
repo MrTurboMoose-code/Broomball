@@ -46,6 +46,7 @@ var last_touch := ""
 var last_by := -1
 var tip_try := -1                      # who has already had a go at tipping this shot
 var last_team := -1
+var off_frame := 0                      # it came off a post or the bar, and nobody has touched it since
 var last_of := [[-1, -1], [-1, -1]]    # the last on each team to touch it: [place on the ice, who]. Only for who gets the goal
 var touches := 0
 var last_shot_kmh := 0.0
@@ -217,6 +218,7 @@ func touch(p: Runner, how: String) -> void:
 	if m:
 		m.on_touch(self, p, how)
 	last_touch = how
+	off_frame = 0
 	loose_t = n("take_wait")
 	last_by = p.idx
 	last_team = p.team
@@ -228,6 +230,7 @@ func goalie_touch(g: Goalie) -> void:
 	pass_for = -1
 	rim = false
 	last_touch = "goalie"
+	off_frame = 0
 	last_by = -1
 	last_team = g.team
 	touches += 1
@@ -591,6 +594,7 @@ func _ball_net(prev: Vector3, s: float, r: float) -> void:
 			var vn := bvel.dot(wn)
 			if vn < 0.0:
 				bvel -= wn * vn * 1.6
+				off_frame = 1
 				if vn < -2.0:
 					say("post", clampf(-vn / 20.0, 0.1, 1.0))
 			return

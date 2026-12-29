@@ -39,7 +39,7 @@ for t in hats slam keeper saves season_pics cloth party pause hurt climb; do slo
 k=0; for t in "door.gd" "door.gd --scenes who=1" "jitter.gd ball every=200 seed=2 mood=hard" "jitter.gd seed=4"; do k=$((k+1)); set -- $t; slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$1 -- --no-settings "${@:2}" > "$O/still_$k" 2>&1 & pids+=($!); names+=("$t"); done
 for t in "" --phone "--phone --button"; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/draw_keys.gd -- --no-settings $t > "$O/draw_keys$t" 2>&1 & pids+=($!); names+=("draw_keys$t"); done
 k=0; for t in "how=mash mouse" "how=mash skill=easy" "how=timed mouse" "how=timed skill=easy" "how=timed skill=hard" "how=none mouse" "how=early" "how=late" "how=shoot"; do k=$((k+1)); slot; timeout 75 "$G" --headless --path . -s tests/draw.gd -- $t > "$O/draw_$k" 2>&1 & pids+=($!); names+=("draw $t"); done
-for w in against together; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/couch.gd -- --no-settings $w > "$O/couch_$w" 2>&1 & pids+=($!); names+=("couch_$w"); done
+for w in page against together four1 four2 four3 keys; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/couch.gd -- --no-settings $w > "$O/couch_$w" 2>&1 & pids+=($!); names+=("couch_$w"); done
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings couch 4000 23 > "$O/mash23" 2>&1 & pids+=($!); names+=("mash23")
 for t in pass_speed; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/holds.gd > "$O/holds" 2>&1 & pids+=($!); names+=("holds")

@@ -148,6 +148,11 @@ func _init() -> void:
 	for k in 60:
 		var ot := SimInput.new(); ot.wrist = w.runners[2].has_ball and w.runners[2].swing_kind == "" and not saw.has("strike"); ot.has_point = true; ot.point = Vector3(27, 0.5, 0.6); saw.merge(run(w, 1, [ot]))
 	check("hitting a pass first time is a one-timer", saw.get("one_timer", -1) == 2)
+	# --- out of play: who put it out decides (playtest; Art. 61, 69)
+	for why: String in ["out", "roof"]:
+		for o: Array in [["your own flip in their end: outside the blue line", 0, 22.0, 0, 7.35], ["the other team's, in their own end: stays there", 1, 22.0, 0, 21.0], ["the other team's in your end: outside the blue line", 1, -22.0, 0, -7.35], ["your own in your end: stays there", 0, -22.0, 0, -21.0], ["between the blue lines: the nearest dot", 0, 6.0, 0, 7.35], ["off the post: as if off the goalie", 0, 24.0, 1, 21.0]]:
+			w = flow(Vector2(o[2], 5.0)); w.last_team = o[1]; w.off_frame = o[3]; w.stop(why, 1.2)
+			check("%s, %s" % [why, o[0]], w.m.why == why and w.m.spot.distance_to(Vector2(o[4], w.m.spot.y)) < 0.01 and w.m.spot.y > 0.0, str(w.m.spot))
 	# --- changing players
 	w = flow(Vector2(0, 0)); w.runners[2].pos = Vector2(-1.5, 0); w.set_ctrl(0, 4)
 	var sw := SimInput.new(); sw.swap = true; run(w, 1, [sw]); check("change player picks the one nearest the ball", w.ctrl0 == 2, str(w.ctrl0))

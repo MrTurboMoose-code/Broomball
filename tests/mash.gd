@@ -38,7 +38,7 @@ func _go() -> void:
 			games += 1; main.opt.minutes = 2; main.opt.contact = ["big", "book", "none"][rng.randi() % 3]; main.opt.ice = ["warm", "cold", "freezing", "humid", "snowy"][rng.randi() % 5]; main.opt.place = ["arena", "old", "lake"][rng.randi() % 3]; main.opt.stay = rng.randi_range(-1, 4); main.opt.replay = rng.randf() < 0.7
 			main.opt.skill = ["easy", "medium", "hard"][rng.randi() % 3]; main.opt.camera = ["close", "normal", "far"][rng.randi() % 3]
 			match 3 if couch else rng.randi() % 3:
-				3: main.opt.couch_side = ["against", "together"][games % 2]; main.start_couch()
+				3: main.fake_pads.assign([0, 1, 2]); main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main.opt.hand_c = ["off", "pad2"][games % 3 % 2]; main.opt.hand_d = "pad3" if games % 3 == 1 else "off"; main.opt.side_a = 0; main.opt.side_b = games % 2; main.opt.side_c = rng.randi() % 2; main.opt.side_d = rng.randi() % 2; main.start_couch()
 				0: main.start_game()
 				1:
 					if main.season == null or main.season.foe() == "": main.new_season()

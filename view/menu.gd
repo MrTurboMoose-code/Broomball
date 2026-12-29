@@ -125,7 +125,7 @@ func open(which: String) -> void:
 		_near = null
 	_team_picks.clear()
 	_hits = {}
-	_col.add_theme_constant_override("separation", 5 if which == "home" else 3 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick"] else 7 if which in ["season", "cup", "couch"] else 12)      # the long ones
+	_col.add_theme_constant_override("separation", 5 if which == "home" else 3 if which == "settings" else (2 if main.phone else 4) if which in ["host", "quick", "couch"] else 7 if which in ["season", "cup"] else 12)      # the long ones
 	main.fit_teams(which in TWO_TEAMS)
 	call("_" + which)
 	if main.phone:
@@ -219,6 +219,12 @@ func _process(dt: float) -> void:
 		var up: bool = e != null and typing()
 		_mid.position.y = minf(80.0 - (e.get_global_rect().position.y - _mid.position.y), 0.0) if up else 0.0
 	maker.poll(dt)
+	if page == "couch" and visible:
+		for k in _lit.size():
+			if _lit[k] > 0.0:
+				_lit[k] -= dt
+				if _lit[k] <= 0.0:
+					_shine(k)
 	if _near:
 		_near.poll(dt)
 	if _soon >= 0.0 and visible:
@@ -749,34 +755,92 @@ func _picked_league() -> String:
 	return main.opt.league
 
 
-## Two people on this PC. Hitting and the rink are the ones last picked for a quick game.
+## Two to four people on this PC. Hitting and the rink are the ones last picked for a quick game.
 func _couch() -> void:
 	main.share_pads()
-	var apart: bool = main.opt.couch_side != "together"
 	_title(t.couch)
-	_pick(t.side, "couch_side", [["against", t.side_against], ["together", t.side_together]], _couch_again)
 	_league_choice(_show_teams.bind(true))
-	_pick(t.one_team if apart else t.your_team, "team", _team_list(), _show_teams.bind(true))
-	_pick(t.two_team if apart else t.foe, "foe", _team_list(), _show_teams.bind(true))
-	var with := []
-	for w: String in main.hands_here():
-		with.append([w, t.keys if w == "keys" else (t.pad as String).format({"n": w.trim_prefix("pad")})])
-	var ready: bool = with.size() > 1
-	if ready:
-		_pick(t.one_with, "hand_a", with, func() -> void: main.fix_hands("hand_a"); _couch_again())
-		_pick(t.two_with, "hand_b", with, func() -> void: main.fix_hands("hand_b"); _couch_again())
+	_pick(t.one_team, "team", _team_list(), _show_teams.bind(true))
+	_pick(t.two_team, "foe", _team_list(), _show_teams.bind(true))
+	_names_of.clear()
+	for k in main.HANDS.size():
+		_person(k)
+	var found: int = main.pads().size()
+	_text((t.pads_found as String).format({"n": found}) if found > 0 else t.need_pad, 18).add_theme_color_override("font_color", Style.DIM)
 	_pick(t.skill, "skill", _skills())
 	_pick(t.minutes, "minutes", _lengths())
-	if not ready:
-		_text(t.need_pad, 20)
 	var start := _button(t.start, func() -> void:
 		main.fit_teams(true)
 		main.start_couch())
 	start.name = "Go"
-	start.disabled = not ready
+	start.disabled = found == 0
 	_button(t.back, open.bind("home"))
-	if ready:
+	if found > 0:
 		start.grab_focus.call_deferred()
+
+
+var _names_of: Array[Label] = []        # P1 to P4 on that page
+var _lit := [0.0, 0.0, 0.0, 0.0]        # how long each still shines, after a press on what they play with
+
+## One of the people here: what they play with, and for which team.
+func _person(k: int) -> void:
+	var all := []
+	var can: bool = main.can_join(k)
+	if k > 1 or main.opt[main.HANDS[k]] == "off":
+		all.append(["off", t.player_off, Color.TRANSPARENT])
+	if can:
+		for w: String in main.hands_here():
+			all.append([w, t.keys if w == "keys" else (t.pad as String).format({"n": w.trim_prefix("pad")}), main.RING[k]])
+	_choose("P%d" % (k + 1), all, main.opt[main.HANDS[k]], func(what: String) -> void:
+		main.pick_hand(k, what)
+		_couch_again.call_deferred())
+	var row: HBoxContainer = _col.get_child(-1)
+	_names_of.append(row.get_child(0))
+	var on := false
+	for b: Node in row.get_children():
+		if b is Button:
+			b.disabled = not can
+			if b.custom_minimum_size.x > 300.0:
+				b.custom_minimum_size.x = 212.0
+				on = can and main.opt[main.HANDS[k]] != "off"
+	var team := Button.new()
+	team.name = "Team"
+	team.add_theme_font_size_override("font_size", 21)
+	team.custom_minimum_size = Vector2(110, 42)
+	team.set_meta("small", true)
+	team.disabled = not on
+	var words := [t.one_team, t.two_team]
+	team.text = words[main.opt[main.SIDES[k]]] if on else ""
+	team.pressed.connect(func() -> void:
+		main.opt[main.SIDES[k]] = 1 - int(main.opt[main.SIDES[k]])
+		team.text = words[main.opt[main.SIDES[k]]]
+		main.save_options())
+	row.add_child(team)
+	_shine(k)
+
+
+## Press anything on a gamepad and its player lights up, so you can see which one you're holding.
+func _input(e: InputEvent) -> void:
+	if not visible or page != "couch":
+		return
+	var who := -1
+	if e is InputEventJoypadButton and e.pressed or e is InputEventJoypadMotion and absf(e.axis_value) > 0.5:
+		who = main.whose(e.device)
+	elif e is InputEventKey and e.pressed:
+		who = main.whose(-1)
+	if who >= 0:
+		_lit[who] = 0.6
+		_shine(who)
+
+
+func _shine(k: int) -> void:
+	var l := _names_of[k]
+	if _lit[k] > 0.0:
+		l.add_theme_stylebox_override("normal", Style.plate(main.RING[k], 0.0, 3, Vector4.ZERO))
+		l.add_theme_color_override("font_color", Style.INK)
+	else:
+		l.remove_theme_stylebox_override("normal")
+		l.add_theme_color_override("font_color", Style.DIM)
 
 
 ## Draw the page again, with the same row still picked.

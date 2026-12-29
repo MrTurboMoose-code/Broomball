@@ -19,7 +19,7 @@ It's free, with no ads and no accounts. To update, download the new file. Your s
 - Men's, women's or mixed: eight clubs with a team of each. Mixed has no hitting, like the real thing.
 - Solo against the computer on Easy, Medium or Hard, a season with playoffs, and a weekend tournament.
 - Online or on the same Wi-Fi with up to ten people, against each other or on the same team. Phones and PCs mix.
-- Two players on one PC.
+- Two to four players on one PC.
 - Your own players and teams: faces (also from a photo), jerseys, logos.
 - Body checks, penalties and a penalty box, face-offs, line changes, pulled goalies, and fights if you want them. Hitting can be turned off.
 - Keep your best plays, and on a PC save them as videos to share.
@@ -71,8 +71,8 @@ A player can join whichever team you pick, one team only, or sit out. Online, yo
 **A face from a photo:** on the Body page press "Import Face Photo", pick a photo (or take one, on a phone), and drag the dots onto the eyes, nose, mouth, chin and the edges of the face. Straight on and in even light works best. On the PC you can also drop the photo on the window. Only a small cut-out of the face is kept, on this device; friends online see the usual face. Ask people first.
 Under **My Teams** you can change all ten players and the goalie, the jersey and the logo. A team with both men and women on it plays mixed games, without hitting. For the logo you can use your own picture (.png, .jpg, .webp or .bmp): pick a file, or drop it on the window. A friend you play online will see it.
 
-## Two players on one PC
-**Local Multiplayer** in the main menu. You need two gamepads, or one gamepad and the keyboard. Pick who uses what, and whether you're against each other or on the same team. Hitting and the location are the ones you last picked for a quick game.
+## Two to four players on one PC
+**Local Multiplayer** in the main menu. Up to four people, each with a gamepad; one of you can use the keyboard. Gamepads are found when you plug them in and everybody gets one. Change who uses what with the arrows, and press the button beside it to change teams. Not sure which gamepad is which? Press a button on it and its player lights up. Hitting and the location are the ones you last picked for a quick game.
 
 ## Playing online
 Up to ten people, each on their own phone or PC. Everybody needs the same version of the game.

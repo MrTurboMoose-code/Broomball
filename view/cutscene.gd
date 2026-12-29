@@ -49,7 +49,7 @@ func open(m: Node3D, what: String, called: String, for_the_cup: bool, call := {}
 	for a: Actor in main.actors + main.keepers:
 		a.ring.visible = false
 		a.calm()
-	for x: Node3D in [main.land_ring, main.aim_mark, main.aim_mark2]:
+	for x: Node3D in [main.land_ring, main.aim_mark] + main.aim_marks:
 		x.visible = false
 	main.broken.visible = false
 	if kind != "call":

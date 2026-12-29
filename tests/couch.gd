@@ -1,6 +1,6 @@
 extends SceneTree
-## Two people on this PC, with real key presses and two made-up gamepads. With a window it saves pictures.
-## -s tests/couch.gd -- --no-settings [against|together]
+## Two to four people on this PC, with real key presses and made-up gamepads. With a window it saves pictures.
+## -s tests/couch.gd -- --no-settings [page|against|together|four1|four2|four3|keys]   Without a part it does all of them.
 var main: Node3D
 var bad := 0
 var seen := {}                          # share of the time each of the two was in the picture
@@ -94,33 +94,156 @@ func _go() -> void:
 	check("without a gamepad it can't start", start != null and start.disabled)
 	await snap("page_none")
 	main.fake_pads.assign([0, 1])
-	main.opt.hand_a = "pad1"; main.opt.hand_b = "pad1"
 	main.menu.pads_changed()
 	await ticks(2)
-	check("never the same gamepad twice", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
+	check("two gamepads: one each", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
 	await snap("page")
-	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main._pads_were = 0
-	main.menu.open("couch")
-	check("two gamepads: one each, not the keyboard", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
-	main.opt.hand_a = "keys"; main.fix_hands("hand_a"); main.menu._couch_again()
-	check("picking the keyboard after that stays", main.opt.hand_a == "keys", str([main.opt.hand_a, main.opt.hand_b]))
-	main.fake_pads.assign([0]); main.menu.pads_changed()
-	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"
-	main.fake_pads.assign([0, 1]); main.menu.pads_changed()
-	check("the second one plugged in on the page", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
 	print("real gamepads here: ", Input.get_connected_joypads().map(func(d: int) -> String: return Input.get_joy_name(d)))
 	var only := OS.get_cmdline_user_args()[-1]
+	var every := only not in ["page", "against", "together", "four", "four1", "four2", "four3", "keys"]
+	if every or only == "page": await _page()
 	for way: String in ["against", "together"]:
-		if only in [way, "--no-settings"]:
-			await _side(way)
-	await _keys_and_pad()
+		if every or only == way: await _side(way)
+	if every or only in ["four", "four1"]: await _four([0, 1, 0, 1], "2 on 2")
+	if every or only in ["four", "four2"]: await _four([0, 0, 0, 1], "3 on 1")
+	if every or only in ["four", "four3"]: await _four([1, 1, 1, 1], "all on team 2")
+	if every or only == "keys": await _keys_and_pad()
 	print("COUCH: %s" % ("ALL PASSED" if bad == 0 else "%d FAILED" % bad))
 	quit(int(bad > 0))
 
 
+func hands() -> Array:
+	return main.HANDS.map(func(k: String) -> String: return main.opt[k])
+
+
+## The row of one person: [what they play with, <, >, which team].
+func row(k: int) -> Array:
+	var r: Node = main.menu._names_of[k].get_parent()
+	var b := r.get_children().filter(func(n: Node) -> bool: return n is Button)
+	return [b[1], b[0], b[2], b[3]]
+
+
+func press(b: Button) -> void:
+	b.pressed.emit()
+	await process_frame; await process_frame
+
+
+## The page where everybody gets a gamepad or the keyboard.
+func _page() -> void:
+	print("\n-- the page")
+	main.fake_pads.clear(); main._pads_were = 0; main._own_hands = false
+	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main.opt.hand_c = "off"; main.opt.hand_d = "off"
+	for n in range(1, 6):                       # one more plugged in at a time, with the page open
+		main.fake_pads.append(n - 1); main.menu.pads_changed(); await ticks(2)
+		var want: Array = [["keys", "pad1", "off", "off"], ["pad1", "pad2", "off", "off"], ["pad1", "pad2", "pad3", "off"], ["pad1", "pad2", "pad3", "pad4"], ["pad1", "pad2", "pad3", "pad4"]][n - 1]
+		check("%d gamepads: everybody who can gets one" % n, hands() == want, str(hands()))
+		check("  and the page shows it", range(4).all(func(k: int) -> bool: return row(k)[0].text == {"keys": main.text.menu.keys, "off": main.text.menu.player_off}.get(want[k], "Gamepad " + (want[k] as String).right(1))), str(range(4).map(func(k: int) -> String: return row(k)[0].text)))
+		await snap("page_%d" % n)
+	main.fake_pads.assign([0, 1, 2]); main.menu.pads_changed(); await ticks(2)
+	check("one pulled out: that place is off", hands() == ["pad1", "pad2", "pad3", "off"], str(hands()))
+	await press(row(0)[1])                      # P1 goes back one: the keyboard
+	check("P1 picks the keyboard", hands() == ["keys", "pad2", "pad3", "off"], str(hands()))
+	main.menu.open("home"); main.menu.open("couch"); await ticks(2)
+	check("  and keeps it after leaving the page", hands() == ["keys", "pad2", "pad3", "off"], str(hands()))
+	await press(row(1)[2])
+	check("P2 picks P3's gamepad: they swap", hands() == ["keys", "pad3", "pad2", "off"], str(hands()))
+	await press(row(3)[2]); await press(row(3)[2])
+	check("P4 joins, never two on one gamepad", hands()[3] != "off" and hands().all(func(w: String) -> bool: return w == "off" or hands().count(w) == 1) and hands()[0] != "off" and hands()[1] != "off", str(hands()))
+	while main.opt.hand_c != "off": await press(row(2)[1])
+	check("P3 off: nobody is P4 without a P3", main.opt.hand_d == "off" or main.opt.hand_c != "off", str(hands()))
+	check("P4 can't be picked before P3", main.opt.hand_c != "off" or row(3)[0].disabled)
+	for k in 40:                                # any clicking about
+		var r := row(randi() % 4)
+		var b: Button = r[randi() % 4]
+		if not b.disabled: await press(b)
+		var on := hands().filter(func(w: String) -> bool: return w != "off")
+		if on.size() < 2 or on.any(func(w: String) -> bool: return on.count(w) > 1) or hands()[0] == "off" or hands()[1] == "off" or (hands()[2] == "off" and hands()[3] != "off"):
+			check("clicking about", false, str(hands())); break
+	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main.opt.hand_c = "pad2"; main.opt.hand_d = "off"
+	main.menu._couch_again(); await ticks(2)
+	main.fake_pads.append(3); main.menu.pads_changed(); await ticks(2)
+	check("after picking by hand, a new gamepad takes the free place", hands() == ["keys", "pad1", "pad2", "pad4"], str(hands()))
+	var was: int = main.opt.side_c
+	await press(row(2)[3])
+	check("changing team", main.opt.side_c == 1 - was and row(2)[3].text == "Team %d" % (2 - was), row(2)[3].text)
+	btn(1, JOY_BUTTON_X, true); await process_frame; await process_frame
+	check("a press on gamepad 2 lights up its player", main.menu._lit[2] > 0.0 and main.menu._lit[0] <= 0.0 and main.menu._lit[1] <= 0.0, str(main.menu._lit))
+	await snap("page_lit")
+	btn(1, JOY_BUTTON_X, false); await ticks(60)
+	check("  and only for a moment", main.menu._lit[2] <= 0.0)
+	main.fake_pads.assign([4, 7]); main.opt.hand_a = "pad2"; main.opt.hand_b = "pad1"; main.opt.hand_c = "off"; main.opt.hand_d = "off"
+	main.start_couch()
+	check("gamepads with odd numbers go to the right people", main.controls.pad == 7 and main.second.pad == 4)
+	main.show_menu()
+
+
+## Four people, a gamepad each.
+func _four(sides: Array, what: String) -> void:
+	print("\n-- four: ", what)
+	main.fake_pads.assign([0, 1, 2, 3])
+	for k in 4:
+		main.opt[main.HANDS[k]] = "pad%d" % (k + 1); main.opt[main.SIDES[k]] = sides[k]
+	main.opt.contact = "none"; main.opt.minutes = 5
+	main.start_couch()
+	var g: Sim = main.sim
+	g.m.r.injuries = false; g.m.r.break_chance = 0.0
+	check("who's on which team", g.human_team == Array(sides, TYPE_INT, "", null) and main.others.size() == 3 and main.beside() == (0 in sides and 1 in sides), str(g.human_team))
+	await ticks(50); await snap("four_%s_draw" % what)
+	for h in 4:
+		await play_on(); await ticks(5)
+		var who := range(4).map(func(k: int) -> int: return main.ctrl_of(k))
+		check("gamepad %d: four different players" % (h + 1), who.all(func(k: int) -> bool: return k >= 0 and who.count(k) == 1) and range(4).all(func(k: int) -> bool: return g.runners[who[k]].team == sides[k]), str(who))
+		g.free_ball(null); g.bpos = Vector3(0, 0.073, 0); g.bvel = Vector3.ZERO
+		for q: Runner in g.runners:
+			if not q.out: q.pos = Vector2(-26.0 if q.team == 0 else 26.0, -8.0 + (q.idx % 5) * 4.0); q.vel = Vector2.ZERO
+		for k in 4:
+			var p := g.runners[who[k]]
+			p.pos = Vector2(-7.5 + k * 5.0, 6.0 if k % 2 == 0 else -6.0); p.vel = Vector2.ZERO; p.st = Sim.St.RUN
+		axis(h, JOY_AXIS_LEFT_X, 1.0); await ticks(10)
+		var by := await went(h, 15)
+		var others := range(4).filter(func(k: int) -> bool: return k != h and g.runners[main.ctrl_of(k)].vel.length() > 1.0)
+		axis(h, JOY_AXIS_LEFT_X, 0.0)
+		check("  right on the stick: only theirs runs right", by.normalized().dot(Vector2.RIGHT) > 0.8 and others.is_empty(), "%s, others %s" % [by.round(), others])
+		btn(h, JOY_BUTTON_START, true); await process_frame; await process_frame
+		btn(h, JOY_BUTTON_START, false); await process_frame
+		check("  Start pauses", paused); main.pause_game(); await process_frame
+	main.fake_pads.assign([0, 1, 3]); main._pads_changed(2, false)
+	check("gamepad 3 unplugged: paused", paused)
+	main.fake_pads.assign([0, 1, 3, 5]); main._pads_changed(5, true)
+	check("back under another number: still theirs, nobody else's changed", main.everyone().map(func(c: Controls) -> int: return c.pad) == [0, 1, 5, 3], str(main.everyone().map(func(c: Controls) -> int: return c.pad)))
+	main.pause_game()
+	# the computer plays all four for a while: is the ball in the picture, and who isn't?
+	var b := Brain.new(main.skills.medium, main.skills.medium, 5)
+	b.everyone = true
+	var got := {"t": -1, "all": []}
+	main.scripted_all = func(h: int, w: Sim) -> SimInput:
+		if got.t != w.tick:
+			got.t = w.tick; got.all = b.think(w)
+		return got.all[w.ctrl_of(h)] if w.ctrl_of(h) >= 0 else SimInput.new()
+	var n := 0; var ball := 0; var ins := [0, 0, 0, 0]; var area := main.get_viewport().get_visible_rect(); var wide := 0.0
+	for k in 60 * 20:
+		await physics_frame
+		if k % 300 == 150: await snap("four_%s_%d" % [what, k / 300])
+		if g.m.phase != Match.Ph.PLAY or main._replay >= 0.0 or g.dead_t > 0.0: continue
+		n += 1; wide += main.cam.fov
+		ball += int(area.has_point(main.cam.unproject_position(Vector3(g.bpos.x, 0.1, g.bpos.z))))
+		for h in 4:
+			var c: int = main.ctrl_of(h)
+			ins[h] += int(c >= 0 and area.has_point(main.cam.unproject_position(main.actors[c].fig.global_position + Vector3(0, 0.9, 0))))
+	main.scripted_all = Callable()
+	check("the ball stays in the picture", n > 200 and ball > n * 0.97, "ball %d%%, the four %s%%, zoom %.0f" % [ball * 100 / maxi(n, 1), ins.map(func(v: int) -> int: return v * 100 / maxi(n, 1)), wide / maxi(n, 1)])
+	g.m.won_by = sides[0]; main.hud.game_over(g, main._my_team())
+	check("who won", main.hud._end_title.text == ("TEAM %d WINS!" % (sides[0] + 1) if main.beside() else "YOU WIN!"), main.hud._end_title.text)
+	main._again()
+	check("again: the same four", main.others.size() == 3 and main.sim.human_team == Array(sides, TYPE_INT, "", null))
+	main.show_menu()
+
+
 func _side(way: String) -> void:
 	print("\n-- ", way)
-	main.opt.couch_side = way; main.opt.hand_a = "pad1"; main.opt.hand_b = "pad2"; main.opt.contact = "none"; main.opt.minutes = 5
+	main.opt.hand_a = "pad1"; main.opt.hand_b = "pad2"; main.opt.hand_c = "off"; main.opt.hand_d = "off"
+	main.opt.side_a = 0; main.opt.side_b = 1 if way == "against" else 0
+	main.opt.contact = "none"; main.opt.minutes = 5
 	main.start_couch()
 	var g: Sim = main.sim
 	g.m.r.injuries = false; g.m.r.break_chance = 0.0
@@ -238,7 +361,7 @@ func _watch(way: String) -> void:
 func _keys_and_pad() -> void:
 	print("\n-- keyboard and a gamepad")
 	main.fake_pads.assign([0])
-	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main.opt.couch_side = "against"
+	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main.opt.hand_c = "off"; main.opt.hand_d = "off"; main.opt.side_a = 0; main.opt.side_b = 1
 	main.start_couch()
 	var g: Sim = main.sim
 	await clear()
