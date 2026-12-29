@@ -751,7 +751,7 @@ func _picked_league() -> String:
 
 ## Two people on this PC. Hitting and the rink are the ones last picked for a quick game.
 func _couch() -> void:
-	main.fix_hands()
+	main.share_pads()
 	var apart: bool = main.opt.couch_side != "together"
 	_title(t.couch)
 	_pick(t.side, "couch_side", [["against", t.side_against], ["together", t.side_together]], _couch_again)

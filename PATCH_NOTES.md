@@ -1,5 +1,9 @@
 # Patch notes
 
+## 0.43.2 (2026-12-28)
+- Local Multiplayer: with two gamepads plugged in, each player gets one. Player 1 used to start on the keyboard until you changed it.
+- Fixed: if both gamepads lost their connection for a moment, both players could end up on the same one.
+
 ## 0.43.1 (2026-12-28)
 - Saved goals have an Angle button in Highlights: six angles, or All Angles for three of them in a row. Save Video uses the one you picked, so you can save each one. Works for goals you already saved.
 - Fixed: a highlight was shown from the left or the right by chance each time, and its video could be from the other side.

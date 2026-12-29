@@ -320,6 +320,18 @@ func fix_hands(last := "hand_a") -> void:
 					break
 
 
+var _pads_were := 0                      # how many gamepads the page for two saw last time
+
+## Two gamepads plugged in: one each, not the keyboard. Only when that's new, so whoever picks the keyboard after that keeps it.
+func share_pads() -> void:
+	var n := pads().size()
+	if n != _pads_were and n >= 2 and "keys" in [opt.hand_a, opt.hand_b]:
+		opt.hand_a = "pad1"
+		opt.hand_b = "pad2"
+	_pads_were = n
+	fix_hands()
+
+
 func _give_hand(c: Controls, what: String) -> void:
 	c.only = "keys" if what == "keys" else "pad"
 	c.using_pad = what != "keys"
@@ -337,8 +349,10 @@ func _pads_changed(which: int, here: bool) -> void:
 	for c: Controls in [controls, second]:
 		if c == null or not c.using_pad:
 			continue
-		if here and c.pad not in pads():             # it came back under another number
-			c.pad = which
+		var other := second if c == controls else controls
+		if here and c.pad not in pads():             # it came back under another number, unless that's the other person's
+			if other == null or not other.using_pad or other.pad != which:
+				c.pad = which
 		elif not here and c.pad == which and not hud.over():
 			if not hud.pause.visible:
 				pause_game()

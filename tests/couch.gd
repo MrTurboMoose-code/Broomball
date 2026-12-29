@@ -99,6 +99,16 @@ func _go() -> void:
 	await ticks(2)
 	check("never the same gamepad twice", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
 	await snap("page")
+	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"; main._pads_were = 0
+	main.menu.open("couch")
+	check("two gamepads: one each, not the keyboard", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
+	main.opt.hand_a = "keys"; main.fix_hands("hand_a"); main.menu._couch_again()
+	check("picking the keyboard after that stays", main.opt.hand_a == "keys", str([main.opt.hand_a, main.opt.hand_b]))
+	main.fake_pads.assign([0]); main.menu.pads_changed()
+	main.opt.hand_a = "keys"; main.opt.hand_b = "pad1"
+	main.fake_pads.assign([0, 1]); main.menu.pads_changed()
+	check("the second one plugged in on the page", main.opt.hand_a == "pad1" and main.opt.hand_b == "pad2", str([main.opt.hand_a, main.opt.hand_b]))
+	print("real gamepads here: ", Input.get_connected_joypads().map(func(d: int) -> String: return Input.get_joy_name(d)))
 	var only := OS.get_cmdline_user_args()[-1]
 	for way: String in ["against", "together"]:
 		if only in [way, "--no-settings"]:
@@ -151,6 +161,11 @@ func _side(way: String) -> void:
 	# a gamepad comes unplugged
 	main._pads_changed(1, false)
 	check("unplugging a gamepad pauses", paused and main.hud._pause_title.text == main.text.pad_gone)
+	# both gone for a moment, and they come back one at a time
+	for back: Array in [[0, 1], [1, 0]]:
+		main.fake_pads.assign([back[0]]); main._pads_changed(back[0], true)
+		main.fake_pads.assign([0, 1]); main._pads_changed(back[1], true)
+		check("both come back, gamepad %d first: still one each" % (back[0] + 1), main.controls.pad == 0 and main.second.pad == 1, str([main.controls.pad, main.second.pad]))
 	main.pause_game()
 	# the flip: held far too long it hits the roof
 	await play_on()
