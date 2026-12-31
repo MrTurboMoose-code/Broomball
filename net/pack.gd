@@ -6,7 +6,7 @@ extends RefCounted
 const WORDS: Array[String] = ["", "wrist", "half", "full", "golf", "pass", "flip", "kick", "knee", "broom", "hand", "body", "goalie",
 	"offside", "icing", "frozen", "hand_pass", "high_broom", "no_goal_kick", "no_goal_crease", "out", "tripping", "interference", "from_behind",
 	"boarding", "roughing", "goal", "centre", "draw", "over", "half_time", "overtime", "final", "ball_broke", "shot", "shot_over", "hurt", "roof",
-	"mixed", "man", "house", "goalie_hit", "ref_hit", "fight", "fighting"]
+	"mixed", "man", "house", "goalie_hit", "ref_hit", "fight", "fighting", "delay_out", "delay_ice", "delay_hold", "net_off"]
 
 
 static func put(b: StreamPeerBuffer, o: Object, list: Dictionary) -> void:

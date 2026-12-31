@@ -33,9 +33,14 @@ static var eyes: Variant = null        # everybody watches this spot (a Vector3)
 var last := {}                         # what was last drawn, kept for replays
 
 var pull_t := -1.0                     # went too early on a face-off: seconds into pulling at a ball that isn't there, or -1
+var lunge := Vector2.ZERO              # stretching for a ball while they swing at it
+var lunge_turn := 0.0
 var over_t := 0.0                      # coming over the boards
 const BACK := 0.44                      # how far behind the boards a climb starts, and how far past them it ends
 const PAST := 0.5
+const STRETCH_FROM := 1.25              # a swing at a ball further away than this: the body goes after it, this far at most
+const STRETCH := 0.36
+const OVER_UP := 0.92                   # how high somebody flies who gets knocked over the boards
 var _shadow: MeshInstance3D
 
 
@@ -102,11 +107,23 @@ func tick(w: Sim, p: Runner, dt: float) -> void:
 			age = maxf(age, delay)
 	if p.swing_kind == "" and age > (0.38 if p.has_ball or not swing in ["full", "golf"] else 0.60):      # a full one goes all the way round (the filmed game, R40)
 		swing = ""
+	var far := w.ball2() - p.pos
+	var stretch := Vector2.ZERO
+	if p.swing_kind != "" and p.st == Sim.St.RUN and w.bpos.y < 1.4 and far.length() < 2.1 and p.fwd().dot(far) > 0.0:
+		stretch = far.normalized() * clampf(far.length() - STRETCH_FROM, 0.0, STRETCH)
+	var turn := 0.0
+	if p.swing_kind != "" and p.st == Sim.St.RUN and far.length() < 2.1 and far.length() > 0.9 and w.bpos.y < 1.4:      # and turns to one out to the side
+		var to := p.fwd().angle_to(far)
+		turn = signf(to) * clampf(absf(to) - 0.5, 0.0, 0.7)
+	lunge_turn = lerpf(lunge_turn, turn, 1.0 - exp(-dt * (45.0 if turn != 0.0 else 7.0)))
+	lunge = lunge.lerp(stretch, 1.0 - exp(-dt * (45.0 if stretch != Vector2.ZERO else 6.0)))
 	if p.st == Sim.St.KNEES and p.knee_struck and swing == "":
 		age = p.st_t
 
 
 func show_runner(w: Sim, p: Runner, bp: Vector3, a: float, dt: float) -> void:
+	if not visible and not p.out:
+		fig.start_over()                       # back from the box: not still leaning the way they were when they left
 	visible = not p.out
 	_pace = 1.0
 	if p.out:
@@ -121,13 +138,13 @@ func show_runner(w: Sim, p: Runner, bp: Vector3, a: float, dt: float) -> void:
 
 ## Everything needed to draw them, a of the way from the last step of the game (0) to this one (1). Replays keep these at exactly 1.
 func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
-	var rp := (was_pos.lerp(p.pos, a) if was_pos.distance_to(p.pos) < 1.0 else p.pos) + off
-	var rf := lerp_angle(was_face, p.face, a) + off_face
+	var rp := (was_pos.lerp(p.pos, a) if was_pos.distance_to(p.pos) < 1.0 else p.pos) + off + lunge
+	var rf := lerp_angle(was_face, p.face, a) + off_face + lunge_turn
 	var f := Vector2(cos(rf), sin(rf))
 	var rel := Vector2(bp.x, bp.z) - rp
 	var local := Vector3(rel.dot(f), bp.y, rel.dot(Vector2(-f.y, f.x)))
 	var lying := p.lying()
-	var near := 2.7 if lying or p.st == Sim.St.KNEES else 2.2 if p.poke_t > 0.0 else 1.75
+	var near := 2.7 if lying or p.st == Sim.St.KNEES else 2.2 if p.poke_t > 0.0 or swing != "" else 1.75
 	var mine := w.carrier < 0 or w.carrier == p.idx          # nobody else's broom sticks to it
 	var ball: Variant = null
 	var meets := p.poke_t > 0.0
@@ -159,9 +176,14 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 	var over := {}
 	if over_t > 0.0:                                 # over the boards from the bench
 		off = Vector2.ZERO
-		var takes := float(w.m.r.climb if p.pos.y > 0.0 else w.m.r.door)
+		var takes := w.n("over_climb") if p.over != 0.0 else float(w.m.r.climb if p.pos.y > 0.0 else w.m.r.door)
 		var k := clampf(1.0 - (over_t - a * Sim.DT) / takes, 0.0, 1.0)
 		over = climb(p.pos.x, k, -1.0, p.hand) if p.pos.y > 0.0 else through_door(p.pos, k, takes)
+		if p.over < 0.0:                             # the same on the other side
+			over = climb(p.pos.x, k, -1.0, -p.hand)
+			over.pos.y = -over.pos.y
+			over.face = -over.face
+			over.vault.turn = -over.vault.turn
 		rp = over.pos
 		rf = over.face
 		local = Vector3(3.0, 0.6, 0.0)
@@ -174,6 +196,10 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		"tumble": tumble if p.st == Sim.St.DOWN and not p.dived else "", "trips": tumble if p.st == Sim.St.STUMBLE else "", "trip_k": clampf(1.0 - (p.st_t - a * Sim.DT) / _st_len, 0.0, 1.0), "spin": spin,
 		"alone": ball != null and p.has_ball and _alone(w, p),
 		"rise": p.getting_up(w) > 0.0 or p.st == Sim.St.KNEES and p.knee_struck, "up": _risen(w, p, a)}
+	if p.over != 0.0 and p.st == Sim.St.DOWN:        # knocked over the boards: up, across, and down behind them
+		d.floor = OVER_UP * sin(PI * smoothstep(0.0, 1.0, minf(p.over_k(w) + a * Sim.DT / w.n("over_fly"), 1.0)))
+		d.tumble = "over"
+		d.over = true
 	if pull_t >= 0.0:
 		d.pull = clampf((pull_t + (a - 1.0) * Sim.DT) / float(w.m.r.draw_pull), 0.0, 1.0)
 		d.pull_to = p.hand

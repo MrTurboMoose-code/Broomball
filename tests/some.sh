@@ -1,6 +1,6 @@
 #!/bin/bash
 # A few tests side by side, each stopped at its first script error instead of waiting out its time.  tests/some.sh "leagues.gd -- --no-settings" "test_season.gd"      FIX=1 = at 60 steps a second
-cd "$(dirname "$0")/.."; G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+cd "$(dirname "$0")/.."; G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 O=$(mktemp -d); T0=$SECONDS
 one() { local L="$O/$1"; shift; timeout "${T:-100}" "$G" --headless ${FIX:+--fixed-fps 60} --path . -s tests/$* > "$L" 2>&1 & local p=$!
 	while kill -0 $p 2>/dev/null; do grep -qE "SCRIPT ERROR|Parse Error" "$L" && { sleep 0.5; kill $p 2>/dev/null; break; }; sleep 0.3; done; wait $p; echo "exit $? after $((SECONDS-T0)) s" >> "$L"; }

@@ -9,6 +9,7 @@ func _init() -> void:
 	var bal := Sim.load_balance()
 	for x in OS.get_environment("BAL").split(",", false): bal[x.get_slice("=", 0)] = float(x.get_slice("=", 1))      # BAL=goalie_hold=0.3,goalie_grab=0.4 tests/games.sh
 	var rules := Match.load_rules()
+	for x in OS.get_environment("RULES").split(",", false): rules[x.get_slice("=", 0)] = float(x.get_slice("=", 1))      # RULES=net_off_chance=1 tests/games.sh
 	if OS.has_environment("PLACE"): rules.place = OS.get_environment("PLACE")          # PLACE=lake ICE=snowy tests/games.sh
 	if OS.has_environment("ICE"): rules.rink = OS.get_environment("ICE")
 	if OS.has_environment("CONTACT"): rules.contact = OS.get_environment("CONTACT")    # CONTACT=none KIND=women tests/games.sh
@@ -53,16 +54,18 @@ func _init() -> void:
 					sum["do_" + p.swing_kind] = sum.get("do_" + p.swing_kind, 0) + 1
 					if p.swing_kind == "pass" and p.has_ball: pass_by = p.idx
 			for e in w.events: ev[e.type] = ev.get(e.type, 0) + 1
+			for e in w.events:      # out of play: hit from their own end or not, and straight or off something
+				if e.type in ["out", "delay_out"] and w.last_by >= 0: var k0 := "out_" + ("own" if w.bpos.x * w.runners[w.last_by].att < -Rink.BLUE else "far") + ("" if w.sent_by >= 0 else "_off"); ev[k0] = ev.get(k0, 0) + 1
 			if w.carrier >= 0: has[w.runners[w.carrier].team] += 1
 			for p: Runner in w.runners:
-				if not p.pos.is_finite() or (not p.out and Rink.edge(p.pos) > 0.05): print("BROKEN: player off the ice, seed ", sd, " tick ", w.tick, " ", p.pos); quit(1); return
+				if not p.pos.is_finite() or (not p.out and p.over == 0.0 and Rink.edge(p.pos) > 0.05): print("BROKEN: player off the ice, seed ", sd, " tick ", w.tick, " ", p.pos); quit(1); return
 			if not w.bpos.is_finite() or (w.dead_t <= 0.0 and w.m.phase == 1 and Rink.edge(w.ball2()) > 1.5 and w.bpos.y < 3.0): print("BROKEN: ball off the ice, seed ", sd, " tick ", w.tick, " ", w.bpos); quit(1); return
 		print("%s %d - %d %s   shots %d-%d  ball %d%%-%d%%  half %d  %.1f min%s" % [w.m.teams[0].short, w.m.score[0], w.m.score[1], w.m.teams[1].short, w.m.shots[0], w.m.shots[1],
-			has[0] * 100 / maxi(w.tick, 1), has[1] * 100 / maxi(w.tick, 1), w.m.half, w.tick / 3600.0, "" if w.m.phase == Match.Ph.OVER else "  NEVER ENDED"])
+			has[0] * 100 / maxi(w.tick, 1), has[1] * 100 / maxi(w.tick, 1), w.m.half, w.tick / 3600.0, "" if w.m.phase == Match.Ph.OVER else "  NEVER ENDED: still going in half %d, phase %d, %d face-offs, %.0f s since the last" % [w.m.half, w.m.phase, w.m.draws, w.m.since_drop]])
 		for k: String in ev: sum[k] = sum.get(k, 0) + ev[k]
 		sum["home_goals"] = sum.get("home_goals", 0) + w.m.score[0]; sum["away_goals"] = sum.get("away_goals", 0) + w.m.score[1]
 	var line := ""
-	for k: String in ["home_goals", "away_goals", "offside", "delayed_offside", "icing", "icing_off", "out", "roof", "frozen", "hand_pass", "high_broom", "no_goal_crease", "no_goal_kick", "hit", "fall", "poked", "tripping", "interference", "from_behind", "boarding",
+	for k: String in ["home_goals", "away_goals", "offside", "delayed_offside", "icing", "icing_off", "out", "roof", "frozen", "hand_pass", "high_broom", "no_goal_crease", "no_goal_kick", "hit", "fall", "poked", "tripping", "interference", "from_behind", "boarding", "delay_out", "delay_ice", "delay_hold", "net_loose", "out_own", "out_own_off", "out_far", "out_far_off",
 		"ball_broke", "hurt", "change", "sub", "boards_hit", "line_change", "draw_won", "strike", "kick", "save", "post", "blocked", "air_hit", "live", "loose", "carry_own", "carry_mid", "carry_deep", "carry_still", "slip", "stick", "nudge", "turnovers", "passes", "completed", "cut_off", "do_pass", "do_wrist", "do_half", "do_full", "do_golf", "do_flip", "do_kick", "hand", "jump", "dive", "knees", "lost", "tap"]:
 		line += "%s %.1f   " % [k, sum.get(k, 0) / float(games)]
 	print("PER GAME  ", line)

@@ -15,7 +15,7 @@ func _go() -> void:
 		seed(n + 1 + int(OS.get_environment("SEED")) * 100)          # which way they fall is picked at random
 		var g := Sim.new(Sim.load_balance(), n + 1); g.bpos = Vector3(0, 0.073, 0)
 		var p: Runner = g.runners[0]; var left := n % 5 == 0
-		var spot: Vector2 = [Vector2(4, -11.6), Vector2(-9, 11.7), Vector2(27.4, -9.6), Vector2(-29.1, 4.5), Vector2(28.9, 5.5), Vector2(-26.4, -10.0)][n % 6]
+		var spot: Vector2 = [Vector2(4, -11.6), Vector2(-16, 11.7), Vector2(27.4, -9.6), Vector2(-29.1, 4.5), Vector2(28.9, 5.5), Vector2(-26.4, -10.0)][n % 6]
 		var nrm := Rink.edge_normal(spot); spot -= nrm * (Rink.edge(spot) + [0.36, 0.8, 1.4][n % 3])
 		p.pos = spot; p.face = nrm.angle() + n * 0.7; p.hand = -1.0 if left else 1.0; p.side = 0.6 * p.hand
 		var h := Runner.new(); h.idx = 1; h.team = 1; h.att = -1.0; var dir := nrm.rotated(((n / 6) % 5 - 2) * 0.35); h.pos = spot - dir * 1.0; h.face = dir.angle(); g.runners.append(h)

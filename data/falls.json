@@ -5,6 +5,7 @@
     "sprawl": {"time": 0.38, "ease": 1.6, "lift": 0.10, "feet": 0.45, "arms": 1.0, "bounce": 0.03},
     "knees": {"time": 0.60, "ease": 1.6, "knees": 1.0, "arms": 0.6},
     "feet_out": {"time": 0.36, "ease": 1.3, "lift": 0.16, "feet": 1.0, "arms": 1.0, "bounce": 0.05},
+    "over": {"time": 0.34, "ease": 1.0, "feet": 0.8, "arms": 0.9, "bounce": 0.04},
     "fly": {"time": 0.44, "ease": 1.3, "lift": 0.36, "feet": 0.6, "arms": 0.8, "bounce": 0.09},
     "spin": {"time": 0.46, "ease": 1.8, "lift": 0.08, "turn": 180, "arms": 1.0, "bounce": 0.04},
     "whirl": {"time": 0.54, "ease": 1.2, "lift": 0.44, "feet": 0.9, "turn": 360, "arms": 1.0, "bounce": 0.08},
@@ -29,6 +30,16 @@
     {"way": "ko_timber", "kind": 5, "punch": 0, "lid": false},
     {"way": "ko_folds", "kind": 3, "punch": 1, "lid": false}
   ],
+  "_limp": "Knocked out, the body goes limp and lands however it lands. go = which way the punch sends all of it (ahead, up, to the side; m/s), top = 1 if that's more the higher up, lean = how fast the top goes over backwards, turn = how fast it spins (radians/s), head = the head's own share, knees = how hard the knees buckle forward, arms = how far the arms fly out, tight = how stiff they still are and tight_for = for how long (s), straightens = how much a punch throws up a body that is bent forward, calm = how quickly loose limbs stop flapping, grip = how quickly they stop sliding",
+  "limp": {
+    "_follow": "How quickly the picture follows the falling body. Lower = smoother, higher = snappier",
+    "follow": 21.0,
+    "all": {"straightens": 5.0, "go": [0, 0, 0], "top": 0, "lean": 0, "turn": 0, "head": [0, 0, 0], "knees": 0, "arms": 0, "tight": 0, "tight_for": 0.1, "calm": 5.0, "grip": 5.0},
+    "ko_lifted": {"go": [-1.7, 2.3, 0], "top": 0.35, "lean": 1.3, "head": [-0.7, 0.4, 0], "knees": 1.2, "arms": 2.6, "tight": 0.06, "tight_for": 0.25},
+    "ko_spun": {"go": [-1.0, 0.5, 0], "top": 0.5, "lean": 0.4, "turn": 4.5, "head": [-0.4, 0, 0.8], "knees": 1.4, "arms": 2.2, "tight": 0.05, "tight_for": 0.30},
+    "ko_timber": {"go": [-0.2, 0, 0], "lean": 1.5, "head": [-0.4, 0, 0], "arms": 0.4, "tight": 0.35, "tight_for": 0.55},
+    "ko_folds": {"straightens": 2.0, "go": [-0.2, 0, 0.9], "top": 0.9, "lean": 0.5, "turn": 0.8, "head": [0, -0.2, 0.5], "knees": 1.6, "tight": 0.0}
+  },
   "_stumbles": "Staying on their feet, only just: wobble, one knee touches the ice, once right round, or arms going like a windmill",
   "stumbles": {
     "fall": ["wobble", "windmill"],

@@ -656,8 +656,8 @@ func boards_hits() -> void:
 		for s in 60:
 			var g := fresh(); g.rng_state = s * 7919 + 1
 			var y := 12.6 if near else 0.0
-			g.rpos = Vector2(0, y - 0.8); g.rvel = Vector2(0, 4.6); g.runners[0].hit_dir = Vector2(0, 1); g.runners[0].hit_t = 0.2
-			var q := Runner.new(); q.idx = 1; q.team = 1; q.att = -1.0; q.pos = Vector2(0, y); q.face = 0.0; g.runners.append(q)
+			g.rpos = Vector2(-17, y - 0.8); g.rvel = Vector2(0, 4.6); g.runners[0].hit_dir = Vector2(0, 1); g.runners[0].hit_t = 0.2
+			var q := Runner.new(); q.idx = 1; q.team = 1; q.att = -1.0; q.pos = Vector2(-17, y); q.face = 0.0; g.runners.append(q)      # not at the bench: there they go over the boards
 			g.events.clear(); g._hit(g.runners[0], q)
 			var down := false; var banged := false; var up_first := true
 			for k in 45:

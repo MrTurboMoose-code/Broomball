@@ -1,7 +1,7 @@
 #!/bin/bash
 # tests/support.sh [medium|easy|hard = who you play] [first seed] [last seed] [mins=2 = shorter games] [way.zone.pinch=9 ...]   Whole games, ten at once, added up. Under twenty is mostly luck.
 cd "$(dirname "$0")/.."
-G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 seq "${2:-1}" "${3:-20}" | xargs -P "${JOBS:-10}" -I{} timeout "${LIMIT:-200}" "$G" --headless --path "${AT:-.}" -s "${S:-tests/support.gd}" -- seed={} foe="${1:-medium}" "${@:4}" 2>&1 | grep -E "^SUP|SCRIPT ERROR|Parse Error" | python -c '
 import sys, json
 T = {}; g = 0

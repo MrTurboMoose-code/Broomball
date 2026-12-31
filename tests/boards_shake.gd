@@ -24,7 +24,7 @@ func _go() -> void:
 	while not g.m.live() and t < 3000: t += 1; await process_frame
 	var turns := {}; var into := -9.0; var into_at := ""; var leap := 0.0; var leap_at := ""; var frames := 0; var nans := 0; var shaken := 0; var gone := 0; var unseen := 0
 	for n in ([film] if film >= 0 else [int(arg("only", "0"))] if int(arg("only", "99")) < 90 else range(hits)):
-		var spot: Vector2 = [Vector2(4, -11.5), Vector2(-9, 11.6), Vector2(27.2, -9.4), Vector2(-29.0, 4.5), Vector2(10, 11.6), Vector2(-26.2, -9.8), Vector2(-14, -11.6), Vector2(28.8, 5.5)][n % 8]
+		var spot: Vector2 = [Vector2(4, -11.5), Vector2(-17, 11.6), Vector2(27.2, -9.4), Vector2(-29.0, 4.5), Vector2(18, 11.6), Vector2(-26.2, -9.8), Vector2(-14, -11.6), Vector2(28.8, 5.5)][n % 8]
 		var nrm := Rink.edge_normal(spot); spot -= nrm * (Rink.edge(spot) + [0.36, 0.8, 1.3][n % 3])
 		var p: Runner = g.runners[6 + n % 3]; var q: Runner = g.runners[g.ctrl0 if n % 2 == 0 else 1 + n % 3]
 		for o: Runner in g.runners: if not o.out: o.st = Sim.St.RUN; o.st_t = 0.0; o.vel = Vector2.ZERO; o.lost_t = 0.0; if o != p and o != q: o.pos = Vector2(o.idx * 1.6 - 8.0, 0.0) - Vector2(signf(spot.x) * 8.0, 0)

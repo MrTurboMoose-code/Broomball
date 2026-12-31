@@ -935,9 +935,29 @@ func _line_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float) ->
 		if q.team != p.team and not q.out and q.idx != w.carrier:
 			x = minf(x, q.pos.x * a + q.vel.x * a * 0.4 - float(l.goal_side))
 	x -= float(skill[p.team].loose)
+	if near and _holds(w, p, bx, a):                     # stands up on the line instead of backing off (playtest, R46)
+		return Vector2(clampf(maxf(x, float(l.hold)), -12.0, float(l.stand)) * a, clampf(b.y + (w.runners[w.carrier].vel.y * 0.35 if w.carrier >= 0 else 0.0), -float(l.hold_wide), float(l.hold_wide)))
 	if not near:
 		x -= float(l.stagger)
 	return Vector2(clampf(x, -12.0, float(l.stand)) * a, side * (float(l.wide) if near else float(l.middle)))
+
+
+## May the one on the ball's side stay on the line? Only with a teammate behind him for everybody of theirs who's up there, and while the ball is still in.
+func _holds(w: Sim, p: Runner, bx: float, a: float) -> bool:
+	var l: Dictionary = ways.line
+	if w.carrier < 0 or bx < float(l.still_in) or bx > float(l.hold_from) or p.pos.x * a > bx or w.m.offs[p.team] or w.m.shorthanded(w, p.team) or _careful(w, p.team):
+		return false
+	var behind := 0
+	var ahead := 0
+	for q: Runner in w.runners:
+		if q.out or q.lying() or q == p or q.idx == w.carrier:
+			continue
+		var x := q.pos.x * a
+		if q.team == p.team:
+			behind += int(x < float(l.hold) - 0.5)
+		elif x + q.vel.x * a * 0.4 < float(l.hold):
+			ahead += 1
+	return behind >= maxi(1, ahead)
 
 
 ## Who steps up to keep it in: a defender who gets there when the ball does, while it's still in, on somebody by the boards, slow or crowded,

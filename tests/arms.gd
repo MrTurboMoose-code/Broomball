@@ -44,6 +44,7 @@ func _go() -> void:
 		for k: String in ["elbow_back", "hand_back", "elbow_up", "elbow_jump", "hand_jump", "stretched", "in_body", "broom", "others", "ice"]:
 			var part: float = bad.get(who + k, 0) * (600.0 if k in ["broom", "others", "ice"] else 100.0) / t
 			var most: float = {"elbow_jump": 0.25, "hand_jump": 0.15, "stretched": 1.5, "in_body": 1.0, "broom": 0.5, "others": 0.5, "ice": 0.3}.get(k, 0.3)
+			if who == "ref" and k in ["elbow_jump", "hand_jump"]: most += 0.10      # every signal is a quick arm, so it goes by how many whistles that game has: 0.05 to 0.28 over eight games, with the same code
 			line += "  %s %.2f%%" % [k, part]
 			if part > most: fails += 1
 		print(line, "   worst elbow jump %.2f m, hand %.2f m" % [worst.get(who + "e", 0.0), worst.get(who + "h", 0.0)], "  elbow furthest back %.2f" % deep.get(who + "elbow", 0.0), "   in: ", worst.get(who + "why", ""))

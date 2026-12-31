@@ -11,12 +11,14 @@ var frame: MeshInstance3D
 var _at := Vector3.ZERO                  # here: x behind the goal line, y up, z across
 var _push := Vector3.ZERO                # how far out it goes at most
 var _t := 9.0                            # since it was hit
+var off := Vector3.ZERO                  # see stand()
+var _side := 1.0
 var _top := 1.0                          # what makes the first swing go exactly that far
 
 
 func _init(s: float) -> void:
-	position = Vector3(s * Rink.GOAL_X, 0, 0)
-	rotation.y = 0.0 if s > 0.0 else PI
+	_side = s
+	stand(Vector3.ZERO)
 	var w: float = TAU / num.swing
 	var peak := atan(w / float(num.calm)) / w
 	_top = 1.0 / (sin(w * peak) * exp(-peak * float(num.calm)))
@@ -83,7 +85,7 @@ func give(ball: Vector3) -> Vector3:
 
 
 # ---------------------------------------------------------------- where the string really is
-## The game takes the net for a simple box. The one on screen has round corners, sags and bulges, and the ball is drawn a bit big: it stuck out through the
+## The game takes the net for a simple box. The one on screen sags and bulges, and the ball is drawn a bit big: it stuck out through the
 ## string (playtest, R42). So it's drawn just clear of it. Same shape as sheet(), wall() and roof() in tools/blender/gear.py, same bulge as netting.gdshader.
 const BIG := 0.0876 + 0.012              # the ball as it's drawn, and the string
 const ROWS := 16
@@ -101,19 +103,18 @@ static func _hang() -> void:
 		for i in COLS + 1:
 			var s := float(i) / COLS * 2.0 - 1.0
 			var a := absf(s)
-			var at := Vector2(deep * (1.0 - 0.07 * pow(a / 0.55, 6.0)), signf(s) * w * 0.92 * a / 0.55)
-			if a > 0.55:
-				at = Vector2(deep * 0.93 * (1.0 - a) / 0.45, signf(s) * (w - w * 0.08 * (1.0 - a) / 0.45))
-			var up := Vector2(minf(at.x, deep * 0.55 * pow(at.x / (deep + 0.001), 0.8)) if at.x > 0.0 else 0.0, at.y * (1.0 - 0.02 * at.x))
-			var q := at.lerp(up, pow(v, 1.6))
-			row.append(Vector3(q.x + sin(PI * v) * 0.05 * minf(1.0, at.x / 0.3), v * (top - 0.01), q.y))
+			var here := lerpf(deep, Rink.GOAL_DEPTH_TOP, v)
+			var q := Vector2(here * (1.0 - a) * 3.0, signf(s) * w)
+			if a <= 0.6667:
+				q = Vector2(here + 0.04 * sin(PI * v) * (1.0 - pow(minf(a * 1.5, 1.0), 4.0)), signf(s) * w * minf(a * 1.5, 1.0))
+			row.append(Vector3(q.x, v * (top - 0.01), q.y))
 		_wall.append(row)
 
 
 func _bulged(p: Vector3, push: Vector3, on_top: bool) -> Vector3:
-	var loose := smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y)
+	var loose := smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y) * smoothstep(0.0, 0.25, Vector2(1.0 - 0.163 * p.y - p.x, 1.082 - absf(p.z)).length())
 	if on_top:
-		loose = smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.56 - p.x) * smoothstep(0.0, 0.20, 1.0 - absf(p.z))
+		loose = smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.75 - p.x) * smoothstep(0.0, 0.20, 1.0 - absf(p.z))
 	var d := p.distance_squared_to(_at)
 	return p + push * loose * (0.72 * exp(-d * float(num.tight)) + 0.28 * exp(-d * float(num.tight) * 0.18))
 
@@ -132,9 +133,9 @@ func clear(drawn: Vector3, real: Vector3) -> Vector3:
 	var push := _push * swing()
 	for _n in 3:
 		var was := p
-		if p.x < Rink.GOAL_DEPTH * 0.56 + (0.0 if in_it else 0.05) and absf(p.z) < Rink.GOAL_HALF and (in_it or g.y > top):      # the roof
-			var v := clampf(p.x / (Rink.GOAL_DEPTH * 0.56), 0.0, 1.0)
-			var u := clampf(p.z / ((Rink.GOAL_HALF + Rink.POST_R) * (1.0 - 0.1 * v)) * 0.5 + 0.5, 0.0, 1.0)
+		if p.x < Rink.GOAL_DEPTH_TOP + (0.0 if in_it else 0.05) and absf(p.z) < Rink.GOAL_HALF and (in_it or g.y > top):      # the roof
+			var v := clampf(p.x / (Rink.GOAL_DEPTH_TOP), 0.0, 1.0)
+			var u := clampf(p.z / (Rink.GOAL_HALF + Rink.POST_R) * 0.5 + 0.5, 0.0, 1.0)
 			var roof := _bulged(Vector3(p.x, top - 0.015 - 0.05 * sin(PI * v) * sin(PI * u), p.z), push, true).y
 			p.y = minf(p.y, roof - BIG) if in_it else maxf(p.y, roof + BIG)
 		if in_it or g.y < top:                       # and all the way round
@@ -175,14 +176,22 @@ func clear(drawn: Vector3, real: Vector3) -> Vector3:
 
 ## For a replay: how it was, and back to it.
 func state() -> Array:
-	return [_at, _push, _t]
+	return [_at, _push, _t, off]
 
 
 func put(was: Array, more := 0.0) -> void:
 	_at = was[0]
 	_push = was[1]
 	_t = was[2] + more
+	stand(was[3] if was.size() > 3 else Vector3.ZERO)      # goals saved before 0.47 don't have it
 	show_it()
+
+
+## Off its pegs: how far it has slid along and across the rink, and turned.
+func stand(at: Vector3) -> void:
+	off = at
+	position = Vector3(_side * Rink.GOAL_X + at.x, 0, at.y)
+	rotation.y = (0.0 if _side > 0.0 else PI) - at.z
 
 
 func step(dt: float) -> void:

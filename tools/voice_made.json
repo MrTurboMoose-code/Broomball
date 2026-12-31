@@ -135,6 +135,54 @@
 "secs": 1.37,
 "heard": "Somebody's open in front."
 },
+"attack_14": {
+"of": "c50883f1b5",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.2,
+"heard": "setting something up here."
+},
+"attack_15": {
+"of": "f6a9536fac",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.34,
+"heard": "They're taking their time with it."
+},
+"attack_16": {
+"of": "27dac5ec80",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.27,
+"heard": "trying to find a hole."
+},
+"attack_17": {
+"of": "313dd00827",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.62,
+"heard": "Still in there, still looking."
+},
+"attack_18": {
+"of": "3c366c8530",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.12,
+"heard": "one pass away from a real chance."
+},
+"attack_19": {
+"of": "6bc97e85b3",
+"alt": 0,
+"right": 0.97,
+"same": 0.58,
+"secs": 1.69,
+"heard": "The defense has to be careful here."
+},
 "attack_2": {
 "of": "ca9a0ddf7d",
 "alt": 0,
@@ -142,6 +190,22 @@
 "same": 0.69,
 "secs": 1.48,
 "heard": "looking for somebody in front."
+},
+"attack_20": {
+"of": "33ffdbb248",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.75,
+"heard": "turning, looking, waiting."
+},
+"attack_21": {
+"of": "f54f4c9a05",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.63,
+"heard": "around the edge of the crease."
 },
 "attack_3": {
 "of": "534a6c92f2",
@@ -383,6 +447,46 @@
 "secs": 1.78,
 "heard": "What can you say about this goalie?"
 },
+"big_save_16": {
+"of": "c5e208613c",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.41,
+"heard": "Where did that come from?"
+},
+"big_save_17_f": {
+"of": "7a1e8414fd",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.53,
+"heard": "Oh, she thought she had it!"
+},
+"big_save_17_m": {
+"of": "f79ecae281",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.58,
+"heard": "Oh, he thought he had it!"
+},
+"big_save_18": {
+"of": "f8e821e856",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.86,
+"heard": "Not tonight, what a save!"
+},
+"big_save_19": {
+"of": "b3ff32167d",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.96,
+"heard": "Oh, a beauty of a save."
+},
 "big_save_1_f": {
 "of": "18266c07f4",
 "alt": 0,
@@ -406,6 +510,62 @@
 "same": 0.57,
 "secs": 0.93,
 "heard": "What a stop!"
+},
+"big_save_20": {
+"of": "7a820515da",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.52,
+"heard": "The goalie just stole one!"
+},
+"big_save_21": {
+"of": "3e3fccc613",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.12,
+"heard": "How is that not a goal?"
+},
+"big_save_22": {
+"of": "469a8701ad",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.54,
+"heard": "Somebody call the police, robbery!"
+},
+"big_save_23": {
+"of": "6772c56109",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.72,
+"heard": "Oh, denied! What a stop!"
+},
+"big_save_24": {
+"of": "389807c147",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.53,
+"heard": "That's the save of the night!"
+},
+"big_save_25_f": {
+"of": "3cf37a2f50",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.24,
+"heard": "She can't believe it! Neither can I!"
+},
+"big_save_25_m": {
+"of": "b58b049c49",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.15,
+"heard": "He can't believe it! Neither can I!"
 },
 "big_save_3": {
 "of": "cf01fce5b2",
@@ -495,6 +655,22 @@
 "secs": 0.73,
 "heard": "Great block."
 },
+"blocked_10": {
+"of": "676f92d02f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.96,
+"heard": "doesn't get through."
+},
+"blocked_11": {
+"of": "e745b48157",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.65,
+"heard": "A wall of bodies in there."
+},
 "blocked_2": {
 "of": "462419487d",
 "alt": 0,
@@ -543,6 +719,22 @@
 "secs": 1.02,
 "heard": "couldn't get it through."
 },
+"blocked_8": {
+"of": "7174ccbbf9",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.22,
+"heard": "somebody got in the way."
+},
+"blocked_9": {
+"of": "d16bc2a7ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.29,
+"heard": "That's a brave block!"
+},
 "blowout_0": {
 "of": "1ca195d331",
 "alt": 0,
@@ -582,6 +774,22 @@
 "same": 0.52,
 "secs": 2.52,
 "heard": "It's turning into a long night on the other bench."
+},
+"blowout_5": {
+"of": "da9d288e11",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.24,
+"heard": "At this point, I'd change the subject."
+},
+"blowout_6": {
+"of": "d37bb1154b",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.91,
+"heard": "The other bench has gone very quiet."
 },
 "boards_0": {
 "of": "8b1c3e03ac",
@@ -823,6 +1031,22 @@
 "secs": 1.92,
 "heard": "Here's a chance, all alone."
 },
+"breakaway_8": {
+"of": "80cf3512a1",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.7,
+"heard": "Look out, all alone!"
+},
+"breakaway_9": {
+"of": "70bc8780f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.5,
+"heard": "Clear road to the goal."
+},
 "chat_0": {
 "of": "81bcccc089",
 "alt": 0,
@@ -871,6 +1095,54 @@
 "secs": 1.35,
 "heard": "A lot of game left to play."
 },
+"chat_14": {
+"of": "02d65ea2ec",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 4.51,
+"heard": "The brooms have a rubber or plastic head these days, no straw on this ice."
+},
+"chat_15": {
+"of": "0455335313",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 3.63,
+"heard": "People have been playing this on frozen ponds for more than a hundred years."
+},
+"chat_16": {
+"of": "d548c7c6f0",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 3.73,
+"heard": "If you've never tried running on ice, don't try it on the way to your car."
+},
+"chat_17": {
+"of": "6be66c4551",
+"alt": 0,
+"right": 0.99,
+"same": 0.61,
+"secs": 3.89,
+"heard": "Six aside, counting the goalies, there's nowhere to hide out there."
+},
+"chat_18": {
+"of": "71f44c8c25",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.58,
+"heard": "I tried this game once, my knees still talk about it."
+},
+"chat_19": {
+"of": "d99c982114",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 4.07,
+"heard": "That ball is about the size of a grapefruit and it hurts a lot more."
+},
 "chat_2": {
 "of": "035390491e",
 "alt": 0,
@@ -879,6 +1151,86 @@
 "secs": 1.71,
 "heard": "You can hear the brooms from up here."
 },
+"chat_20": {
+"of": "94d4e15053",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 3.72,
+"heard": "No skates to sharpen in this game, just lace them up and go."
+},
+"chat_21": {
+"of": "4cc3177ebb",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.98,
+"heard": "My grandmother plays this game, she'd like me to call more penalties."
+},
+"chat_22": {
+"of": "85e7cf131f",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.85,
+"heard": "Good clean ice tonight, until somebody falls on it."
+},
+"chat_23": {
+"of": "c37e4123e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.87,
+"heard": "The popcorn is good here, in case anybody's wondering."
+},
+"chat_24": {
+"of": "c8b1ffe2ed",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.98,
+"heard": "It takes a full season to learn how to stop on this ice."
+},
+"chat_25": {
+"of": "eb93dfe304",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 3.97,
+"heard": "The secret is short steps, long steps,  and you're sitting down."
+},
+"chat_26": {
+"of": "3e28b94fc3",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 3.47,
+"heard": "Somebody in the stands brought a cow bell, of course they did."
+},
+"chat_27": {
+"of": "623441e261",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.5,
+"heard": "I like this game. Have I said that already?"
+},
+"chat_28": {
+"of": "33f34a89cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.28,
+"heard": "A lot of these players have to be at work in the morning."
+},
+"chat_29": {
+"of": "c0a5fd1b12",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 3.11,
+"heard": "That's hard work out there, running on ice for a whole shift."
+},
 "chat_3": {
 "of": "9682edbb4d",
 "alt": 0,
@@ -886,6 +1238,70 @@
 "same": 0.54,
 "secs": 3.69,
 "heard": "Broomball, running shoes, a ball and a whole lot of nerves."
+},
+"chat_30": {
+"of": "1404d9350c",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.6,
+"heard": "I've seen friendlier games at a family reunion."
+},
+"chat_31": {
+"of": "3a132ffe89",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.84,
+"heard": "The bench is getting loud down there."
+},
+"chat_32": {
+"of": "405fcfe762",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 3.22,
+"heard": "The referees have been busy and nobody's thanked them yet."
+},
+"chat_33": {
+"of": "cbf1b88cfd",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.84,
+"heard": "If you're just joining us, find a seat.  It's been fun."
+},
+"chat_34": {
+"of": "06cc9e156c",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.26,
+"heard": "You need a good helmet, good shoes, and very understanding knees."
+},
+"chat_35": {
+"of": "f5576c20ab",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.96,
+"heard": "There's coffee in the lobby and I'm told some of it's fresh."
+},
+"chat_36": {
+"of": "32b623f4f1",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.88,
+"heard": "These teams know each other well, maybe too well."
+},
+"chat_37": {
+"of": "0ed873357e",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 4.13,
+"heard": "It's a simple game. Run, swing, and try to stay on your feet."
 },
 "chat_4": {
 "of": "8b10564b28",
@@ -935,6 +1351,166 @@
 "secs": 1.66,
 "heard": "You've got to have good legs for this game."
 },
+"chat_big_0": {
+"of": "f2dbbb9d13",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.86,
+"heard": "It's going to take a small miracle now."
+},
+"chat_big_1": {
+"of": "6cfa0e1ebd",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.35,
+"heard": "They'll need to start scoring, and soon."
+},
+"chat_big_2": {
+"of": "fe044a753a",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 3.3,
+"heard": "One team came to play, the other one came for the hot dogs."
+},
+"chat_big_3": {
+"of": "40f6ecf70a",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.67,
+"heard": "That's a lot of goals to make up."
+},
+"chat_big_4": {
+"of": "523e4a1771",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.24,
+"heard": "They won't quit, but it's a steep hill from here."
+},
+"chat_close_0": {
+"of": "771beb617f",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 2.43,
+"heard": "only one goal in it anybody's game"
+},
+"chat_close_1": {
+"of": "e95dd6bc61",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.73,
+"heard": "One goal is all that's between them?"
+},
+"chat_close_2": {
+"of": "05bab46d76",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.13,
+"heard": "It's close. It's very close."
+},
+"chat_close_3": {
+"of": "d0c4e1bd61",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.24,
+"heard": "One good bounce, and we're tied."
+},
+"chat_close_4": {
+"of": "f7c9c7c71b",
+"alt": 0,
+"right": 0.95,
+"same": 0.49,
+"secs": 2.4,
+"heard": "There are only one shot away from evening this up."
+},
+"chat_nil_0": {
+"of": "8db261171c",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 3.24,
+"heard": "Still no score.  The goalies are enjoying themselves."
+},
+"chat_nil_1": {
+"of": "e61703b9a0",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.86,
+"heard": "Nothing on the board yet, but it's coming."
+},
+"chat_nil_2": {
+"of": "1cc1a00e78",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.86,
+"heard": "zero to zero, and nobody's giving an inch."
+},
+"chat_nil_3": {
+"of": "917ee3916d",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.72,
+"heard": "We're still waiting for that first goal."
+},
+"chat_nil_4": {
+"of": "e00de0c901",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 2.83,
+"heard": "No goals so far, plenty of bruises though."
+},
+"chat_tied_0": {
+"of": "66de23f70f",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.94,
+"heard": "Nothing between these two teams tonight."
+},
+"chat_tied_1": {
+"of": "edb20faf5e",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.05,
+"heard": "It's all even, and you can feel it in here."
+},
+"chat_tied_2": {
+"of": "557f0c0315",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 2.41,
+"heard": "Tied up, the next one is going to be a big one."
+},
+"chat_tied_3": {
+"of": "31e8b87842",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.15,
+"heard": "You couldn't fit a broom between these two teams."
+},
+"chat_tied_4": {
+"of": "161cf66935",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 2.82,
+"heard": "dead even. This could go either way."
+},
 "close_gap_0": {
 "of": "f36c307568",
 "alt": 0,
@@ -974,6 +1550,22 @@
 "same": 0.51,
 "secs": 0.94,
 "heard": "They're coming back."
+},
+"close_gap_5": {
+"of": "03cf153791",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.34,
+"heard": "Now this is a game again."
+},
+"close_gap_6": {
+"of": "abb5f51b71",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.18,
+"heard": "That makes it interesting."
 },
 "club_ball_axemen": {
 "of": "2ea0afcfca",
@@ -2071,6 +2663,54 @@
 "secs": 0.93,
 "heard": "Here comes the drop."
 },
+"draw_12": {
+"of": "489e6eb7e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.47,
+"heard": "Brooms down for the draw."
+},
+"draw_13": {
+"of": "f098115b89",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.44,
+"heard": "Another battle at the dot."
+},
+"draw_14": {
+"of": "120bb9ff5c",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.95,
+"heard": "Who wants this one?"
+},
+"draw_15": {
+"of": "5a680e660f",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.75,
+"heard": "Let's see who's quicker this time."
+},
+"draw_16": {
+"of": "3ef82966a0",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.0,
+"heard": "Heads down, brooms down."
+},
+"draw_17": {
+"of": "c70ba3a46f",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 0.98,
+"heard": "and we drop it again."
+},
 "draw_2": {
 "of": "911b98d131",
 "alt": 0,
@@ -2631,6 +3271,54 @@
 "secs": 1.12,
 "heard": "Covered up by the goalie."
 },
+"frozen_10": {
+"of": "0f73370f0f",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.01,
+"heard": "the goalie wraps it up."
+},
+"frozen_11": {
+"of": "64fe6d6105",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.79,
+"heard": "That's a whistle and a breather."
+},
+"frozen_12": {
+"of": "f3f4e31cd3",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.44,
+"heard": "safe and sound with the goalie."
+},
+"frozen_13": {
+"of": "9ec3ec2f96",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.76,
+"heard": "Smothered, face-off coming."
+},
+"frozen_14": {
+"of": "7757fe5e1e",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.81,
+"heard": "The goalie falls on it, and that's that."
+},
+"frozen_15": {
+"of": "5d1402c570",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.4,
+"heard": "nothing left to poke at.  Whistle."
+},
 "frozen_2": {
 "of": "c65c0c4e55",
 "alt": 0,
@@ -2854,6 +3542,166 @@
 "same": 0.44,
 "secs": 1.25,
 "heard": "Scores! What a goal!"
+},
+"goal_20_f": {
+"of": "0254fcaf24",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.04,
+"heard": "Oh my! She scores!"
+},
+"goal_20_m": {
+"of": "0aa7bc5389",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.13,
+"heard": "Oh my! He scores!"
+},
+"goal_21_f": {
+"of": "21a8d309de",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.61,
+"heard": "She makes no mistake, a goal!"
+},
+"goal_21_m": {
+"of": "937f1c65cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.6,
+"heard": "He makes no mistake. A goal!"
+},
+"goal_22": {
+"of": "9e2b2b8d19",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 2.49,
+"heard": "It's in! It's in! What a goal!"
+},
+"goal_23": {
+"of": "e07d08346a",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.0,
+"heard": "Bang! And it's in the net!"
+},
+"goal_24_f": {
+"of": "3b5372de37",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.23,
+"heard": "She scores, they're on their feet."
+},
+"goal_24_m": {
+"of": "15e11abb54",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 2.19,
+"heard": "He scores, they're on their feet!"
+},
+"goal_25_f": {
+"of": "7a2c7506ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 2.22,
+"heard": "How about that? She scores!"
+},
+"goal_25_m": {
+"of": "66793247a8",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.89,
+"heard": "How about that? He scores!"
+},
+"goal_26": {
+"of": "a6ef2e60cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.3,
+"heard": "And that's a goal! What a finish!"
+},
+"goal_27_f": {
+"of": "ddc8665d10",
+"alt": 0,
+"right": 0.96,
+"same": 0.59,
+"secs": 2.28,
+"heard": "cop of the world, she scores."
+},
+"goal_27_m": {
+"of": "6ef965a399",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 2.92,
+"heard": "top of the world, he scores!"
+},
+"goal_28": {
+"of": "27897d6133",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 2.04,
+"heard": "Just like that, it's a goal!"
+},
+"goal_29_f": {
+"of": "ff00ef990f",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.64,
+"heard": "She found the hole, she scores!"
+},
+"goal_29_m": {
+"of": "1f5f407d3a",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.43,
+"heard": "He found the hole, he scores!"
+},
+"goal_30_f": {
+"of": "ef8fe3710c",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 2.05,
+"heard": "Put it on the board, she scores!"
+},
+"goal_30_m": {
+"of": "83172ae3ea",
+"alt": 0,
+"right": 0.92,
+"same": 0.51,
+"secs": 2.74,
+"heard": "Cook, put it on the board, he scores."
+},
+"goal_31_f": {
+"of": "9b12696522",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.29,
+"heard": "Oh, you'll want to see that one again! She scores!"
+},
+"goal_31_m": {
+"of": "dc13933766",
+"alt": 0,
+"right": 1.0,
+"same": 0.65,
+"secs": 3.48,
+"heard": "Oh, you'll want to see that one again! He scores!"
 },
 "goal_3_f": {
 "of": "70bdc312d2",
@@ -3367,6 +4215,94 @@
 "secs": 1.62,
 "heard": "steps up and hits him."
 },
+"hit_12": {
+"of": "ab4621c1a9",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.11,
+"heard": "bounced off that one."
+},
+"hit_13": {
+"of": "76115aee66",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.16,
+"heard": "Welcome to the game."
+},
+"hit_14_f": {
+"of": "fe254a592e",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 0.87,
+"heard": "right off her feet."
+},
+"hit_14_m": {
+"of": "71ba7b0364",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.03,
+"heard": "right off his feet."
+},
+"hit_15": {
+"of": "4a94dc0981",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.22,
+"heard": "That's a good clean hit."
+},
+"hit_16": {
+"of": "9ae89c0c94",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.95,
+"heard": "Oh, that's one for the highlights!"
+},
+"hit_17": {
+"of": "3e9a7e8cb5",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.1,
+"heard": "lowers the shoulder."
+},
+"hit_18_f": {
+"of": "2b02aeec30",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.42,
+"heard": "took her right out of the play."
+},
+"hit_18_m": {
+"of": "569c5195da",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.5,
+"heard": "took him right out of the play."
+},
+"hit_19_f": {
+"of": "bb187bcfc8",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.91,
+"heard": "sits her down."
+},
+"hit_19_m": {
+"of": "28aa81798b",
+"alt": 0,
+"right": 0.77,
+"same": 0.43,
+"secs": 1.01,
+"heard": "Sit some down!"
+},
 "hit_2": {
 "of": "0ff8e718e8",
 "alt": 0,
@@ -3471,6 +4407,30 @@
 "secs": 1.23,
 "heard": "Oh, what a hit!"
 },
+"huge_hit_10_f": {
+"of": "a5f4d7f751",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 1.5,
+"heard": "She got hit by a truck!"
+},
+"huge_hit_10_m": {
+"of": "857ce5fe51",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.24,
+"heard": "He got hit by a truck."
+},
+"huge_hit_11": {
+"of": "be2ec2e373",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.97,
+"heard": "They felt that one in the parking lot."
+},
 "huge_hit_1_f": {
 "of": "02323dc353",
 "alt": 0,
@@ -3558,6 +4518,22 @@
 "same": 0.48,
 "secs": 1.87,
 "heard": "an absolutely crushing hit."
+},
+"huge_hit_8": {
+"of": "ea3353e28a",
+"alt": 0,
+"right": 0.93,
+"same": 0.45,
+"secs": 1.86,
+"heard": "Oh, that's gonna be sore tomorrow."
+},
+"huge_hit_9": {
+"of": "c1238e4bc3",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.8,
+"heard": "Goodness, what a collision."
 },
 "hurt_0_f": {
 "of": "64eee376e9",
@@ -3975,6 +4951,30 @@
 "secs": 1.25,
 "heard": "And there's the lead."
 },
+"lead_5": {
+"of": "399a9e0b6c",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.99,
+"heard": "And just like that, they're ahead!"
+},
+"lead_6": {
+"of": "4063f9237f",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.77,
+"heard": "They've got their noses in front."
+},
+"lead_7": {
+"of": "39690d662f",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.3,
+"heard": "They lead!  Listen to that bench!"
+},
 "line_change_0": {
 "of": "4c894d8d3f",
 "alt": 0,
@@ -4127,6 +5127,22 @@
 "secs": 1.13,
 "heard": "Who's going to get there?"
 },
+"loose_10": {
+"of": "10db1fcfaf",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 1.21,
+"heard": "Look at them scramble!"
+},
+"loose_11": {
+"of": "6067672ccc",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.07,
+"heard": "It could go anywhere."
+},
 "loose_2": {
 "of": "877ff9e65d",
 "alt": 0,
@@ -4175,6 +5191,22 @@
 "secs": 0.8,
 "heard": "Still loose."
 },
+"loose_8": {
+"of": "eddf7c22cd",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.22,
+"heard": "somebody jump on it."
+},
+"loose_9": {
+"of": "5a4c490e88",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.16,
+"heard": "Everybody's after it."
+},
 "middle_0": {
 "of": "801c8b85f3",
 "alt": 0,
@@ -4190,6 +5222,54 @@
 "same": 0.55,
 "secs": 0.95,
 "heard": "across center."
+},
+"middle_10": {
+"of": "67e89194f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.34,
+"heard": "Nobody's stepped up yet."
+},
+"middle_11": {
+"of": "ef16905103",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.23,
+"heard": "into open ice!"
+},
+"middle_12": {
+"of": "36cde334b4",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.0,
+"heard": "On the move now!"
+},
+"middle_13": {
+"of": "c4d4c86e07",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.36,
+"heard": "Looking for a way through?"
+},
+"middle_14": {
+"of": "4742181b9b",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 0.93,
+"heard": "Here they come again."
+},
+"middle_15": {
+"of": "6f0ebf6e17",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.3,
+"heard": "Good speed through the middle."
 },
 "middle_2": {
 "of": "1c223cb0da",
@@ -8161,6 +9241,38 @@
 "secs": 1.02,
 "heard": "Zacharias!"
 },
+"net_off_0": {
+"of": "8aa477ea26",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.96,
+"heard": "The nets come off, they'll have to stop."
+},
+"net_off_1": {
+"of": "d31718e1e8",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 2.75,
+"heard": "The net is off its pegs, and there's the whistle."
+},
+"net_off_2": {
+"of": "541ff2d072",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.91,
+"heard": "There goes the net.  Give them a moment to put it back."
+},
+"net_off_3": {
+"of": "4374143814",
+"alt": 0,
+"right": 0.97,
+"same": 0.57,
+"secs": 2.68,
+"heard": "The net's been knocked loose, play has stopped."
+},
 "no_goal_0": {
 "of": "fb529be66b",
 "alt": 0,
@@ -9817,6 +10929,38 @@
 "secs": 2.38,
 "heard": "offside.  They were in too early."
 },
+"offside_10": {
+"of": "d99b565894",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.04,
+"heard": "Too early again? Offside."
+},
+"offside_11": {
+"of": "e945d3269f",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.3,
+"heard": "A little impatient there, offside."
+},
+"offside_12": {
+"of": "40ba479dd2",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 2.51,
+"heard": "Whistle, somebody crossed the line too soon."
+},
+"offside_13": {
+"of": "58ce750a53",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.61,
+"heard": "Offside, back they go."
+},
 "offside_2": {
 "of": "d73e81880c",
 "alt": 0,
@@ -10137,6 +11281,110 @@
 "secs": 2.36,
 "heard": "over the boards, and there's the whistle."
 },
+"out_6": {
+"of": "f699c22289",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 1.22,
+"heard": "Heads up in the stands."
+},
+"out_7": {
+"of": "4262f834f5",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.48,
+"heard": "That ball has left the building."
+},
+"out_8": {
+"of": "59a3e15317",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.6,
+"heard": "Gone! Keep that one, kid!"
+},
+"over_boards_0_f": {
+"of": "315100ca65",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.42,
+"heard": "over the boards, she goes."
+},
+"over_boards_0_m": {
+"of": "8162441c88",
+"alt": 0,
+"right": 1.0,
+"same": 0.42,
+"secs": 1.19,
+"heard": "over the boards, he goes."
+},
+"over_boards_1": {
+"of": "3ee5df3921",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.87,
+"heard": "Right over the top, oh my!"
+},
+"over_boards_2": {
+"of": "87337d4ede",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.23,
+"heard": "Into the front row, what a hit."
+},
+"over_boards_3_f": {
+"of": "fa0c87dacb",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 1.99,
+"heard": "She's gone! Clean over the boards!"
+},
+"over_boards_3_m": {
+"of": "eaf68d7ce0",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.13,
+"heard": "He's gone! Clean over the boards!"
+},
+"over_boards_4_f": {
+"of": "8a9da3a22f",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 2.27,
+"heard": "oh she got knocked right out of the rink"
+},
+"over_boards_4_m": {
+"of": "79f262e719",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.45,
+"heard": "Oh, he got knocked right out of the rink!"
+},
+"over_boards_5_f": {
+"of": "355d5d1f2c",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 3.1,
+"heard": "up over and out, somebody help her back in."
+},
+"over_boards_5_m": {
+"of": "b02bc44a87",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.21,
+"heard": "up, over and out, somebody help him back in."
+},
 "overtime_0": {
 "of": "fb588c50eb",
 "alt": 0,
@@ -10192,6 +11440,54 @@
 "same": 0.59,
 "secs": 1.07,
 "heard": "Bringing it out now."
+},
+"own_end_10": {
+"of": "a24cc499e1",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.43,
+"heard": "No rush back there."
+},
+"own_end_11": {
+"of": "0ab0658f78",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.7,
+"heard": "They'll try it again from the start."
+},
+"own_end_12": {
+"of": "4c8b489d76",
+"alt": 0,
+"right": 0.99,
+"same": 0.58,
+"secs": 2.07,
+"heard": "a quiet moment behind their own lines"
+},
+"own_end_13": {
+"of": "325c5f8dbb",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.54,
+"heard": "waiting for the others to get open."
+},
+"own_end_14": {
+"of": "0bbb781174",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.58,
+"heard": "Calm with the ball back there."
+},
+"own_end_15": {
+"of": "9453676b00",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.16,
+"heard": "Where's the open player?"
 },
 "own_end_2": {
 "of": "ba2e6e89cb",
@@ -10305,6 +11601,54 @@
 "secs": 1.33,
 "heard": "back the other way with it"
 },
+"pass_11": {
+"of": "c3982b03ea",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.09,
+"heard": "Good hands there."
+},
+"pass_12": {
+"of": "af1f4fce7c",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.45,
+"heard": "gives it up to a teammate."
+},
+"pass_13": {
+"of": "073d422ebf",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 0.99,
+"heard": "There's the pass."
+},
+"pass_14": {
+"of": "1bec1116b3",
+"alt": 0,
+"right": 0.78,
+"same": 0.41,
+"secs": 0.71,
+"heard": "Good luck!"
+},
+"pass_15": {
+"of": "643d58f1ee",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.1,
+"heard": "Over it goes!"
+},
+"pass_16": {
+"of": "e543b8efd4",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 1.49,
+"heard": "They're finding each other now."
+},
 "pass_2": {
 "of": "4c1537ee01",
 "alt": 0,
@@ -10400,6 +11744,118 @@
 "same": 0.46,
 "secs": 1.17,
 "heard": "Boarding is the call."
+},
+"pen_delay_hold_0": {
+"of": "5cd8191fed",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 4.15,
+"heard": "The goalie held on too long with nobody near.  Delay of game."
+},
+"pen_delay_hold_1": {
+"of": "4cdb5ee4d9",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.26,
+"heard": "You can't sit on the ball all day.  Two minutes for delay of game."
+},
+"pen_delay_hold_2": {
+"of": "3effed9e44",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.54,
+"heard": "Nobody around and the goalie still wouldn't play it.  That's a penalty."
+},
+"pen_delay_ice_0": {
+"of": "df9f2f6f89",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.68,
+"heard": "Icing again, that's two in a row and that's a penalty."
+},
+"pen_delay_ice_1": {
+"of": "2603a49a0d",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 2.24,
+"heard": "Two icings in a row.  Delay of game."
+},
+"pen_delay_ice_2": {
+"of": "9255a54e00",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 3.64,
+"heard": "The referee has seen enough of that, two minutes for delay of game."
+},
+"pen_delay_ice_3": {
+"of": "1187405f59",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.22,
+"heard": "back-to-back icings, and somebody has to sit for it."
+},
+"pen_delay_out_0_f": {
+"of": "4f546988ae",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 3.39,
+"heard": "straight over the boards from her own end.  That's a delay of game."
+},
+"pen_delay_out_0_m": {
+"of": "6248d4b2f6",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 3.18,
+"heard": "straight over the boards from his own end.  That's a delay of game."
+},
+"pen_delay_out_1": {
+"of": "c32b7f5aa8",
+"alt": 0,
+"right": 1.0,
+"same": 0.51,
+"secs": 2.87,
+"heard": "Two minutes for delay of game, you can't put it out from back there."
+},
+"pen_delay_out_2_f": {
+"of": "5a835ffd45",
+"alt": 0,
+"right": 1.0,
+"same": 0.56,
+"secs": 3.29,
+"heard": "Out of play from her own end, and that'll cost her two minutes."
+},
+"pen_delay_out_2_m": {
+"of": "adca98049b",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 3.54,
+"heard": "out of play from his own end, and that'll cost him two minutes."
+},
+"pen_delay_out_3_f": {
+"of": "80a9ba34f6",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.91,
+"heard": "delay of game. She just wanted it out of there and it went a bit too far."
+},
+"pen_delay_out_3_m": {
+"of": "b19454a6f2",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 4.17,
+"heard": "delay of game. He just wanted it out of there and it went a bit too far."
 },
 "pen_fighting_0": {
 "of": "fd33632c28",
@@ -11041,6 +12497,54 @@
 "secs": 1.25,
 "heard": "Let's see that one again."
 },
+"replay_goal_10": {
+"of": "d42c10e566",
+"alt": 0,
+"right": 1.0,
+"same": 0.64,
+"secs": 2.12,
+"heard": "Watch the broom here, right on the money."
+},
+"replay_goal_11": {
+"of": "3d0c7beaf6",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.79,
+"heard": "And there's nothing the goalie can do about that."
+},
+"replay_goal_12": {
+"of": "d85e0cfb35",
+"alt": 0,
+"right": 1.0,
+"same": 0.36,
+"secs": 0.91,
+"heard": "Here's how it happened."
+},
+"replay_goal_13": {
+"of": "b1ba95331d",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.23,
+"heard": "You could watch that all night."
+},
+"replay_goal_14": {
+"of": "1782a5ec4b",
+"alt": 0,
+"right": 1.0,
+"same": 0.41,
+"secs": 1.09,
+"heard": "That's how you draw it up."
+},
+"replay_goal_15": {
+"of": "6e7741191d",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.28,
+"heard": "Keep an eye on the ball here."
+},
 "replay_goal_2": {
 "of": "a6a280c054",
 "alt": 0,
@@ -11201,6 +12705,30 @@
 "secs": 1.93,
 "heard": "That's a goal nine times out of 10."
 },
+"replay_save_6": {
+"of": "a738780420",
+"alt": 0,
+"right": 1.0,
+"same": 0.44,
+"secs": 1.8,
+"heard": "I still don't know how that stayed out."
+},
+"replay_save_7": {
+"of": "fd950e474c",
+"alt": 0,
+"right": 1.0,
+"same": 0.4,
+"secs": 2.62,
+"heard": "Quick, quick, quick.  What a save."
+},
+"replay_save_8": {
+"of": "bc251bbd36",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.69,
+"heard": "Look at that again, just enough."
+},
 "roof_0": {
 "of": "a0b8b155ce",
 "alt": 0,
@@ -11289,6 +12817,54 @@
 "secs": 1.08,
 "heard": "handled nicely."
 },
+"save_14": {
+"of": "7997b5e38e",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 0.84,
+"heard": "Another stop."
+},
+"save_15": {
+"of": "386e8b3a2c",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 0.81,
+"heard": "Cool as you like!"
+},
+"save_16": {
+"of": "2d9f53777c",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.11,
+"heard": "right into the pads."
+},
+"save_17": {
+"of": "49e91179d5",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 1.45,
+"heard": "That's what the pads are for."
+},
+"save_18": {
+"of": "b41629643a",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 0.84,
+"heard": "Never in doubt."
+},
+"save_19": {
+"of": "46124f61f9",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.56,
+"heard": "The goalie makes it look simple."
+},
 "save_2": {
 "of": "30cd42a543",
 "alt": 0,
@@ -11296,6 +12872,54 @@
 "same": 0.51,
 "secs": 0.9,
 "heard": "Easy save."
+},
+"save_20": {
+"of": "2d416ffe7a",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 0.86,
+"heard": "Nothing doing."
+},
+"save_21": {
+"of": "b8a0898a5e",
+"alt": 0,
+"right": 1.0,
+"same": 0.61,
+"secs": 1.32,
+"heard": "The goalie stands tall."
+},
+"save_22": {
+"of": "e367b0b59f",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.38,
+"heard": "Good angle, good save."
+},
+"save_23": {
+"of": "4ff23540bc",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 0.71,
+"heard": "Keeps it out."
+},
+"save_24": {
+"of": "657cb507cf",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 0.95,
+"heard": "That won't do it."
+},
+"save_25": {
+"of": "f1480aaaec",
+"alt": 0,
+"right": 0.93,
+"same": 0.59,
+"secs": 1.8,
+"heard": "turn to side, and we play on."
 },
 "save_3": {
 "of": "c762660904",
@@ -11873,6 +13497,78 @@
 "secs": 0.91,
 "heard": "A quick shot!"
 },
+"shot_12": {
+"of": "f9ac368bc2",
+"alt": 0,
+"right": 1.0,
+"same": 0.38,
+"secs": 0.7,
+"heard": "Swings!"
+},
+"shot_13_f": {
+"of": "d1d04f95cb",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.07,
+"heard": "She lets it rip!"
+},
+"shot_13_m": {
+"of": "39083f64ac",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.86,
+"heard": "He lets it rip!"
+},
+"shot_14": {
+"of": "94f717c626",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.05,
+"heard": "throws it at the net."
+},
+"shot_15": {
+"of": "c17942b6ca",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 1.73,
+"heard": "From there, why not?"
+},
+"shot_16": {
+"of": "2b64072590",
+"alt": 0,
+"right": 1.0,
+"same": 0.33,
+"secs": 0.84,
+"heard": "GOES FOR IT!"
+},
+"shot_17": {
+"of": "170ef3da1c",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.17,
+"heard": "Puts it on goal!"
+},
+"shot_18": {
+"of": "cf82408cdf",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 1.3,
+"heard": "Swings away!"
+},
+"shot_19": {
+"of": "8f8604ce49",
+"alt": 0,
+"right": 1.0,
+"same": 0.32,
+"secs": 1.01,
+"heard": "Tries it from there?"
+},
 "shot_1_f": {
 "of": "d4866b1f77",
 "alt": 0,
@@ -12033,6 +13729,22 @@
 "secs": 1.22,
 "heard": "Oh, lost his footing."
 },
+"slip_10": {
+"of": "30c7c80dad",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.31,
+"heard": "That's Broomball for you."
+},
+"slip_11": {
+"of": "80064a7fca",
+"alt": 0,
+"right": 1.0,
+"same": 0.54,
+"secs": 0.84,
+"heard": "We've all been there."
+},
 "slip_1_f": {
 "of": "c69a8e43e1",
 "alt": 0,
@@ -12105,6 +13817,94 @@
 "secs": 1.8,
 "heard": "Lost an edge?  Well, a shoe."
 },
+"slip_8_f": {
+"of": "b80e8fe78f",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 2.13,
+"heard": "The shoes went one way and she went the other."
+},
+"slip_8_m": {
+"of": "61b2dacb55",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.39,
+"heard": "The shoes went one way and he went the other."
+},
+"slip_9_f": {
+"of": "f72e31590b",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.38,
+"heard": "Down she goes, all alone."
+},
+"slip_9_m": {
+"of": "8ec37adb03",
+"alt": 0,
+"right": 1.0,
+"same": 0.47,
+"secs": 1.86,
+"heard": "Down he goes all alone."
+},
+"smack_0_f": {
+"of": "cd934e1814",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 3.61,
+"heard": "Oh, she smacked the boards with the broom.  That'll cost her."
+},
+"smack_0_m": {
+"of": "03d6d102bb",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 3.42,
+"heard": "Oh, he smacked the boards with the broom.  That'll cost him."
+},
+"smack_1_f": {
+"of": "984e7ce8e5",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 2.15,
+"heard": "She just had to do it.  Two more minutes."
+},
+"smack_1_m": {
+"of": "c8a95c2919",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 2.12,
+"heard": "He just had to do it.  Two more minutes."
+},
+"smack_2_f": {
+"of": "588e416d99",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.4,
+"heard": "That's her temper talking.  Two more minutes for that."
+},
+"smack_2_m": {
+"of": "e7ff340673",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 2.75,
+"heard": "That's his temper talking, two more minutes for that."
+},
+"smack_3": {
+"of": "74f8f589cc",
+"alt": 0,
+"right": 1.0,
+"same": 0.58,
+"secs": 3.05,
+"heard": "You can't hit the boards like that.  Extra time in the box."
+},
 "steal_0": {
 "of": "46c0f45207",
 "alt": 0,
@@ -12152,6 +13952,54 @@
 "same": 0.54,
 "secs": 1.05,
 "heard": "and they take it back."
+},
+"steal_14": {
+"of": "d469546432",
+"alt": 0,
+"right": 1.0,
+"same": 0.6,
+"secs": 1.23,
+"heard": "Not so fast!"
+},
+"steal_15": {
+"of": "60ef5a079f",
+"alt": 0,
+"right": 1.0,
+"same": 0.49,
+"secs": 0.85,
+"heard": "takes it away."
+},
+"steal_16": {
+"of": "42f1c9e746",
+"alt": 0,
+"right": 1.0,
+"same": 0.63,
+"secs": 1.51,
+"heard": "Right place, right time."
+},
+"steal_17": {
+"of": "22c995d576",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.46,
+"heard": "and it goes the other way."
+},
+"steal_18": {
+"of": "5b81cc27d2",
+"alt": 0,
+"right": 1.0,
+"same": 0.57,
+"secs": 1.42,
+"heard": "That was a clean steal."
+},
+"steal_19": {
+"of": "3b332ea845",
+"alt": 0,
+"right": 1.0,
+"same": 0.59,
+"secs": 1.17,
+"heard": "somebody wasn't looking."
 },
 "steal_2": {
 "of": "5e29ddc2ae",
@@ -12265,6 +14113,22 @@
 "secs": 1.47,
 "heard": "ALL SQUARE AGAIN!"
 },
+"tie_it_6": {
+"of": "0a1c728f3f",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 2.02,
+"heard": "We've got ourselves a ball game!"
+},
+"tie_it_7": {
+"of": "c402579cc5",
+"alt": 0,
+"right": 1.0,
+"same": 0.46,
+"secs": 1.18,
+"heard": "right back to even."
+},
 "tip_0": {
 "of": "e5bfacf793",
 "alt": 0,
@@ -12376,6 +14240,62 @@
 "same": 0.37,
 "secs": 0.85,
 "heard": "Misses the net."
+},
+"wide_10": {
+"of": "5b009dd464",
+"alt": 0,
+"right": 1.0,
+"same": 0.55,
+"secs": 1.32,
+"heard": "always going wide."
+},
+"wide_11": {
+"of": "11149c33c7",
+"alt": 0,
+"right": 1.0,
+"same": 0.48,
+"secs": 2.63,
+"heard": "That one had eyes, just not good ones."
+},
+"wide_12": {
+"of": "718a3e2cd9",
+"alt": 0,
+"right": 1.0,
+"same": 0.5,
+"secs": 1.62,
+"heard": "Slides past the post."
+},
+"wide_13": {
+"of": "a6c93b4616",
+"alt": 0,
+"right": 1.0,
+"same": 0.43,
+"secs": 1.52,
+"heard": "A good try, just off."
+},
+"wide_14_f": {
+"of": "b542731fe6",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.5,
+"heard": "She'll want that one back."
+},
+"wide_14_m": {
+"of": "b85d251df7",
+"alt": 0,
+"right": 1.0,
+"same": 0.45,
+"secs": 1.25,
+"heard": "He'll want that one back."
+},
+"wide_15": {
+"of": "a643d42d6e",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 1.95,
+"heard": "looking for the corner and missed it."
 },
 "wide_2": {
 "of": "cc33f59fd0",

@@ -168,13 +168,41 @@ def gl(co, n):
     elif t < .084: rolls = .0055 + .0065 * abs(math.sin(math.pi * t / .028)) ** .6                 # three padded rolls over the back of the hand
     else: rolls = .0025 + .0030 * abs(math.sin(math.pi * (t - .084) / .024)) ** .6                 # and smaller ones down the fingers
     return .0062 + .019 * ramp(-t, .0, .05) + rolls * up ** .7
-puff(gloves, gl); smooth(gloves)
+if kind == "g":                                      # a goalie's are much thicker, with a wide cuff over the sleeve (playtest, R46: "not skintight")
+    CUFF = .135
+    gloves.data = body.data.copy(); edit(gloves, lambda bm: bmesh.ops.delete(bm, geom=[v for v in bm.verts if not near_hand(v.co, CUFF)], context="VERTS")); mod(gloves, "SUBSURF", levels=1)
+    BACK = {s: Vector((.6 * (1 if s == "l" else -1), -.1, .8)).normalized() for s in "lr"}
+    def hand_t(co): s = "l" if co.x > 0 else "r"; e, w = J["lowerarm_" + s][0], J["hand_" + s][0]; ax = (w - e).normalized(); return s, w, ax, (co - w).dot(ax)
+    def gl(co, n):
+        s, w, ax, t = hand_t(co); up = max(0, n.dot(BACK[s])) ** .6
+        bump = abs(math.sin(math.pi * t / .030)) ** .5 if t < .090 else abs(math.sin(math.pi * (t - .090) / .026)) ** .5
+        return .0075 + (.004 + .015 * bump if t < .090 else .002 + .009 * bump) * up * ramp(t, -.02, .01) + .006 * ramp(-t, -.02, .02)
+    puff(gloves, gl)
+    for v in gloves.data.vertices:                   # the wrist is padded all round, and the cuff opens like a bell
+        s, w, ax, t = hand_t(v.co)
+        if t > .012: continue
+        foot = w + ax * t; r = v.co - foot; want = .047 + .020 * ramp(-t, .0, .045) + .014 * ramp(-t, .045, CUFF) + .004 * abs(math.sin(math.pi * (t + .012) / .041)) ** .5; k = ramp(.012 - t, 0, .035)
+        v.co = foot + r.normalized() * (r.length * (1 - k) + max(r.length, want) * k)
+    def lip(bm):                                     # its edge is thick, and folds back in
+        for d, back in ((.010, .002), (.004, .030)):
+            es = [e for e in bm.edges if e.is_boundary]; vs = [g for g in bmesh.ops.extrude_edge_only(bm, edges=es)["geom"] if isinstance(g, bmesh.types.BMVert)]
+            for v in vs: s, w, ax, t = hand_t(v.co); foot = w + ax * t; v.co += (foot - v.co).normalized() * d + ax * back
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    edit(gloves, lip)
+else: puff(gloves, gl)
+smooth(gloves)
 def glcol(co, n):
     s = "l" if co.x > 0 else "r"; e, w = J["lowerarm_" + s][0], J["hand_" + s][0]; t = (co - w).dot((w - e).normalized())
     back = n.dot(Vector((.6 * (1 if s == "l" else -1), -.1, .8)).normalized())
     if t < -.05: return (1, 0, 0)                               # red = team trim, black = dark, blue = palm
     return (1, 0, 0) if back > .45 and .029 < t < .083 else ((0, 0, 1) if back < -.35 else (0, 0, 0))
-paint(gloves, glcol)
+def glcol_g(co, n):
+    s, w, ax, t = hand_t(co); r = co - w - ax * t; b = r.normalized().dot(BACK[s])
+    soft = lambda d: max(0, min(1, .5 + d / .016))                # fades over a few points: the shader makes a clean edge of it
+    cuff = min(soft(t + .120), soft(-.038 - t), soft((b + .45) * .05))      # team colour with dark edging, dark on the inside of the arm
+    roll = min(soft(t - .030), soft(.060 - t), soft((b - .30) * .05))       # and one roll over the back of the hand
+    return (max(cuff, roll), 0, soft((-.35 - n.dot(BACK[s])) * .05) if t > 0 else 0)
+paint(gloves, glcol_g if kind == "g" else glcol)
 
 # --- shoes, after four real broomball shoes (see research/RESEARCH.md). Colours: black = upper, red = trim, green = laces (some of it = grey panels), blue = toe cap and the black side of the sole, white = the tread
 SHOES = {   # boot height, sole: (height off the ice, how far it sticks out) from the bottom up, ribs round the side (how many, how deep, how slanted)
@@ -498,7 +526,13 @@ def span_thighs(o):
         left = ramp(c.x, -.11, .11)
         g["l"].add([v.index], k * left, "ADD"); g["r"].add([v.index], k * (1 - left), "ADD")
 span_thighs(jersey)
-weights_from(body, gloves, names, 0); weights_from(body, head, names, 0); [weights_from(body, o, ["foot_l", "foot_r", "ball_l", "ball_r", "calf_l", "calf_r"], 2) for o in shoe_list]
+
+if kind == "g":                                      # they came with the hand they're made of. The nearest finger could be the wrong one now they're this thick
+    for g in list(gloves.vertex_groups):
+        if g.name not in names: gloves.vertex_groups.remove(g)
+    active(gloves); bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4); bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+else: weights_from(body, gloves, names, 0)
+weights_from(body, head, names, 0); [weights_from(body, o, ["foot_l", "foot_r", "ball_l", "ball_r", "calf_l", "calf_r"], 2) for o in shoe_list]
 uvs(jersey, "UVMap", j0); uvs(jersey, "UV2", j1, lambda f: [(u, max(b for _, b in f)) for u, _ in f] if all(u <= 0 for u, _ in f) else f); uvs(pants, "UVMap", lambda i: (pst[i][0].x, pst[i][0].z)); uvs(pants, "UV2", p1, lambda f: [(u + 2 if u < 0 else u, v) for u, v in f] if max(u for u, _ in f) - min(u for u, _ in f) > 1 else f)
 for o in (helmet, cage, strap, chinstrap, visor, shield, rim1, rim2, hat): rigid(o, "head")
 if kind == "g": weights_from(body, guard, names, 2); mat(guard, "strap", (.03, .03, .03)); extra.append(guard)

@@ -108,8 +108,8 @@ func _every() -> void:
 		for k in 3: r.place = place[0]; r.rink = place[1]; m.r = r; a._fresh = true; a._welcome(); (func() -> void: for x: Array in (a._heard[0].more if not a._heard.is_empty() else []): came[(x[0] as String).rsplit("_", true, 1)[0]] = true).call(); up.call()
 	for k in 60:                                                  # each often enough to get past its chance
 		for type: String in ["draw_won", "windup", "one_timer", "save", "big_save", "blocked", "poked", "dive_got", "boards_hit", "hurt_seen", "slip", "goalie_plays", "goalie_throw", "delayed_offside", "delayed_penalty",
-				"icing_off", "penalty_over", "line_change", "goalie_off", "offside", "icing", "hand_pass", "frozen", "out", "roof", "ball_broke", "shot_over", "fight", "knockout", "fight_over", "punch", "no_goal_kick", "no_goal_crease", "hurt", "fighting", "half_time",
-				"too_early", "whistle", "tap", "drop", "buzzer", "nudge", "own_goal"] + Announcer.PENALTIES: a.hear(type, 1.0, 3 if type not in ["frozen", "out", "roof", "fighting", "half_time", "icing"] else -1); up.call()
+				"icing_off", "penalty_over", "line_change", "goalie_off", "offside", "icing", "hand_pass", "frozen", "out", "roof", "net_off", "ball_broke", "shot_over", "fight", "knockout", "fight_over", "punch", "no_goal_kick", "no_goal_crease", "hurt", "fighting", "half_time",
+				"too_early", "whistle", "tap", "drop", "buzzer", "nudge", "own_goal"] + Announcer.PENALTIES: a.hear(type, 1.0, 3 if type not in ["frozen", "net_off", "out", "roof", "fighting", "half_time", "icing"] else -1); up.call()
 		a.hear("hit", 0.5, 2); up.call(); a.hear("hit", 1.0, 2); up.call(); a.hear("shot_speed", 120.0, 2); up.call()
 		g.shot_by = 2; g.shot_live = true; a.hear("post", 1.0, -1); up.call(); a.hear("tip", 1.0, 2); up.call(); a.hear("backhand", 1.0, 2); up.call()
 		for z: float in [0.0, 20.0]: a._started = true; a._half = m.half; m.spot = Vector2(z, 4); a.hear("lineup", 1.0, -1); up.call()
@@ -125,6 +125,8 @@ func _every() -> void:
 		m.half = 2; m.clock = 50.0; a._last_minute = 0; a.watch(Sim.DT); up.call(); a._last_minute = 2
 		for s: Array in [[1, 1], [2, 1]]: m.score.assign(s); m.clock = 150.0; a._late = 0; a.watch(Sim.DT); up.call()
 		m.phase = Match.Ph.STOP; m.why = "offside"; a._calm_try = -9.0; a._quiet_since = -9.0; a.watch(Sim.DT); up.call(); m.phase = Match.Ph.BREAK; a.hear("overtime", 1.0, -1); up.call(); m.phase = Match.Ph.PLAY
+		a.hear("over_boards", 1.0, 2); up.call(); a.smacks(2); up.call(); m.clock = 150.0
+		for s: Array in [[0, 0], [1, 1], [2, 1], [6, 1], [3, 1]]: m.score.assign(s); a._chat(m); up.call()
 		for s: Array in [[1, 0], [1, 1], [2, 1], [1, 2], [6, 1], [3, 1]]:
 			m.score.assign(s); m.won_by = 0; a.hear("goal", 1.0, 2); for x: Array in a._heard[0].more: came[(x[0] as String).trim_suffix("_m").trim_suffix("_f").rsplit("_", true, 1)[0]] = true
 			up.call()

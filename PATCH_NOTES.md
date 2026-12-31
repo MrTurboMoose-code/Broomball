@@ -1,5 +1,29 @@
 # Patch notes
 
+## 0.47.0 (2026-12-30)
+- Delay of game, two minutes, like in the rule book: hitting the ball straight out from your own end, icing it twice in a row, or a goalie holding it for more than three seconds with nobody near. Into the benches is still only out of play.
+- A net can come off its pegs when somebody crashes into it. That stops play. If their own team knocked it off, a ball that goes in right after still counts. Expect it about once in six games.
+- The announcer has lines for both.
+- Somebody lying by a net no longer lies halfway through it.
+- On PC, Alt+Enter also switches full screen.
+- Made with a newer version of the game engine (Godot 4.8).
+
+## 0.46.0 (2026-12-30)
+- Hit somebody hard where there's no glass and they go over the boards: in front of the benches, and along both sides on the lake. They climb back after a moment. If they're hurt they stay there until the whistle.
+- A player knocked out in a fight crumples instead of falling like a board, a bit different every time.
+- You can pass to your own goalie. With somebody near they cover it for a whistle, otherwise they play it on.
+- Past the other team's blue line, Shoot always goes at their net.
+- Swings hit the ball where the broom is. Rebounds used to be hit from half a metre away.
+- The defence holds the red line better: they stand on it instead of backing off, and go for the ball or the hit.
+- Boards and glass between you and the ball turn see-through, so you can see it along the near boards.
+- The nets look like real broomball nets: a plain box, a post in each corner and no bar in the middle.
+- Goalies have a real blocker and thick padded gloves.
+- Players walk to the penalty box in different moods. Very rarely one smacks the boards with the broom and gets two more minutes.
+- The announcer has nearly 200 new lines.
+- Gamepad: the bottom button selects in menus and the right one goes back.
+- Fixed: the arm that bent the wrong way on the walk to the penalty box.
+- Fixed: after a fight and its scene you saw somebody getting up off the ice for a moment.
+
 ## 0.45.0 (2026-12-29)
 - New in Settings on PC: Controls. Pick what you want to change and press the key, mouse button or gamepad button you'd rather use. If it did something already, the two trade places. Reset to Default puts it all back.
 - The pause screen shows your own buttons, and the controls for whatever you paused with. It used to show the one you were playing with.

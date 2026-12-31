@@ -61,7 +61,7 @@ func _go() -> void:
 		var f := saved(k, SHOTS[r] if not dives else SHOTS[3 + r % 2], sd + (r / 4) * 3, -1 if not dives else [Goalie.DIVE, Goalie.DIVE, Goalie.STACK, Goalie.STACK][r % 4]); var at := 0
 		if f.is_empty(): print("never saved: ", SHOTS[r][0]); continue
 		for n in f.size(): if f[n].hit == 0: at = n
-		var c := 0; k.fig._start_over()
+		var c := 0; k.fig.start_over()
 		for n in f.size():
 			k.fig.pose(f[n].g, 1.0 / 60.0); ball.position = f[n].b
 			if c < COLS and n == at + (c - 3) * step:
@@ -78,7 +78,7 @@ func measure(k: Actor) -> void:
 		for sd in 4:
 			var f := saved(k, shot, sd + 1)
 			if f.is_empty(): continue
-			count += 1; k.fig._start_over(); var was := {}
+			count += 1; k.fig.start_over(); var was := {}
 			for m: Dictionary in f:
 				k.fig.pose(m.g, 1.0 / 60.0)
 				var hips: Vector3 = k.fig._now[k.fig._id["pelvis"]].origin

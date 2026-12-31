@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs every test part side by side. Usage: tests/run.sh     JOBS=6 tests/run.sh = fewer at once, when the PC is busy with something else
 cd "$(dirname "$0")/.."
-G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 O=$(mktemp -d); pids=(); names=(); T0=$SECONDS
 # The online pairs go first, since they need each other. The rest wait for a free place, so nobody runs out of time.
 slot() { while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-10}" ]; do sleep 0.2; done; }
@@ -69,6 +69,7 @@ for k in soft near lurking far; do slot; timeout 200 "$G" --headless --path . -s
 mkdir "$O/angles_throwaway"; slot; LOCALAPPDATA="$(cygpath -w "$O/angles_throwaway")" timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/angles.gd -- --no-settings --best > "$O/angles" 2>&1 & pids+=($!); names+=("angles")
 slot; LOCALAPPDATA="$(cygpath -w "$O/throwaway")" timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/best.gd -- --no-settings --best > "$O/best" 2>&1 & pids+=($!); names+=("best")
 for k in 1 2 3; do slot; timeout 100 "$G" --headless --path . -s tests/net_push.gd -- seed=$k secs=200 > "$O/net_push$k" 2>&1 & pids+=($!); names+=("net_push$k"); done
+slot; timeout 100 "$G" --headless --path . -s tests/net_push.gd -- seed=4 secs=200 loose > "$O/net_push_loose" 2>&1 & pids+=($!); names+=("net_push loose")
 slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings --best 4000 24 > "$O/mash24" 2>&1 & pids+=($!); names+=("mash24 best")
 for k in 0 1 2 3 4; do slot; timeout 100 "$G" --headless --path . -s tests/people.gd -- set=$k > "$O/people$k" 2>&1 & pids+=($!); names+=("people$k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/onside.gd > "$O/onside" 2>&1 & pids+=($!); names+=("onside")
@@ -81,6 +82,7 @@ for k in a b c; do slot; timeout 100 "$G" --headless --path . -s tests/holding.g
 for k in 0 1 2 3; do slot; timeout 130 "$G" --headless --path . -s tests/own_end.gd -- n=20 part=$k > "$O/own_end_$k" 2>&1 & pids+=($!); names+=("own_end_$k"); done
 for k in medium hard; do slot; timeout 130 "$G" --headless --path . -s tests/standoff.gd -- foe=$k > "$O/standoff_$k" 2>&1 & pids+=($!); names+=("standoff_$k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/box_out.gd > "$O/box_out" 2>&1 & pids+=($!); names+=("box_out")
+for t in "box_moods.gd"; do slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$t -- --no-settings --scenes > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for t in sitting deep_view leagues; do slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for k in moves began mash; do slot; timeout 75 "$G" --headless --path . -s tests/fight.gd -- --no-settings part=$k > "$O/fight_$k" 2>&1 & pids+=($!); names+=("fight_$k"); done
 for k in "half=1 ko=0" "half=2 ko=1" "half=1 ko=2 boards" "half=2 ko=3 boards"; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/fight_film.gd -- --no-settings $k > "$O/fight_film_${k// /_}" 2>&1 & pids+=($!); names+=("fight_film $k"); done
@@ -101,7 +103,7 @@ for k in "how=all seed=1" "how=big seed=2" "how=off seed=4 minutes=1" "how=all s
 for k in "quality=high fps=120 hits=12 seed=2" "quality=low fps=60 hits=12 seed=3"; do set -- $k; slot; timeout 170 "$G" --headless --fixed-fps ${2#fps=} --path . -s tests/boards_shake.gd -- --no-settings $k > "$O/boards_shake_$1" 2>&1 & pids+=($!); names+=("boards_shake $k"); done
 slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/watching.gd -- --no-settings --scenes > "$O/watching" 2>&1 & pids+=($!); names+=("watching")
 slot; timeout 170 "$G" --headless --fixed-fps 60 --path . -s tests/net_poke.gd -- --no-settings > "$O/net_poke" 2>&1 & pids+=($!); names+=("net_poke")
-for t in goalie_turns ball_colour on_net own_keys "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for t in goalie_turns ball_colour on_net own_keys limp limp_twitch walk_arm rebound to_goalie over_boards delay "menu_hits"; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for a in centre theirs own; do for k in 0.2 0.4; do slot; timeout 100 "$G" --headless --path . -s tests/draw_way.gd -- at=$a after=$k n=32 > "$O/draw_way_$a$k" 2>&1 & pids+=($!); names+=("draw_way $a $k"); done; done
 for k in "at=centre" "at=theirs" "at=own" "at=centre after=0"; do slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/draw_tap.gd -- --no-settings $k > "$O/draw_tap_${k// /_}" 2>&1 & pids+=($!); names+=("draw_tap $k"); done
 slot; timeout 75 "$G" --headless --path . -s tests/taken_over.gd > "$O/taken_over" 2>&1 & pids+=($!); names+=("taken_over")

@@ -171,6 +171,19 @@ func _init() -> void:
 		for o: Array in [["your own flip in their end: outside the blue line", 0, 22.0, 0, 7.35], ["the other team's, in their own end: stays there", 1, 22.0, 0, 21.0], ["the other team's in your end: outside the blue line", 1, -22.0, 0, -7.35], ["your own in your end: stays there", 0, -22.0, 0, -21.0], ["between the blue lines: the nearest dot", 0, 6.0, 0, 7.35], ["off the post: as if off the goalie", 0, 24.0, 1, 21.0]]:
 			w = flow(Vector2(o[2], 5.0)); w.last_team = o[1]; w.off_frame = o[3]; w.stop(why, 1.2)
 			check("%s, %s" % [why, o[0]], w.m.why == why and w.m.spot.distance_to(Vector2(o[4], w.m.spot.y)) < 0.01 and w.m.spot.y > 0.0, str(w.m.spot))
+	# --- a person's shot past their blue line goes at their net, whichever way they point (playtest, R46)
+	for o: Array in [["stick straight back", Vector2(-1, 0), null], ["stick back and to a side", Vector2(-0.7, 0.7), null], ["stick to a side", Vector2(0, -1), null], ["mouse at their own end", Vector2.ZERO, Vector3(-20, 0.1, 6)], ["mouse in the corner", Vector2.ZERO, Vector3(27, 0.1, -11)], ["mouse just behind them", Vector2.ZERO, Vector3(12, 0.1, 3)]]:
+		for att: float in [1.0, -1.0]:
+			w = flow(Vector2(14, 3)); var sp := w.runners[0]
+			if att < 0.0:
+				for p: Runner in w.runners: p.att = -p.att
+			hold(w, 0, Vector2(14 * att, 3)); w.set_ctrl(0, 0)
+			var pr := SimInput.new(); pr.wrist = true; pr.aim = (o[1] as Vector2) * Vector2(att, 1); pr.move = pr.aim
+			if o[2] != null: pr.has_point = true; pr.point = (o[2] as Vector3) * Vector3(att, 1, 1)
+			var way := sp.aim_target(w, pr, "wrist"); check("shot in their end, %s, %s" % [o[0], "attacking right" if att > 0 else "left"], absf(way.x - 27.0 * att) < 0.01 and absf(way.z) < 0.9, str(way))
+			w.set_ctrl(0, 1); check("  the computer may still send it round", pr.has_point == false or sp.aim_target(w, pr, "wrist") == pr.point)
+	w = flow(Vector2(4, 3)); hold(w, 0, Vector2(4, 3)); w.set_ctrl(0, 0); var away := SimInput.new(); away.wrist = true; away.has_point = true; away.point = Vector3(20, 0.1, 11)
+	check("before the blue line it goes where you point", w.runners[0].aim_target(w, away, "wrist") == away.point); w = flow(Vector2(14, 3)); hold(w, 0, Vector2(14, 3)); w.set_ctrl(0, 0); check("and so does a pass", w.runners[0].aim_target(w, away, "pass") == away.point)
 	# --- changing players
 	w = flow(Vector2(0, 0)); w.runners[2].pos = Vector2(-1.5, 0); w.set_ctrl(0, 4)
 	var sw := SimInput.new(); sw.swap = true; run(w, 1, [sw]); check("change player picks the one nearest the ball", w.ctrl0 == 2, str(w.ctrl0))

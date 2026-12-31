@@ -98,6 +98,9 @@ var _spun := 0.0               # so far
 var _landed_t := 0.0           # since they hit the ice
 var _lid_off: Array[MeshInstance3D] = []
 const LAND := 0.30             # seconds from the push-off to the ice
+var limp: Limp                # knocked out: from here on the body falls by itself
+var _limp_was := Vector2.ZERO
+var _limp_at := Transform3D.IDENTITY      # where this figure was when that began
 var _flat := 0.0           # how much of the body is lying down (sitting on the ice is not)
 var _crouch := 0.3
 var _tip := Vector3(0.8, 0.1, 0.4)
@@ -372,7 +375,7 @@ func _paint() -> void:
 	var look_of := {
 		"Jersey": jersey,
 		"Pants": shader_mat("pants", {"cloth": Color(look.pants as String) if not ref else dark, "stripe": trim if trim.get_luminance() > 0.3 else shirt, "plain": ref, "weave": nylon, "wrinkle": wrinkle, "bulk": _bulk() * 0.7, "hip_z": _hip_h}),
-		"Gloves": shader_mat("tint", {"base": Color(0.03, 0.03, 0.036), "a": shirt if not ref else dark, "c": Color(0.09, 0.085, 0.08), "rough": 0.7, "grain": nylon, "bump_scale": 14.0, "crisp": 2.5}),
+		"Gloves": shader_mat("tint", {"base": Color(0.03, 0.03, 0.036), "a": shirt if not ref else dark, "c": Color(0.09, 0.085, 0.08), "rough": 0.7, "grain": nylon, "bump_scale": 14.0, "crisp": 6.0 if is_goalie else 2.5}),
 		"Shoes": shader_mat("tint", {"crisp": 3.0, "base": g.shoe_c, "a": g.trim_c, "b": Color(0.72, 0.73, 0.75) if (g.shoe_c as Color).get_luminance() < 0.3 else Color(0.06, 0.06, 0.07), "c": Color(0.022, 0.023, 0.026), "paint": g.sole_c, "rough": 0.6, "grain": rubber}),
 		"Helmet": lid,
 		"Cage": shader_mat("tint", {"paint": wire, "rough": 0.3, "metal": 0.75, "bump": 0.0}),
@@ -427,7 +430,7 @@ func _paint() -> void:
 		_shaft.material_override = shader_mat("tint", {"base": g.shaft_c, "a": g.tape_c, "b": g.band, "rough": 0.5 if g.shaft == "wood" else 0.34, "metal": metal, "coat": 0.6 if g.shaft == "carbon" else 0.0, "bump": 0.0})
 		_head.material_override = shader_mat("tint", {"paint": g.head_c, "rough": 0.5, "grain": rubber, "bump": 0.35, "bump_scale": 9.0})
 	if _blocker:
-		_blocker.material_override = shader_mat("tint", {"paint": Color(0.92, 0.93, 0.95), "a": shirt, "crisp": 4.0, "rough": 0.5, "grain": nylon, "bump_scale": 5.0})
+		_blocker.material_override = shader_mat("tint", {"paint": Color(0.92, 0.93, 0.95), "a": shirt if shirt.get_luminance() < 0.7 else trim, "crisp": 6.0, "rough": 0.5, "grain": nylon, "bump_scale": 5.0})
 
 
 func _skin_file(usual: Array) -> String:
@@ -652,12 +655,13 @@ const SENT := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", 
 
 # ---------------------------------------------------------------- posing
 ## Forgets what they were in the middle of: they stand there as if they'd been there all along.
-func _start_over() -> void:
+func start_over() -> void:
 	_first = true
 	placed += 1
 	for k: String in ["_flat", "_fall", "_down", "_around", "_charge", "_skid", "_go", "_stretch", "_knees", "_dive", "_cover", "_kick", "_head_go", "_plant", "_press", "_pushed", "_low"]:
 		set(k, 0.0)
 	_tumble = {}
+	limp = null
 	_lean = Vector2.ZERO
 	_last_v = Vector2.ZERO
 	_shove = Vector3.ZERO
@@ -729,7 +733,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 	var face: float = d.face
 	var vel: Vector2 = d.vel / _size
 	if not _first and (Vector2(position.x, position.z).distance_to(p) > 2.5 + 10.0 * dt or _fall > 0.5 and d.st == 0 and not d.rise):
-		_start_over()                                # put somewhere else or stood up at once, for a face-off or a replay
+		start_over()                                # put somewhere else or stood up at once, for a face-off or a replay
 	position = Vector3(p.x, float(d.get("floor", 0.0)), p.y)
 	_shifted = Vector2.ZERO
 	rotation.y = -face
@@ -852,6 +856,8 @@ func pose(raw: Dictionary, dt: float) -> void:
 	_look_for_walls(p)
 	if not vault.is_empty() or d.has("gate"):
 		_walls = false                                          # they're meant to be on top of them
+	if d.has("over"):
+		_walls = false
 	var room := _room_ahead() if up and not is_goalie else 1.0      # no leaning into whoever or whatever is right in front
 	_room = room if _first else lerpf(_room, room, 1.0 - exp(-dt * 14.0))
 	if not flung:
@@ -1293,8 +1299,182 @@ func pose(raw: Dictionary, dt: float) -> void:
 	_pose_broom(d, dt)
 	if _walls and not is_goalie and (_fall > 0.0 or flung):
 		_stay_in(["lowerarm_l", "lowerarm_r", "hand_l", "hand_r"])
+	if limp or _fall > 0.0 and (falls.limp as Dictionary).has(d.get("tumble", "")) and not d.rise and _fall_t < 0.2:
+		_go_limp(d, dt)
 	_send()
 	_hang(d.vel, dt)
+
+
+# ---------------------------------------------------------------- knocked out
+const JOINTS := {Limp.HIP_L: "thigh_l", Limp.HIP_R: "thigh_r", Limp.KN_L: "calf_l", Limp.KN_R: "calf_r", Limp.FT_L: "foot_l", Limp.FT_R: "foot_r", Limp.EL_L: "lowerarm_l", Limp.EL_R: "lowerarm_r", Limp.HA_L: "hand_l", Limp.HA_R: "hand_r", Limp.NECK: "neck_01"}
+
+## The pose worked out above is where it starts, and what they get up into. In between the body does what it likes.
+func _go_limp(d: Dictionary, dt: float) -> void:
+	_to_ice = transform if _m > 0.0 else transform * Transform3D(MIRROR, Vector3.ZERO)
+	if limp == null:
+		_limp_at = _to_ice
+		_limp_was = Vector2(position.x, position.z)
+		var p := PackedVector3Array()
+		p.resize(Limp.COUNT)
+		for k: int in JOINTS:
+			p[k] = (_now[_id[JOINTS[k]]] as Transform3D).origin
+		p[Limp.SH_L] = _carry("spine_03", "upperarm_l")
+		p[Limp.SH_R] = _carry("spine_03", "upperarm_r")
+		p[Limp.WAIST] = _carry("spine_01", "spine_02")
+		var head := _spin("head")
+		p[Limp.HEAD] = (_now[_id.head] as Transform3D).origin + head * Vector3(0.02, 0.09, 0)
+		p[Limp.NOSE] = p[Limp.HEAD] + head * Vector3(0.13, 0, 0)
+		_limp_turn.clear()
+		for b: String in LIMP_ORDER:
+			var q := (_now[_id[b]] as Transform3D).basis.get_rotation_quaternion()
+			_limp_turn[b] = [q, q]
+		var seat := (_now[_id.pelvis] as Transform3D).origin
+		_limp_seat = [seat, seat]
+		limp = Limp.new()
+		limp.start(p, falls.limp[d.tumble], falls.limp.all, float(d.get("spin", 1.0)) * _m, _fat)
+	_limp_at.origin += Vector3(position.x - _limp_was.x, 0, position.z - _limp_was.y)      # the game says how far they slide
+	_limp_was = Vector2(position.x, position.z)
+	limp.step(dt, _in_rink if Rink.edge(Vector2(position.x, position.z)) > -2.6 else Callable())
+	var by := 1.0 - smoothstep(0.05, 0.45, _rises)
+	if by <= 0.0 or _fall <= 0.0:
+		limp = null
+		return
+	var own := _now.duplicate() if by < 1.0 else []
+	var to := _to_ice.affine_inverse() * _limp_at
+	var p := PackedVector3Array()
+	for v in limp.shown():
+		p.append(to * v)
+	_wear_limp(p)
+	_ease_limp(to, dt)
+	if by < 1.0:                                              # getting up out of it
+		for i in _sent:
+			var a: Transform3D = own[i]
+			var b: Transform3D = _now[i]
+			_now[i] = Transform3D(Basis(a.basis.get_rotation_quaternion().slerp(b.basis.get_rotation_quaternion(), by)).scaled_local(b.basis.get_scale()), a.origin.lerp(b.origin, by))
+
+
+const LIMP_ORDER := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", "clavicle_l", "upperarm_l", "lowerarm_l", "hand_l", "clavicle_r", "upperarm_r", "lowerarm_r", "hand_r",
+	"thigh_l", "calf_l", "foot_l", "ball_l", "thigh_r", "calf_r", "foot_r", "ball_r"]
+const LIMP_NEXT := {"upperarm_l": "lowerarm_l", "upperarm_r": "lowerarm_r", "lowerarm_l": "hand_l", "lowerarm_r": "hand_r"}
+const LIMP_LOW := 0.04
+var _limp_turn := {}                     # bone -> how it's turned, and how it's turned a moment later: the picture follows the one that follows the body
+var _limp_seat: Array = []
+
+## Nothing twitches: every joint turns toward where it should be, and never in one jump (playtest, R46). Kept in the frame the fall began in.
+func _ease_limp(to: Transform3D, dt: float) -> void:
+	var by := 1.0 - exp(-dt * float(falls.limp.follow))
+	var back := to.affine_inverse()
+	var spin := to.basis.get_rotation_quaternion()
+	var seat := back * (_now[_id.pelvis] as Transform3D).origin
+	_limp_seat[0] = (_limp_seat[0] as Vector3).lerp(seat, by)
+	_limp_seat[1] = (_limp_seat[1] as Vector3).lerp(_limp_seat[0], by)
+	for b: String in LIMP_ORDER:
+		var i: int = _id[b]
+		var q := (spin.inverse() * (_now[i] as Transform3D).basis.get_rotation_quaternion()).normalized()
+		var s: Array = _limp_turn[b]
+		s[0] = (s[0] as Quaternion).slerp(q, by).normalized()
+		s[1] = (s[1] as Quaternion).slerp(s[0], by).normalized()
+		var at: Vector3 = to * (_limp_seat[1] as Vector3) if b == "pelvis" else _now[_up[i]] * (_rest_in[_up[i]] * _rest[i].origin)
+		_now[i] = Transform3D(Basis((spin * (s[1] as Quaternion)).normalized()), at)
+		if LIMP_NEXT.has(b):                                  # lagging behind is no reason to go through the ice
+			var c: int = _id[LIMP_NEXT[b]]
+			var arm := (_now[i] as Transform3D) * (_rest_in[i] * _rest[c].origin) - at
+			var flat := Vector2(arm.x, arm.z).length()
+			if at.y + arm.y < LIMP_LOW and flat > 0.01:
+				var up_by := asin(clampf((LIMP_LOW - at.y) / arm.length(), -1.0, 1.0)) - asin(clampf(arm.y / arm.length(), -1.0, 1.0))
+				_now[i] = Transform3D(Basis(arm.cross(Vector3.UP).normalized(), up_by) * (_now[i] as Transform3D).basis, at)
+
+
+func _in_rink(at: Vector3, r: float) -> Vector3:
+	var w := _limp_at * at
+	var e := Rink.edge(Vector2(w.x, w.z)) + r
+	if e <= 0.0:
+		return at
+	var n := Rink.edge_normal(Vector2(w.x, w.z)) * e
+	return _limp_at.affine_inverse() * (w - Vector3(n.x, 0, n.y))
+
+
+## b, but turned no further than that from a.
+static func _within(a: Quaternion, b: Quaternion, most: float) -> Quaternion:
+	var off := a.angle_to(b)
+	return b if off <= most else a.slerp(b, most / off)
+
+
+static func _upright(up: Vector3, side: Vector3) -> Basis:      # y along the back, z to their right
+	var y := up.normalized()
+	var z := (side - y * side.dot(y)).normalized()
+	return Basis(y.cross(z), y, z)
+
+
+## The bones, laid along those points.
+func _wear_limp(p: PackedVector3Array) -> void:
+	var hips := (p[Limp.HIP_L] + p[Limp.HIP_R]) * 0.5
+	var chest_at := (p[Limp.SH_L] + p[Limp.SH_R]) * 0.5
+	var low := _upright(p[Limp.WAIST] - hips, p[Limp.HIP_R] - p[Limp.HIP_L])
+	var high := _upright(chest_at - p[Limp.WAIST], p[Limp.SH_R] - p[Limp.SH_L])
+	_put("pelvis", low, hips + low * (_at0("pelvis") - (_at0("thigh_l") + _at0("thigh_r")) * 0.5))
+	var q0 := low.get_rotation_quaternion()
+	var q1 := _within(q0, high.get_rotation_quaternion(), 0.70)
+	high = Basis(q1)
+	var last := "pelvis"
+	for k in 3:
+		var b := "spine_0%d" % (k + 1)
+		_put(b, Basis(q0.slerp(q1, [0.25, 0.7, 1.0][k])), _carry(last, b))
+		last = b
+	var into := 0.0                                           # the chest is deeper than its joints: up until it lies on the ice
+	for o: Array in [["spine_03", Vector3(0, 0.09, 0)], ["pelvis", Vector3(0, -0.01, 0)]]:
+		var turn := _spin(o[0])
+		var a := 0.15 + _fat
+		into = maxf(into, Vector3(a * turn.x.y, a * turn.y.y, (a + 0.045) * turn.z.y).length() - ((_now[_id[o[0]]] as Transform3D).origin + turn * (o[1] as Vector3)).y)
+	for b: String in ["pelvis", "spine_01", "spine_02", "spine_03"]:
+		_now[_id[b]].origin.y += clampf(into, 0.0, 0.20)
+	var neck := _carry("spine_03", "neck_01")
+	var nose := p[Limp.NOSE] - p[Limp.HEAD]
+	var up := (p[Limp.HEAD] - p[Limp.NECK]).normalized()
+	var x := (nose - up * nose.dot(up)).normalized()
+	var skull := Basis(_within(q1, Basis(x, up, x.cross(up)).get_rotation_quaternion(), 0.75))
+	_put("neck_01", Basis(q1.slerp(skull.get_rotation_quaternion(), 0.45)), neck)
+	_put("head", skull, _carry("neck_01", "head"))
+	var mid := (_now[_id.head] as Transform3D).origin + skull * Vector3(0.02, 0.09, 0) - neck
+	var least := Limp.THICK[Limp.HEAD] - neck.y               # the head rests on the ice, not in it
+	if mid.y < least:
+		var up_by := asin(clampf(least / mid.length(), -1.0, 1.0)) - asin(clampf(mid.y / mid.length(), -1.0, 1.0))
+		var lift := Basis(mid.cross(Vector3.UP).normalized(), up_by)
+		skull = Basis(_within(q1, (lift * skull).get_rotation_quaternion(), lerpf(1.3, 0.95, smoothstep(1.0, 2.0, limp.t))))
+		_put("neck_01", Basis(q1.slerp(skull.get_rotation_quaternion(), 0.45)), neck)
+		_put("head", skull, _carry("neck_01", "head"))
+		var still := Limp.THICK[Limp.HEAD] - ((_now[_id.head] as Transform3D).origin + skull * Vector3(0.02, 0.09, 0)).y
+		if still > 0.0:                                       # the neck can't do all of it: the head holds the shoulders up
+			for b: String in ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head"]:
+				_now[_id[b]].origin.y += still
+	for k in 2:
+		var s := "l" if k == 0 else "r"
+		var hip := _carry("pelvis", "thigh_" + s)
+		var knee := hip + (p[Limp.KN_L + k] - p[Limp.HIP_L + k]).normalized() * _thigh
+		var foot := knee + (p[Limp.FT_L + k] - p[Limp.KN_L + k]).normalized() * _shin
+		var out := (knee - hip).cross(foot - knee)
+		out = (-low.z * 0.02 + out).normalized()              # nearly straight: the way the hips face
+		_limb("thigh_" + s, "calf_" + s, "foot_" + s, hip, knee, foot, Vector3(0, 0, -1), out)
+		var shin := (foot - knee).normalized()
+		var toe := (low.x * 0.45 + shin * 0.75)               # hanging, and flat on the ice if that's in the way
+		toe.y = maxf(toe.y, (0.05 - foot.y) / 0.2)
+		toe = toe.normalized()
+		var sole := (-shin - toe * (-shin).dot(toe))
+		sole = sole.normalized() if sole.length() > 0.05 else low.y
+		_put("foot_" + s, Basis(toe, sole, toe.cross(sole)), foot)
+		_put("ball_" + s, Basis(toe, sole, toe.cross(sole)), _carry("foot_" + s, "ball_" + s))
+		_put("clavicle_" + s, high, _carry("spine_03", "clavicle_" + s))
+		var sh := _carry("clavicle_" + s, "upperarm_" + s)
+		var elbow := sh + (p[Limp.EL_L + k] - p[Limp.SH_L + k]).normalized() * _uarm
+		var wrist := elbow + (p[Limp.HA_L + k] - p[Limp.EL_L + k]).normalized() * _farm
+		var side0 := (_at0("lowerarm_" + s) - _at0("upperarm_" + s)).cross(_at0("hand_" + s) - _at0("lowerarm_" + s)).normalized()
+		var bent := (elbow - sh).cross(wrist - elbow)
+		bent = (high.z * 0.004 + bent).normalized() if bent.length() < 0.02 else bent.normalized()
+		_limb("upperarm_" + s, "lowerarm_" + s, "hand_" + s, sh, elbow, wrist, side0, bent)
+		var fore := (wrist - elbow).normalized()
+		var thumb := high.y * 0.5 + high.x * 0.7
+		var drop := Vector3(0, -0.35, 0) if wrist.y > 0.14 else Vector3.ZERO      # the hand hangs off the wrist
+		_put("hand_" + s, _hand_turn(_hold[s], (fore + drop).normalized(), thumb), wrist)
 
 
 # ---------------------------------------------------------------- climbing the boards
@@ -1994,6 +2174,8 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		var most := HEAD_JAB if d.get("jab", false) and d.st == 0 else HEAD_GET_UP if d.rise and not busy and d.st != 4 else HEAD_SWING if busy or wind > 0.0 or _fall > 0.0 or d.st == 4 else (HEAD_ON_BALL if on_ball and after else HEAD_FAST)
 		_head_go = most if busy or d.get("jab", false) else minf(_head_go + most * dt * (30.0 if d.get("meets", false) else 14.0), most)
 		var to_go := tip2.distance_to(_head_at)
+		if busy and d.ball != null and d.age < d.delay + 0.03 and d.st == 0:      # whatever happens it's at the ball when that is hit
+			_head_go = maxf(_head_go, to_go / maxf(d.delay - d.age, dt))
 		if to_go > _head_go * dt:
 			tip2 = _head_at.move_toward(tip2, _head_go * dt)
 			if kind != "" and kind != "kick" and d.st == 0:      # in a swing they keep hold of the end of it
@@ -2175,6 +2357,8 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		# elbows hang down and a little out, and lift to the side when the hand goes up. Always seen from the chest, so they can't end up behind it
 		var lift := smoothstep(-0.15, 0.3, near.y)
 		var aim := (Vector3(-0.30, -0.95, -0.80 + 0.45 * _go) if k == 0 and _on[0] > 0.5 and not is_goalie else Vector3(-0.22 if held else -0.02, -1.0, sg * 0.55)).lerp(Vector3(0.15, -0.45, sg * 1.0), lift)
+		if _slack > 0.0 and role == "player" and not free:       # an arm hanging down: the elbow points back. "Down" is no direction for it there, and it bent to the front with every stride (playtest, R46)
+			aim = aim.lerp(Vector3(-1.4, -0.5, sg * 0.45), smoothstep(-0.22, -0.40, near.y) * smoothstep(0.0, 0.6, _slack))
 		# swing the elbow out until the arm goes round the body, not through it
 		var aim0 := aim
 		for n in 7:

@@ -1,5 +1,7 @@
 {
   "_about": "How people look. women: first names that get the women's body. heads: broom head colours. helmets: one per team, in the order of teams.json (shirt, trim, white or black). stripes: jersey pattern per team, 0 to 3. coats: crowd coat colours. crowd_full: how full the stands are, 0 to 1.",
+  "_home_view": "With the ball deep in your own end the camera goes back this many metres, or the ball is under the bottom edge of the screen (playtest, R46). from = with the ball this far from centre it starts, and all the way at the second",
+  "home_view": {"back": 2.8, "from": [22.0, 29.0]},
   "_deep_view": "While your team has the ball in the other end the camera sits further back, so you can see who's behind you (R35). back = metres, from = with the ball this far past the red line it starts, and all the way at the second. zoom = how much of the usual closing in on the net is left. Not in front of the net, where you want to see where to shoot: slot = [closer to the net than this it's the usual view, further than this it's all the way back], wide = [the same from the middle to the side]",
   "deep_view": {"back": 4.5, "from": [9.0, 14.0], "zoom": 0.35, "slot": [6.0, 10.0], "wide": [4.0, 6.5]},
   "women": [
@@ -166,8 +168,8 @@
     "old": {"ice_mid": 0.98, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [42, 14.2, 22], "slope": 0.12, "crowd": 0.68, "lamp": 4.0, "gl": 1.75, "lamp_tint": "#ffeed2"},
     "lake": {"ambient": 0.62, "key": 1.5, "fill": 0.0, "sun": [-0.62, 0.42, 0.66], "key_tint": "#ffe2bd", "hall": [900, 900, 900], "slope": 0.0, "crowd": 1.0, "ice_share": 0.62, "mood_share": 0.3, "far": 520.0, "sky": 1.0},
     "_roof": "roof: [how far from the middle, how high the camera can go there]. sides: how far to either side it can go",
-    "stclaude": {"ice_mid": 0.94, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6], "ends": [-33.2, 35.3]},
-    "minnedosa": {"hall": [40, 13.6, 22], "slope": 0.12, "crowd": 0.90, "lamp": 5.0, "glow_tint": "#f4f8ff", "roof": [[0, 11.3], [11, 10.6], [20, 8.3]], "sides": [-16.8, 20.0], "ends": [-39.0, 33.6]}
+    "stclaude": {"ice_mid": 0.94, "ambient": 0.70, "key": 0.80, "key_tint": "#fff0d6", "hall": [40, 13.4, 20], "slope": 0.3, "crowd": 0.72, "lamp": 4.2, "gl": 1.7, "lamp_tint": "#fff1d8", "glow_tint": "#ffdca8", "roof": [[0, 11.9], [8.5, 11.4], [13.6, 8.3]], "sides": [-13.6, 13.6], "ends": [-33.2, 35.3], "behind": [34.2, 36.2]},
+    "minnedosa": {"hall": [40, 13.6, 22], "slope": 0.12, "crowd": 0.90, "lamp": 5.0, "glow_tint": "#f4f8ff", "roof": [[0, 11.3], [11, 10.6], [20, 8.3]], "sides": [-16.8, 20.0], "ends": [-39.0, 33.6], "behind": [38.0, 35.0]}
   },
 	"light": {
     "_about": "ambient: soft light from all round. key and fill: the two shadow lights. exposure: overall brightness. tone: 2 filmic, 3 aces, 4 agx.",

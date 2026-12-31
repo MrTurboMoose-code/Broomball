@@ -11,8 +11,8 @@ func check(what: String, ok: bool, more := "") -> void:
 ## The same as netting.gdshader.
 func bulge(n: Netting, p: Vector3, up: float) -> Vector3:
 	var m := n._mat; var at: Vector3 = m.get_shader_parameter(&"at"); var push: Vector3 = m.get_shader_parameter(&"push"); var tight := float(Netting.num.tight)
-	var wall := smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y)
-	var roof := smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.56 - p.x) * smoothstep(0.0, 0.20, 1.0 - absf(p.z))
+	var wall := smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y) * smoothstep(0.0, 0.25, Vector2(1.0 - 0.163 * p.y - p.x, 1.082 - absf(p.z)).length())
+	var roof := smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.75 - p.x) * smoothstep(0.0, 0.20, 1.0 - absf(p.z))
 	var d := p.distance_squared_to(at)
 	return p + push * (roof if up > 0.6 else wall) * (0.72 * exp(-d * tight) + 0.28 * exp(-d * tight * 0.18))
 func _go() -> void:

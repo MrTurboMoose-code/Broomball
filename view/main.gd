@@ -71,6 +71,7 @@ var _swing: String:
 var _age: float:
 	get: return actors[0].age
 
+var HOME: Dictionary = Figure.looks().home_view      # and further back too with the ball deep in your own end
 var DEEP: Dictionary = Figure.looks().deep_view      # the camera further back while your team has it in their end
 var _deep := 0.0                          # how much of that right now
 ## How the hall is lit. Numbers are in data/looks.json.
@@ -164,6 +165,7 @@ func _ready() -> void:
 	skills = Brain.load_skills()
 	text = JSON.parse_string(FileAccess.get_file_as_string("res://data/text.json"))
 	Controls.names = text.button_names
+	Controls.menu_buttons()
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/shooters.json"))
 	for id: String in people:
 		if not id.begins_with("_"):
@@ -637,6 +639,20 @@ func drop_scene() -> void:
 
 ## It has run its course, or somebody has seen enough.
 func end_scene() -> void:
+	if scene.kind == "call" and sim.m.phase == Match.Ph.STOP:      # straight on to the next line-up: no last bit of them getting up off the ice (playtest, R46)
+		if scene.over:
+			return
+		scene.over = true
+		drop_presses()
+		if net == null or net.host:
+			sim.dead_t = minf(sim.dead_t, Sim.DT * 0.5)
+		if net:
+			net.replay_over()
+		return
+	_leave_scene()
+
+
+func _leave_scene() -> void:
 	var kind := scene.kind
 	drop_scene()
 	drop_presses()
@@ -659,9 +675,9 @@ func _call_scene() -> void:
 	if _called or _replay >= 0.0 or scene or not scenes_on() or mode != "game" or g.why == "goal" or g.foul_who < 0 and g.hurt_who < 0 or sim.dead_t > 0.7 or sim.dead_t <= 0.0:
 		return
 	_called = true
-	var call := {"kind": g.foul_kind if g.foul_who >= 0 else "", "who": g.foul_who, "hurt": g.hurt_who, "shot": g.next == "shot"}
+	var call := {"kind": g.foul_kind if g.foul_who >= 0 else "", "who": g.foul_who, "hurt": g.hurt_who, "shot": g.next == "shot", "mood": g.mood}
 	if net:
-		net.replay_on([6 if call.shot else 7, maxi(Officials.SIGNS.find(call.kind), 0), call.who, call.hurt])
+		net.replay_on([6 if call.shot else 7, maxi(Officials.SIGNS.find(call.kind), 0) + 100 * g.mood, call.who, call.hurt])
 	open_scene("call", call)
 
 
@@ -1203,7 +1219,7 @@ func _presses(c: Controls, at: int, team: int, dt: float) -> SimInput:
 func _physics_process(dt: float) -> void:
 	if sim == null:
 		return
-	if scene:                                      # the game waits
+	if scene and not scene.over:                   # the game waits
 		if net:
 			net.idle(dt)
 		return
@@ -1277,7 +1293,9 @@ func _aim(i: SimInput, h := -1) -> void:
 		return
 	if mode == "game" and p.has_ball and sim.m.live():
 		var t := p.aim_target(sim, i, "pass")
-		_pass_to[k] = p.mate_for(sim, Vector2(t.x, t.z) - sim.ball2(), Vector2(i.point.x, i.point.z) if i.has_point else Vector2.INF)
+		var there := Vector2(i.point.x, i.point.z) if i.has_point else Vector2.INF
+		var way := Vector2(t.x, t.z) - sim.ball2()
+		_pass_to[k] = Runner.KEEPER - p.team if p.back_to_goalie(sim, way, there) else p.mate_for(sim, way, there)
 	if p.windup_t > 0.0 or (i.has_point and p.has_ball):
 		mark.visible = true
 		mark.position = p.aim_target(sim, i, "half")
@@ -1379,7 +1397,7 @@ func friend_replay(d: Array) -> void:
 		var who := clampi(int(d[2]), -1, actors.size() - 1)
 		var hurt := clampi(int(d[3]), -1, actors.size() - 1)
 		if (who >= 0 or hurt >= 0) and opt.scenes:
-			open_scene("call", {"kind": Officials.SIGNS[clampi(int(d[1]), 0, Officials.SIGNS.size() - 1)] if who >= 0 else "", "who": who, "hurt": hurt, "shot": view == 6})
+			open_scene("call", {"kind": Officials.SIGNS[clampi(int(d[1]) % 100, 0, Officials.SIGNS.size() - 1)] if who >= 0 else "", "who": who, "hurt": hurt, "shot": view == 6, "mood": clampi(int(d[1]) / 100, 0, 3)})
 		return
 	if view < 3:
 		_goal_to_tape()
@@ -1473,6 +1491,16 @@ func _react(type: String, power: float, who: int) -> void:
 			if mine:
 				_shake = maxf(_shake, power * 0.2)
 				hand.rumble(0.3, power, 0.12)
+		"net_loose":
+			sounds.play("post", loud)
+			sounds.play("board", loud * 0.7)
+			_shake = maxf(_shake, 0.25)
+		"over_boards":
+			sounds.play("board", loud)
+			sounds.play("fall", loud)
+			_shake = maxf(_shake, 0.5 if mine else 0.3)
+			if mode == "game":
+				sounds.stands("ooh", 1.0)
 		"boards_hit":                                    # into the boards: a bang, and the glass shakes
 			sounds.play("board", minf(power * 1.3, 1.0) * loud)
 			sounds.play("glass", power * loud)
@@ -1670,7 +1698,7 @@ func _react(type: String, power: float, who: int) -> void:
 			if mode == "game" and _foul.is_empty() and since < 220 and _tape.size() > since + 10:
 				_foul = {"who": who, "on": sim.last_by if sim.last_by != who else -1, "n": _hand_n, "tape": [], "at": clampi(_tape.size() - since, 0, FOUL_LEAD), "until": _taped + 30, "call": "hand_pass"}
 		"no_goal_kick", "no_goal_crease", "own_goal", "out", "roof", "high_broom", "offside", "icing", "frozen", "hand_pass", "tripping", "interference", \
-		"from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "half_time", "overtime", "penalty_over", "delayed_penalty", "too_early", "ball_broke", "shot_over", "hurt", "fighting":
+		"from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "half_time", "overtime", "penalty_over", "delayed_penalty", "too_early", "ball_broke", "shot_over", "hurt", "fighting", "delay_out", "delay_ice", "delay_hold", "net_off":
 			_hurt = _hurt or type == "hurt"
 			if type == "offside" and _foul.is_empty():
 				_foul = _off_seen
@@ -1781,6 +1809,11 @@ func _process(dt: float) -> void:
 		_draw_signs()
 		_look_round()
 		_neighbours()
+		if scene.over:                             # the last picture stays up until everybody is on their spots
+			scene.over_t += dt
+			if sim.m.phase != Match.Ph.STOP or scene.over_t > 1.0:
+				_leave_scene()
+			return
 		if scene.step(dt) and not (scene.kind != "end" and net and not net.host):      # the guest waits for the host
 			end_scene()
 		return
@@ -1902,6 +1935,8 @@ func _show_ball(bp: Vector3) -> void:
 		ball_mesh.rotate(Vector3.UP.cross(flat.normalized()).normalized(), flat.length() / 0.073)
 	ball_shadow.position = Vector3(bp.x, 0.012, bp.z)
 	ball_shadow.scale = Vector3.ONE * (1.0 + bp.y * 0.6)
+	arena.see_through(bp, cam.position, get_process_delta_time())
+	arena.nets_stand(sim.m)
 
 
 const RING: Array[Color] = [Color(1.0, 0.95, 0.25, 0.95), Color(0.25, 0.75, 1.0, 0.9), Color(1.0, 0.35, 0.85, 0.95), Color(0.58, 0.32, 1.0, 0.95)]
@@ -1951,10 +1986,15 @@ func _draw_signs() -> void:
 
 
 func _rings() -> void:
+	for keeper: Actor in keepers:
+		keeper.ring.visible = false
 	for to: int in _pass_to:
-		if to < 0 or to >= actors.size():
+		if to == -1 or to >= actors.size():
 			continue
-		var pr := actors[to].ring
+		var pr := actors[to].ring if to >= 0 else keepers[Runner.KEEPER - to].ring
+		if to < 0:
+			var at := sim.goalies[Runner.KEEPER - to].pos
+			pr.position = Vector3(at.x, 0.016, at.y)
 		pr.visible = true
 		pr.scale = Vector3.ONE * 0.8
 		(pr.material_override as StandardMaterial3D).albedo_color = Color(0.2, 0.75, 0.35, 0.75)
@@ -2108,7 +2148,10 @@ func _camera(dt: float, snap: bool) -> void:
 			back = Vector3(-15.2, 10.6, 0) * zoom * {"close": 0.85, "normal": 1.0, "far": 1.2}[opt.camera]
 			var lead := clampf(sim.bvel.x * flip * 0.12, -1.5, 2.0)    # look where the ball's going
 			var ax := clampf(lerpf(px, x, 0.6) + 3.0 + lead, px - 9.0, px + 6.5)
-			want = Vector3(clampf(ax, -20.5, 23.0) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if others else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
+			var home := clampf(inverse_lerp(float(HOME["from"][0]), float(HOME["from"][1]), -x), 0.0, 1.0)
+			want = Vector3(clampf(ax, -20.5 - float(HOME.back) * home, 23.0) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if others else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
+			if arena.look.has("behind"):                               # something stands behind the ends here: no further back than this, look down more instead
+				back.x = maxf(back.x, lerpf(back.x, -float(arena.look.behind[0 if flip > 0.0 else 1]) - want.x, home))
 			if _play_t < 2.0:
 				zoom_quick = 2.6
 		want.x *= flip
@@ -2242,7 +2285,7 @@ func _ref_signal(type: String) -> void:
 	match type:
 		"no_goal_kick", "no_goal_crease": officials.call_it("wash", x, 2.6)
 		"icing": officials.call_it("icing", x)
-		"tripping", "interference", "from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "high_broom", "hand_pass", "hurt": officials.call_it(type, x, 3.4)
+		"tripping", "interference", "from_behind", "boarding", "roughing", "goalie_hit", "ref_hit", "high_broom", "hand_pass", "hurt", "delay_out", "delay_ice", "delay_hold": officials.call_it(type, x, 3.4)
 		"delayed_penalty", "penalty_over", "too_early", "half_time", "overtime": pass
 		"own_goal": officials.call_it("goal", x, 3.0)
 		_: officials.call_it("whistle", x)

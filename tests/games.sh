@@ -1,7 +1,7 @@
 #!/bin/bash
 # Computer against computer, no picture, several games at once. Usage: tests/games.sh [home skill] [away skill] [how many at once] [first seed]
 cd "$(dirname "$0")/.."
-G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 "$G" --headless --path . --check-only -s tests/games.gd 2>&1 | grep -E "Parse Error|SCRIPT" -A1 | head -8 | grep . && exit 1
 O=$(mktemp -d); N=${3:-6}; S=${4:-1}
 for k in $(seq 1 $N); do timeout 110 "$G" --headless --path . -s tests/games.gd -- 1 $((S+k-1)) ${1:-medium} ${2:-medium} > "$O/$k" 2>&1 & done; wait

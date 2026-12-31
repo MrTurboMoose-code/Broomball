@@ -6,7 +6,7 @@ extends Node
 static var book: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/announcer.json"))
 
 const AT := "res://assets/voice/%s.ogg"
-const PENALTIES: Array[String] = ["tripping", "interference", "from_behind", "boarding", "roughing", "high_broom", "goalie_hit", "ref_hit"]
+const PENALTIES: Array[String] = ["tripping", "interference", "from_behind", "boarding", "roughing", "high_broom", "goalie_hit", "ref_hit", "delay_out", "delay_ice", "delay_hold"]
 const PLAIN := {"\u00e9": "e", "\u00e8": "e", "\u00ea": "e", "\u00eb": "e", "\u00e0": "a", "\u00e2": "a", "\u00f4": "o", "\u00f6": "o", "\u00ee": "i", "\u00ef": "i", "\u00e7": "c", "\u00fb": "u", "\u00fc": "u", "\u00f9": "u"}
 
 var main: Node3D
@@ -269,6 +269,7 @@ func hear(type: String, power: float, who: int) -> void:
 				_up("huge_hit", who)
 			elif power >= _num("hit_from"):
 				_up("hit", who)
+		"over_boards": _up("over_boards", who)
 		"boards_hit": if power >= _num("hit_from"): _up("boards_hit", who)
 		"hurt_seen": if power > 0.8: _up("huge_hit", who)
 		"slip": _up("slip", who)
@@ -280,7 +281,7 @@ func hear(type: String, power: float, who: int) -> void:
 		"penalty_over": if g.pens.is_empty(): _up("even", who)
 		"line_change": _up("line_change")
 		"goalie_off": _up("goalie_pulled")
-		"offside", "icing", "hand_pass", "frozen", "out", "roof", "ball_broke", "shot_over", "fight", "knockout", "fight_over": _up(type, who)
+		"offside", "icing", "hand_pass", "frozen", "out", "roof", "ball_broke", "net_off", "shot_over", "fight", "knockout", "fight_over": _up(type, who)
 		"no_goal_kick", "no_goal_crease": _up("no_goal")
 		"punch": _up("punch", who)
 		"hurt": _up("hurt", who, _maybe_after(_name(who, "q"), 0.35))
@@ -459,12 +460,29 @@ func watch(dt: float) -> void:
 			_up("first_draw")
 	if g.phase == Match.Ph.STOP and g.why != "goal" and _t - _quiet_since > 1.2 and not talking() and _t - _calm_try > 2.5:
 		_calm_try = _t
-		_up("chat")
+		_chat(g)
 	if g.phase != Match.Ph.PLAY or w.dead_t > 0.0 or g.fight.on:
 		return
 	_clock(g)
 	_watch_shot(w)
 	_watch_ball(w, dt)
+
+
+## Something to fill a quiet moment: about how the game's going, half the time.
+func _chat(g: Match) -> void:
+	for k: String in ["chat", "chat_nil", "chat_tied", "chat_close", "chat_big"]:
+		if _t - float(_said_at.get(k, -999.0)) < _num("chat_every"):
+			return
+	var apart := absi(g.score[0] - g.score[1])
+	var about := "chat_big" if apart > 2 else "chat_close" if apart == 1 else "" if apart == 2 else "chat_tied" if g.score[0] > 0 else "chat_nil"
+	if about == "chat_nil" and g.half == 1 and g.clock > 0.6 * float(g.r.half_minutes) * 60.0:
+		about = ""
+	_up(about if about != "" and randf() < _num("chat_game") else "chat")
+
+
+## Somebody hits the boards with the broom on the way to the box: another two minutes.
+func smacks(who: int) -> void:
+	_up("smack", who)
 
 
 func _clock(g: Match) -> void:
@@ -531,7 +549,7 @@ func _watch_ball(w: Sim, dt: float) -> void:
 		if randf() < 0.7:
 			_up(zone, c)
 		else:
-			_up("chat")
+			_chat(w.m)
 	if not _alone and w.m.ps < 0 and x > 2.0 and x < 19.0 and p.vel.x * p.att > 3.0 and absf(p.pos.y) < 9.0 and _nobody_back(w, p):
 		_alone = true
 		_up("breakaway", c, [], _maybe(_name(c, "g", false)))

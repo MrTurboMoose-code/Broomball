@@ -44,6 +44,8 @@ var bpos := Vector3(0, 0.073, 0)
 var bvel := Vector3.ZERO
 var last_touch := ""
 var last_by := -1
+var sent_by := -1                      # who swung at it last, if it has touched nothing since but the ice, and where that was (for a ball over the boards)
+var sent_x := 0.0
 var tip_try := -1                      # who has already had a go at tipping this shot
 var last_team := -1
 var off_frame := 0                      # it came off a post or the bar, and nobody has touched it since
@@ -218,6 +220,7 @@ func touch(p: Runner, how: String) -> void:
 	if m:
 		m.on_touch(self, p, how)
 	last_touch = how
+	sent_by = -1
 	off_frame = 0
 	loose_t = n("take_wait")
 	last_by = p.idx
@@ -226,10 +229,17 @@ func touch(p: Runner, how: String) -> void:
 	touches += 1
 
 
+## Swung at, not just touched: call it after touch().
+func sent(p: Runner) -> void:
+	sent_by = p.idx
+	sent_x = bpos.x
+
+
 func goalie_touch(g: Goalie) -> void:
 	pass_for = -1
 	rim = false
 	last_touch = "goalie"
+	sent_by = -1
 	off_frame = 0
 	last_by = -1
 	last_team = g.team
@@ -388,6 +398,8 @@ func _hit(p: Runner, q: Runner) -> void:
 		power *= n("hit_boards")
 	var down := n("hit_down") * (1.35 if contact == "book" else 1.0)
 	var had := carrier == q.idx
+	q.struck = p.team
+	q.struck_at = tick
 	if power > n("hit_stumble") or had:
 		if had:
 			free_ball(null)
@@ -490,6 +502,7 @@ func speed_for(dist: float, h: float, ang: float) -> float:
 func _step_ball(h: float) -> void:
 	var r := n("ball_radius")
 	var prev := bpos
+	var net0 := m.net_was if m else Transform3D.IDENTITY
 	bvel -= bvel * bvel.length() * n("ball_drag") * h
 	var grounded := bpos.y <= r + 0.004 and bvel.y <= 0.01
 	if grounded:
@@ -511,13 +524,26 @@ func _step_ball(h: float) -> void:
 	_ball_roof(r)
 	_ball_boards(r)
 	for s: float in [-1.0, 1.0]:
-		_ball_net(prev, s, r)
+		if m and m.net_off == s:
+			_ball_loose_net(prev, s, r)
+		else:
+			_ball_net(prev, s, r)
 	for p: Runner in _close:
 		_ball_runner(p, r)
 	for g: Goalie in goalies:
 		g.ball(self, prev)
-	if Rink.through_net(prev, bpos):               # somebody's body pushed it there
+	if m and m.net_off != 0.0 and signf(bpos.x) == m.net_off:      # a net that's sliding takes the ball along
+		prev = m.net_was * net0.affine_inverse() * prev
+	if through_net(prev, bpos):               # somebody's body pushed it there
 		bpos = prev
+
+
+## From a to b: is that through the netting? Also when the net isn't where it belongs.
+func through_net(a: Vector3, b: Vector3) -> bool:
+	if m and m.net_off != 0.0 and signf(b.x) == m.net_off:
+		var back := m.net_was.affine_inverse()
+		return Rink.through_net(back * a, back * b)
+	return Rink.through_net(a, b)
 
 
 ## Off the beams or the lamps: the whistle goes (Art. 69).
@@ -526,10 +552,16 @@ func _ball_roof(r: float) -> void:
 	if open_air or bpos.y < top or bvel.y <= 0.0:
 		return
 	bpos.y = top
+	sent_by = -1
 	say("beam", clampf(bvel.y / 10.0, 0.25, 1.0))
 	bvel = Vector3(bvel.x * 0.7, -bvel.y * n("roof_bounce"), bvel.z * 0.7)
 	if dead_t <= 0.0:
 		stop("roof", 1.2)
+
+
+## Nothing but the boards to stop somebody: in front of the benches everywhere, and all along the sides on the lake. As in tools/blender/arena.py.
+func no_glass(p: Vector2) -> bool:
+	return absf(p.x) < 13.6 and p.y > 0.0 or open_air and absf(p.x) < 20.0 and not Rink.at_end(p)
 
 
 ## How high whatever is round the ice goes here.
@@ -546,6 +578,7 @@ func _ball_boards(r: float) -> void:
 			stop("out", 1.2)
 		return
 	if e > -r and e < 0.4:
+		sent_by = -1
 		var nrm := Rink.edge_normal(p)
 		p -= nrm * (e + r)
 		bpos.x = p.x
@@ -573,6 +606,19 @@ func _ball_boards(r: float) -> void:
 				say("board" if bpos.y < Rink.BOARD_H else ("net" if wire else "glass"), clampf(vn / 18.0, 0.08, 1.0))
 
 
+## A net that's off its pegs: the same thing, but where the net is now. For where the ball was, it's where the net was then, or a net sliding over a ball would be a goal.
+func _ball_loose_net(prev: Vector3, s: float, r: float) -> void:
+	var now := m.net_place()
+	var was := m.net_was
+	m.net_was = now
+	var at := now.affine_inverse() * bpos
+	bvel = now.basis.inverse() * bvel
+	bpos = at
+	_ball_net(was.affine_inverse() * prev, s, r)
+	bpos = now * bpos
+	bvel = now.basis * bvel
+
+
 func _ball_net(prev: Vector3, s: float, r: float) -> void:
 	var lx := s * bpos.x - Rink.GOAL_X            # 0 on the goal line, + behind it
 	if lx < -0.5 or absf(bpos.z) > 1.6 or bpos.y > 2.0:
@@ -595,6 +641,7 @@ func _ball_net(prev: Vector3, s: float, r: float) -> void:
 			if vn < 0.0:
 				bvel -= wn * vn * 1.6
 				off_frame = 1
+				sent_by = -1
 				if vn < -2.0:
 					say("post", clampf(-vn / 20.0, 0.1, 1.0))
 			return
@@ -633,6 +680,7 @@ func _soft(axis: int, plane: float, was: float, now: float, flip: float, r: floa
 		return now
 	var vel_n := bvel[axis] * flip
 	if vel_n * sd < 0.0:
+		sent_by = -1
 		if absf(vel_n) > 2.0:
 			say("net", clampf(absf(vel_n) / 20.0, 0.1, 1.0))
 		bvel *= 0.45

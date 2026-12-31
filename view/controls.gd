@@ -18,6 +18,16 @@ static var pads := PADS.duplicate()
 static var names := {}            # what the buttons are called: button_names in data/text.json
 
 
+## The bottom button picks something in a menu and the right one goes back. The engine only does that for the keyboard since 4.7 (playtest, R46).
+static func menu_buttons() -> void:
+	for a: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = a[1]
+		e.device = -1
+		if not InputMap.action_has_event(a[0], e):
+			InputMap.action_add_event(a[0], e)
+
+
 ## Can this be used for anything?
 static func allowed(code: int, for_pad: bool) -> bool:
 	if for_pad:
@@ -177,6 +187,7 @@ func forget() -> void:
 	_hold.clear()
 	_back = false
 	_eaten = {"pass": true, "flip": true, "kick": true}
+	_prev.dive = _prev.get("dive", false) or _on("dive")             # the button that closed the pause screen
 
 
 func note_event(e: InputEvent) -> void:

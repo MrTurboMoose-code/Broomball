@@ -86,6 +86,12 @@ var _nets: Array[Netting] = []                # left, right
 var _lamps: Array[GoalLamp] = []
 var _lit := []                           # the parts with baked light: [material, which light picture]
 var gates: Array[BoxGate] = []                # the doors of the penalty boxes: left, right
+var _see: Array[ShaderMaterial] = []           # everything that turns see-through
+var _see_at := Vector4.ZERO
+var _seen := 0.0
+var _seen_pane := 0.0
+var _was_seen := 0.0
+var _glass: ShaderMaterial
 var _rattly: Array[ShaderMaterial] = []       # boards and glass
 var _rattle_t := 9.0
 var _rattle_power := 0.0
@@ -115,8 +121,10 @@ func _ready() -> void:
 		if parts.has(nm):
 			mi.material_override = _part(parts[nm])
 			_lit.append([mi.material_override, parts[nm][0]])
+			if parts[nm][0] == "rink":
+				_clear_too(mi.material_override, parts[nm])
 			if nm in ["board", "kick", "cap"]:
-				_rattly.append(mi.material_override)
+				_rattly += [mi.material_override, mi.material_override.next_pass]
 		elif nm == "ice":
 			ice = Figure.shader_mat("ice", {"light_map": load(home() + "light_ice.png"), "soft_map": load(home() + "soft_ice.png"), "paint": load(home() + "ice.jpg"), "detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr"),
 				"hall": Vector3(look.hall[0], look.hall[1], look.hall[2]), "slope": look.slope})
@@ -128,6 +136,8 @@ func _ready() -> void:
 		elif nm == "glass":
 			mi.material_override = Figure.shader_mat("glass", {"detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr")})
 			_rattly.append(mi.material_override)
+			_glass = mi.material_override
+			_see.append(_glass)
 		elif nm == "fence":                                  # wire or netting round the ends
 			mi.material_override = _wire()
 			mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
@@ -258,6 +268,43 @@ func _part(p: Array) -> ShaderMaterial:
 		vals.bump = 0.6
 		vals.grain_scale = p[7]
 	return Figure.shader_mat("baked", vals)
+
+
+## The thin layer that's left where the boards are see-through.
+func _clear_too(m: ShaderMaterial, p: Array) -> void:
+	var vals := {}
+	for k: String in ["light_map", "tint", "tex", "scale", "rough", "spec"]:
+		if m.get_shader_parameter(k) != null:
+			vals[k] = m.get_shader_parameter(k)
+	m.shader = load("res://view/shaders/boards_plain.gdshader")
+	m.next_pass = Figure.shader_mat("boards_clear", vals)
+	_see += [m, m.next_pass]
+
+
+## The ball is right behind the boards, seen from the camera: they turn see-through there, and so do the lamps on the glass if they're in the way (playtest, R46).
+func see_through(ball: Vector3, eye: Vector3, dt: float) -> void:
+	var at := Vector2(ball.x, ball.z)
+	var to := Vector2(eye.x, eye.z) - at
+	var far := maxf(to.length(), 0.1)
+	var gone := 0.0                                    # how far from the ball that look goes over the boards
+	while gone < minf(far, 12.0) and Rink.edge(at + to / far * gone) < 0.0:
+		gone += 0.1
+	var over := lerpf(ball.y, eye.y, gone / far)       # and how high up
+	var near := 1.0 - smoothstep(Rink.BOARD_H + 0.05, Rink.BOARD_H + 0.5, over) if gone < minf(far, 12.0) else 0.0
+	var pane := 1.0 if gone < minf(far, 12.0) and over < Rink.GLASS_TOP + 0.3 else 0.0      # the glass only loses its shine
+	_seen = move_toward(_seen, near, dt * 5.0)
+	_seen_pane = move_toward(_seen_pane, pane, dt * 5.0)
+	if near > 0.0 or pane > 0.0:
+		var on := at + to / far * gone
+		_see_at = Vector4(at.x, at.y, on.x, on.y)
+	if _seen_pane <= 0.0 and _was_seen <= 0.0:
+		return
+	_was_seen = _seen_pane
+	for m in _see:
+		m.set_shader_parameter("see", _see_at)
+		m.set_shader_parameter("see_on", _seen_pane if m == _glass else _seen)
+	for k in 2:
+		_lamps[k].fade(_seen_pane * (1.0 - smoothstep(1.6, 3.0, absf(_see_at.w))) if _see_at.z * (-1.0 if k == 0 else 1.0) > 28.0 else 0.0)
 
 
 func _glow(c: Color, energy: float) -> StandardMaterial3D:
@@ -468,6 +515,12 @@ func goal_light(x: float) -> void:
 	_lamps[int(x > 0.0)].start()
 
 
+## One of them may be off its pegs.
+func nets_stand(m: Match) -> void:
+	for k in 2:
+		_nets[k].stand(Vector3(m.net_x, m.net_y, m.net_turn) if m and m.net_off == [-1.0, 1.0][k] else Vector3.ZERO)
+
+
 func net_hit(ball: Vector3, going: Vector3) -> void:
 	_nets[int(ball.x > 0.0)].hit(ball, going)
 
@@ -522,13 +575,16 @@ func plain(on: bool, quality := "high", shadows := true) -> void:
 	for p: Array in _lit:
 		var mat: ShaderMaterial = p[0]
 		if p[1] == "rink":
-			mat.shader = load("res://view/shaders/%s.gdshader" % ("boards" if catch else "baked"))
+			mat.shader = load("res://view/shaders/%s.gdshader" % ("boards" if catch else "boards_plain"))
 			mat.set_shader_parameter("share", float(m.boards) if look.has("ice_share") == false else float(m.boards) * 1.6)
 			mat.set_shader_parameter("shadows", 1.0 if look.has("ice_share") else 2.0)
 		else:
 			mat.set_shader_parameter("level", lerpf(1.0, m.dim, much))
 		mat.set_shader_parameter("mood", float(m[p[1]]) * much)
 		mat.set_shader_parameter("mid", l.mid[p[1]])
+		if mat.next_pass:
+			(mat.next_pass as ShaderMaterial).set_shader_parameter("mood", float(m[p[1]]) * much)
+			(mat.next_pass as ShaderMaterial).set_shader_parameter("mid", l.mid[p[1]])
 	ice.set_shader_parameter("net_shade", float(m.net) * (0.5 if look.has("ice_share") else 1.0))
 	for n in _nets:                                       # one sun throws a sharp shadow of the pipes, a roof full of lamps doesn't
 		n.frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if look.has("ice_share") or quality == "low" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

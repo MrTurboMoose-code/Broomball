@@ -1,7 +1,7 @@
 #!/bin/bash
 # tests/positions.sh [skill] [first seed] [last seed] [way.line.slot_out=0 ...]   Whole computer games, ten at once, added up. Compare at least twenty: 24 take about four minutes.
 cd "$(dirname "$0")/.."
-G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 seq "${2:-1}" "${3:-8}" | xargs -P "${JOBS:-10}" -I{} timeout 200 "$G" --headless --path . -s tests/positions.gd -- seed={} skill="${1:-medium}" "${@:4}" 2>&1 | grep -E "^POS|SCRIPT ERROR|Parse Error" | python -c '
 import sys, json
 T = {}; g = 0

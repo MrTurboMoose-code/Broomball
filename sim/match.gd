@@ -5,7 +5,7 @@ extends RefCounted
 enum Ph { DRAW, PLAY, STOP, BREAK, OVER }
 
 const STATE := {"phase": "i", "clock": "F", "half": "i", "spot": "p", "drop_t": "f", "since_drop": "f", "ice": "i", "why": "k",
-	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "kept": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i"}
+	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "kept": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i", "net_off": "z", "net_x": "z", "net_y": "z", "net_turn": "z"}
 const SPOT_X := 21.0
 const SPOT_Z := 6.6
 const NEUTRAL_X := 7.35
@@ -49,6 +49,7 @@ var auto_off: Array[bool] = [false, false] # goalie off by itself because of a p
 var off_up := -1                           # an offside: which team it's on, or -1. The ref's arm is up. With their ball still in their own half too (playtest, R44)
 var foul_who := -1                         # delayed penalty
 var foul_kind := ""
+var mood := 0                              # how they take it on the way to the box: a place in MOODS. The last one costs them (playtest, R46)
 var foul_on := -1                          # and who it was done to (for the replay)
 var ps := -1                               # team taking a penalty shot, or -1. foul_on is the shooter
 var ps_t := 0.0                            # how long it has been going
@@ -77,6 +78,15 @@ var wait_hold := 0.0
 var clock_rate := 3.6
 var quiet := false                          # online guest: guess the play, but leave the whistle to the host
 var _zone := 0.0
+var iced := -1                             # whose icing the last whistle was, until they've brought the ball out themselves
+var sat: Array[float] = [0.0, 0.0]         # how long each goalie has been on the ball with nobody near
+var net_off := 0.0                         # a net off its pegs: -1 or 1 = which end, 0 = none (playtest, R46)
+var net_x := 0.0                           # how far it has slid, and turned
+var net_y := 0.0
+var net_turn := 0.0
+var net_to := Vector3.ZERO                 # and where it's sliding to: x, y, turn
+var net_t := 0.0                           # seconds until the whistle: their own fault, so a ball that goes in still counts
+var net_was := Transform3D.IDENTITY
 
 
 func _init(rules: Dictionary) -> void:
@@ -240,6 +250,12 @@ func _setup_draw(w: Sim, at: Vector2) -> void:
 	_goalies_settle(w, at)
 	phase = Ph.DRAW
 	spot = at
+	net_off = 0.0
+	net_x = 0.0
+	net_y = 0.0
+	net_turn = 0.0
+	if why != "icing":
+		iced = -1
 	drop_t = r.draw_wait + w.rnd() * r.draw_vary
 	since_drop = 0.0
 	drawn = false
@@ -371,6 +387,7 @@ func _stand(p: Runner, at: Vector2) -> void:
 	p.crease_early = false
 	p.was_in_crease = false
 	p.on_t = 0.0
+	p.over = 0.0
 
 
 func centre(w: Sim, team: int) -> Runner:
@@ -587,6 +604,7 @@ func _calm(w: Sim, hands: Array) -> void:
 
 
 func after(w: Sim) -> void:
+	_slide_net()
 	_rest(w)
 	_seat(w)
 	call_t = maxf(call_t - Sim.DT, 0.0)
@@ -617,6 +635,12 @@ func after(w: Sim) -> void:
 			_back_on(w, k)
 	_follow_control(w)
 	_goalie_wait(w)
+	if w.dead_t <= 0.0:
+		_sitting_on_it(w)
+	if w.dead_t <= 0.0:
+		_net_whistle(w)
+	if w.carrier >= 0 and w.runners[w.carrier].team == iced and w.bpos.x * att[iced] > -Rink.BLUE:
+		iced = -1
 	if w.dead_t <= 0.0:
 		_offside(w)
 	if w.dead_t <= 0.0:
@@ -691,7 +715,7 @@ func _ahead(w: Sim, team: int) -> bool:
 	if kept != team or w.bpos.x * a > -0.1:
 		return false
 	for p: Runner in w.runners:
-		if p.team == team and not p.out and p.on_t <= 0.0 and p.idx != w.carrier and p.pos.x * a > float(r.off_ahead):
+		if p.team == team and not p.out and p.on_t <= 0.0 and p.over == 0.0 and p.idx != w.carrier and p.pos.x * a > float(r.off_ahead):
 			return true
 	return false
 
@@ -756,7 +780,11 @@ func _icing(w: Sim) -> void:
 			if p.team != team and not p.out and p.pos.distance_to(w.ball2()) < 2.0:
 				w.say("icing_off")
 				return
-		_whistle(w, "icing", Vector2(-att[team] * SPOT_X, _near_z(w.bpos.z)))
+		var at := Vector2(-att[team] * SPOT_X, _near_z(w.bpos.z))
+		if iced == team and _delay(w, "delay_ice", w.last_by if w.last_team == team else -1, team, at):      # two in a row (Art. 101 b)
+			return
+		_whistle(w, "icing", at)
+		iced = team
 
 
 ## Will the ball get over the goal line before anybody gets to it? Only then does the arm go up.
@@ -975,7 +1003,10 @@ func in_net(w: Sim, s: float) -> void:
 		foul_who = -1
 	for k in (pens.size() if ps < 0 else 0):                     # and lets one shorthanded player back on
 		if not pens[k].get("big", false) and w.runners[pens[k].who].team != team and _count_out(w, 1 - team) > _count_out(w, team):
-			_back_on(w, k)
+			if pens[k].get("more", false) and pens[k].t > float(r.smack_minutes) * 60.0:      # two of them in a row: that was the first
+				pens[k].t = float(r.smack_minutes) * 60.0
+			else:
+				_back_on(w, k)
 			break
 	if score[team] - score[1 - team] >= r.mercy or half >= 3:
 		next = "over"
@@ -1016,6 +1047,22 @@ func caller(w: Sim) -> Ref:
 
 # ---------------------------------------------------------------- penalties
 const MAJORS: Array[String] = ["goalie_hit", "ref_hit", "fighting"]
+const MOODS: Array[String] = ["calm", "mad", "chirp", "smack"]
+
+## By the clock, not by a throw of the dice: it's nearly only picture, and shouldn't change what the rest of the game does.
+func _mood(w: Sim) -> int:
+	var at := float(rand_from_seed(w.tick * 16 + foul_who + 1)[0] % 10007) / 10007.0
+	for k in range(3, 0, -1):
+		at -= float(r.moods[MOODS[k]])
+		if at < 0.0:
+			return k
+	return 0
+
+
+## What they get for this one, in seconds, with what they do on the way there.
+func _sentence() -> float:
+	return minutes(foul_kind) * 60.0 + (float(r.smack_minutes) * 60.0 if mood == 3 else 0.0)
+
 
 func minutes(kind: String) -> int:
 	return int(r.major_minutes if kind in MAJORS else r.minor_minutes)
@@ -1206,6 +1253,96 @@ func foul(w: Sim, p: Runner, kind: String, on: Runner = null) -> void:
 		_whistle(w, kind, _pen_spot(p))
 
 
+## Delay of game (playtest, R46), the way the rule book has it. who = -1: a teammate sits it out, for the goalie. False = it isn't one, so the usual whistle goes.
+func _delay(w: Sim, kind: String, who: int, team: int, at: Vector2) -> bool:
+	if quiet or not r.penalties or ps >= 0 or phase != Ph.PLAY or w.dead_t > 0.0:
+		return false
+	if who < 0 or w.runners[who].out:
+		for job: int in [2, 1, 4, 3, 0]:
+			if not w.runners[team * 5 + job].out:
+				who = team * 5 + job
+				break
+	if who < 0 or who == foul_who:
+		return false
+	if foul_who >= 0:                              # there was one on its way already: both go
+		also.append({"who": who, "t": minutes(kind) * 60.0, "big": false})
+		_whistle(w, foul_kind, at)
+		return true
+	foul_who = who
+	foul_kind = kind
+	foul_on = -1
+	if kind == "delay_out":
+		w.say("foul_seen", 1.0, w.runners[who])
+	_whistle(w, kind, at)
+	return true
+
+
+## Swung at behind their own blue line and out behind it too, with nothing in between. Not into the benches (Art. 101 c).
+func _sent_out(w: Sim) -> bool:
+	if w.sent_by < 0:
+		return false
+	var a := w.runners[w.sent_by].att
+	return w.sent_x * a < -Rink.BLUE and w.bpos.x * a <= -Rink.BLUE and not (w.bpos.z > 0.0 and absf(w.bpos.x) < float(r.bench_to))
+
+
+## A goalie on the ball, and nobody of theirs around: they have to play it (Art. 99 b).
+func _sitting_on_it(w: Sim) -> void:
+	for g: Goalie in w.goalies:
+		var near := g.hold <= 0.0 or g.flat_t > 0.0
+		for p: Runner in w.runners:
+			near = near or p.team != g.team and not p.out and p.pos.distance_to(g.pos) < float(r.sit_near)
+		sat[g.team] = 0.0 if near else sat[g.team] + Sim.DT
+		if sat[g.team] > float(r.sit_most):
+			sat[g.team] = 0.0
+			_delay(w, "delay_hold", -1, g.team, Vector2(g.side * SPOT_X, _near_z(w.bpos.z)))
+			return
+
+
+# ---------------------------------------------------------------- a net off its pegs
+## Somebody goes into it hard. `at` from the middle of the net, going = how fast and which way.
+func into_net(w: Sim, p: Runner, side: float, at: Vector2, going: Vector2) -> void:
+	if quiet or phase != Ph.PLAY or w.dead_t > 0.0 or ps >= 0 or net_off != 0.0:
+		return
+	if w.rnd() > float(r.net_off_chance) * minf(going.length() / w.n("net_off_from") - 0.5, 1.5):
+		return
+	net_off = side
+	net_was = Transform3D.IDENTITY
+	var far := going.limit_length(8.0) * float(r.net_off_slide)
+	net_to = Vector3(far.x, far.y, clampf(at.cross(going) * 0.14, -0.5, 0.5))
+	var by := p.team
+	if p.st in [Sim.St.THROWN, Sim.St.STUMBLE, Sim.St.PINNED, Sim.St.DOWN] and p.struck >= 0 and w.tick - p.struck_at < 120:      # put in there by somebody else
+		by = p.struck
+	var theirs := by if att[by] != side else -1      # the team whose net it is did it themselves
+	net_t = float(r.net_off_goal) if theirs >= 0 and w.bpos.x * side > 0.0 else 0.0
+	w.say("net_loose", clampf(going.length() / 8.0, 0.4, 1.0), p)
+	spot = Vector2(side * (SPOT_X if theirs >= 0 else NEUTRAL_X), _near_z(w.bpos.z))
+	if net_t <= 0.0:
+		_whistle(w, "net_off", spot)
+
+
+func _net_whistle(w: Sim) -> void:
+	if net_off == 0.0:
+		return
+	net_t -= Sim.DT
+	if net_t <= 0.0:
+		_whistle(w, "net_off", spot)
+
+
+func _slide_net() -> void:
+	if net_off == 0.0 or quiet:
+		return
+	var k := 1.0 - exp(-Sim.DT * 9.0)
+	net_x = lerpf(net_x, net_to.x, k)
+	net_y = lerpf(net_y, net_to.y, k)
+	net_turn = lerpf(net_turn, net_to.z, k)
+
+
+## From where the net belongs to where it is.
+func net_place() -> Transform3D:
+	var c := Vector3(net_off * Rink.GOAL_X, 0, 0)
+	return Transform3D(Basis(Vector3.UP, -net_turn), c + Vector3(net_x, 0, net_y)) * Transform3D(Basis.IDENTITY, -c)
+
+
 func high_broom(w: Sim, p: Runner) -> void:
 	if phase != Ph.PLAY or quiet:
 		return
@@ -1333,6 +1470,7 @@ func _whistle(w: Sim, reason: String, at: Vector2, by: Runner = null) -> void:
 	spot = at
 	next = "draw"
 	phase = Ph.STOP
+	mood = _mood(w) if foul_who >= 0 and foul_who < 10 and foul_kind != "ref_hit" else 0
 	w.dead_t = r.stop_wait
 	w.free_ball(null)
 
@@ -1351,6 +1489,13 @@ func may_hurt(w: Sim, p: Runner, power: float, by := -1) -> void:
 		for h in w.human_team.size():              # nobody wants to play somebody who's lying there
 			if w.ctrl_of(h) == p.idx and not stays(w, h):
 				w.swap_to_ball(h)
+
+
+## Over the boards: whoever is playing them gets a teammate until they're back.
+func went_over(w: Sim, p: Runner) -> void:
+	for h in w.human_team.size():
+		if w.ctrl_of(h) == p.idx and not stays(w, h):
+			w.swap_to_ball(h)
 
 
 func _fit(team: int) -> int:
@@ -1395,7 +1540,10 @@ func hard_hit(w: Sim, speed: float) -> void:
 ## The simulation asks to stop play (ball over the glass). False = ignore it.
 func on_stop(w: Sim, reason: String) -> bool:
 	if phase == Ph.PLAY:
-		_whistle(w, reason, _out_spot(w, reason in ["out", "roof"]))
+		var at := _out_spot(w, reason in ["out", "roof"])
+		if reason == "out" and _sent_out(w) and _delay(w, "delay_out", w.sent_by, _team_of(w.sent_by), at):
+			return false
+		_whistle(w, reason, at)
 	return false
 
 
@@ -1426,8 +1574,9 @@ func after_stop(w: Sim) -> void:
 				foul_who = _team_of(foul_who) * 5 + job
 				break
 	if foul_who >= 0:
-		pens.append({"who": foul_who, "t": minutes(foul_kind) * 60.0, "big": foul_kind in MAJORS})
+		pens.append({"who": foul_who, "t": _sentence(), "big": foul_kind in MAJORS, "more": mood == 3})
 		foul_who = -1
+		mood = 0
 		_fill(w)
 	if not also.is_empty():
 		pens.append_array(also)

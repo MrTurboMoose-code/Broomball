@@ -1,6 +1,6 @@
 # Makes the Windows exe and both Android APKs in builds\.   .\build.ps1 [-Install]
 param([switch]$Install)
-$godot = "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe"
+$godot = "$env:LOCALAPPDATA\Godot\4.8\Godot_v4.8-stable_win64_console.exe"
 Set-Location $PSScriptRoot
 $jobs = @(@("--export-release", "Windows", "builds/Broomball.exe"), @("--export-debug", "Android", "builds/Broomball.apk"), @("--export-debug", "Android backup", "builds/Broomball-backup.apk"))
 & $godot --headless --path . --import | Out-Null

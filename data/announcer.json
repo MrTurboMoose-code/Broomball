@@ -2,12 +2,12 @@
  "_about": "What the announcer says. Voice: assets/voice, made from this file by tools/gen_voice.py (D209, D210). A line without a sound is left out by itself. After changing a line, run the tool again.",
  "_moments": "mood: calm, quick, big or goal, how it's said. pri: 1 to 10, what matters more goes first and may cut in. fresh: seconds it may wait for its turn, after that it's old news. chance: how often it's said at all, 0 to 1. again: seconds before the same kind of thing. big: also said with 'Big moments'. {he} makes two sounds, one for him and one for her.",
  "timing": {
-  "_": "breath: quiet between two things, seconds. cut: how much more it has to matter to cut somebody off. fade: seconds to do that. big_from: how hard a hit is a huge one, 0 to 1. calm_after: seconds of quiet before the chatter. loud: decibels. duck: how much the music goes down while he talks, decibels. duck_stands: the same for the crowd and the horn. pinned: seconds in one end. name: how often the name comes with it, pass_name: how often it's said when they get the ball. hard_shot: km/h. hit_from: how hard a hit is worth a word. far_shot, lob_from: metres. late: the last this many seconds on the clock",
+  "_": "breath: quiet between two things, seconds. cut: how much more it has to matter to cut somebody off. fade: seconds to do that. big_from: how hard a hit is a huge one, 0 to 1. chat_every: seconds between two bits of chatter. chat_game: how often that's about the score. calm_after: seconds of quiet before the chatter. loud: decibels. duck: how much the music goes down while he talks, decibels. duck_stands: the same for the crowd and the horn. pinned: seconds in one end. name: how often the name comes with it, pass_name: how often it's said when they get the ball. hard_shot: km/h. hit_from: how hard a hit is worth a word. far_shot, lob_from: metres. late: the last this many seconds on the clock",
   "breath": 0.45,
   "cut": 2,
   "fade": 0.06,
   "big_from": 0.8,
-  "calm_after": 5.0,
+  "chat_every": 40.0, "chat_game": 0.45, "calm_after": 5.0,
   "loud": 0.0,
   "duck": -9.0,
   "duck_stands": -12.0,
@@ -22,7 +22,7 @@
   "late": 200.0
  },
  "_indoors": "Lines with one of these words are left out on the lake",
- "indoors": ["rafters", "building", "glass", "roof"],
+ "indoors": ["rafters", "building", "lobby", "glass", "roof"],
  "moments": {
   "welcome": {
    "mood": "calm",
@@ -118,7 +118,7 @@
     "Another face-off here.",
     "The centres get in close.",
     "All set for this one.",
-    "Here comes the drop."
+    "Here comes the drop.", "Brooms down for the draw.", "Another battle at the dot.", "Who wants this one?", "Let's see who's quicker this time.", "Heads down, brooms down.", "And we drop it again."
    ]
   },
   "draw_own": {
@@ -172,7 +172,7 @@
     "Nobody open yet.",
     "Room to run here.",
     "Out they come.",
-    "Starting again from the back."
+    "Starting again from the back.", "No rush back there.", "They'll try it again from the start.", "A quiet moment behind their own line.", "Waiting for the others to get open.", "Calm with the ball back there.", "Where's the open player?"
    ]
   },
   "middle": {
@@ -192,7 +192,7 @@
     "Plenty of ice in front.",
     "Here they come.",
     "Moving it up quickly.",
-    "Up over the red line."
+    "Up over the red line.", "Nobody's stepped up yet.", "Into open ice.", "On the move now.", "Looking for a way through.", "Here they come again.", "Good speed through the middle."
    ]
   },
   "attack": {
@@ -216,7 +216,7 @@
     "Trying to get to the net.",
     "Pressure now.",
     "Back out to the point.",
-    "Somebody's open in front!"
+    "Somebody's open in front!", "Setting something up here.", "They're taking their time with it.", "Trying to find a hole.", "Still in there, still looking.", "One pass away from a real chance.", "The defence has to be careful here.", "Turning, looking, waiting.", "Around the edge of the crease."
    ]
   },
   "pinned": {
@@ -255,7 +255,7 @@
     "Finds the open player.",
     "Pretty passing here.",
     "Slides it across.",
-    "Back the other way with it."
+    "Back the other way with it.", "Good hands there.", "Gives it up to a teammate.", "There's the pass.", "Good look.", "Over it goes.", "They're finding each other now."
    ]
   },
   "steal": {
@@ -279,7 +279,7 @@
     "Stripped of the ball!",
     "Broken up.",
     "Reads it all the way.",
-    "And they take it back."
+    "And they take it back.", "Not so fast!", "Takes it away!", "Right place, right time.", "And it goes the other way!", "That was a clean steal.", "Somebody wasn't looking!"
    ]
   },
   "dive": {
@@ -314,7 +314,7 @@
     "Nobody has it!",
     "There's a race for the ball.",
     "It's bouncing around in there.",
-    "Still loose!"
+    "Still loose!", "Somebody jump on it!", "Everybody's after it!", "Look at them scramble!", "It could go anywhere!"
    ]
   },
   "boards": {
@@ -389,7 +389,7 @@
     "Takes the shot!",
     "Blasts it!",
     "On goal!",
-    "A quick shot!"
+    "A quick shot!", "Swings!", "{He} lets it rip!", "Throws it at the net!", "From there? Why not!", "Goes for it!", "Puts it on goal!", "Swings away!", "Tries it from there!"
    ]
   },
   "one_timer": {
@@ -441,7 +441,7 @@
     "{He}'s in the clear!",
     "Only the goalie to beat!",
     "Behind everybody!",
-    "Here's a chance, all alone!"
+    "Here's a chance, all alone!", "Look out! All alone!", "Clear road to the goal!"
    ]
   },
   "save": {
@@ -465,7 +465,7 @@
     "Saw it all the way.",
     "Not this time.",
     "Blocked away by the goalie.",
-    "Handled nicely."
+    "Handled nicely.", "Another stop.", "Cool as you like.", "Right into the pads.", "That's what the pads are for.", "Never in doubt.", "The goalie makes it look simple.", "Nothing doing.", "The goalie stands tall.", "Good angle, good save.", "Keeps it out.", "That won't do it.", "Turned aside, and we play on."
    ]
   },
   "big_save": {
@@ -491,7 +491,7 @@
     "That was going in!",
     "The goalie says no!",
     "Fantastic save! Right on the line!",
-    "What can you say about this goalie!"
+    "What can you say about this goalie!", "Where did that come from?", "Oh, {he} thought {he} had it!", "Not tonight! What a save!", "Oh, a beauty of a save!", "The goalie just stole one!", "How is that not a goal?", "Somebody call the police! Robbery!", "Oh, denied! What a stop!", "That's the save of the night!", "{He} can't believe it! Neither can I!"
    ]
   },
   "post": {
@@ -529,7 +529,7 @@
     "Couldn't hit the net.",
     "That one was close.",
     "Off target.",
-    "Missed by inches!"
+    "Missed by inches!", "Always going wide.", "That one had eyes, just not good ones.", "Slides past the post.", "A good try, just off.", "{He}'ll want that one back.", "Looking for the corner, and missed it."
    ]
   },
   "blocked": {
@@ -547,7 +547,7 @@
     "That's going to leave a mark!",
     "Takes one for the team!",
     "It hit somebody in front.",
-    "Couldn't get it through."
+    "Couldn't get it through.", "Somebody got in the way!", "That's a brave block!", "Doesn't get through!", "A wall of bodies in there!"
    ]
   },
   "tip": {
@@ -609,7 +609,7 @@
     "Puts {him} on the ice!",
     "{He}'ll feel that one.",
     "A hard hit, and everybody heard it!",
-    "Steps up and hits {him}!"
+    "Steps up and hits {him}!", "Bounced off that one!", "Welcome to the game!", "Right off {his} feet!", "That's a good clean hit!", "Oh, that's one for the highlights!", "Lowers the shoulder!", "Took {him} right out of the play!", "Sits {him} down!"
    ]
   },
   "huge_hit": {
@@ -627,7 +627,7 @@
     "Boom! Down {he} goes!",
     "Wow! Somebody check on {him}!",
     "Oh, that shook the building!",
-    "An absolutely crushing hit!"
+    "An absolutely crushing hit!", "Oh, that's going to be sore tomorrow!", "Goodness! What a collision!", "{He} got hit by a truck!", "They felt that one in the parking lot!"
    ]
   },
   "boards_hit": {
@@ -663,7 +663,7 @@
     "Nobody touched {him}. Just fell over.",
     "That'll be embarrassing on the replay.",
     "The ice wins that one.",
-    "Lost an edge... well, a shoe."
+    "Lost an edge... well, a shoe.", "The shoes went one way, and {he} went the other.", "Down {he} goes, all alone.", "That's broomball for you.", "We've all been there."
    ]
   },
   "arm_offside": {
@@ -723,7 +723,7 @@
     "And they're offside at the red line.",
     "That's offside. Good call.",
     "Offside, and the attack is over.",
-    "{He} couldn't wait. Offside."
+    "{He} couldn't wait. Offside.", "Too early again. Offside.", "A little impatient there. Offside.", "Whistle. Somebody crossed the line too soon.", "Offside. Back they go."
    ]
   },
   "icing": {
@@ -779,7 +779,7 @@
     "Held on, and there's the whistle.",
     "The goalie puts a stop to that.",
     "Down on it, and the whistle goes.",
-    "That one's not coming out again."
+    "That one's not coming out again.", "The goalie wraps it up.", "That's a whistle, and a breather.", "Safe and sound with the goalie.", "Smothered. Face-off coming.", "The goalie falls on it, and that's that.", "Nothing left to poke at. Whistle."
    ]
   },
   "out": {
@@ -795,7 +795,7 @@
     "Into the seats! Somebody's got a souvenir.",
     "Out of the rink. We'll need another ball.",
     "That one's gone.",
-    "Over the boards, and there's the whistle."
+    "Over the boards, and there's the whistle.", "Heads up in the stands!", "That ball has left the building.", "Gone! Keep that one, kid."
    ]
   },
   "roof": {
@@ -1133,7 +1133,7 @@
     "Oh, what a goal!",
     "Scores! Nobody's stopping that one!",
     "In the back of the net!",
-    "And {he} scores! Listen to this crowd!"
+    "And {he} scores! Listen to this crowd!", "Oh my! {He} scores!", "{He} makes no mistake! A goal!", "It's in! It's in! What a goal!", "Bang! And it's in the net!", "{He} scores! They're on their feet!", "How about that! {He} scores!", "And that's a goal! What a finish!", "Top of the world! {He} scores!", "Just like that, it's a goal!", "{He} found the hole! {He} scores!", "Put it on the board! {He} scores!", "Oh, you'll want to see that one again! {He} scores!"
    ]
   },
   "ot_goal": {
@@ -1211,7 +1211,7 @@
     "They've tied it!",
     "We are all even!",
     "Would you believe it? It's tied!",
-    "All square again!"
+    "All square again!", "We've got ourselves a ball game!", "Right back to even!"
    ]
   },
   "lead": {
@@ -1221,7 +1221,7 @@
    "chance": 0.8,
    "again": 0,
    "big": true,
-   "lines": ["And they take the lead!", "They're out in front!", "That gives them the lead!", "Now they're ahead!", "And there's the lead!"]
+   "lines": ["And they take the lead!", "They're out in front!", "That gives them the lead!", "Now they're ahead!", "And there's the lead!", "And just like that, they're ahead!", "They've got their noses in front!", "They lead! Listen to that bench!"]
   },
   "close_gap": {
    "mood": "calm",
@@ -1235,7 +1235,7 @@
     "They're right back in this.",
     "Don't count them out yet.",
     "Just one goal between them now.",
-    "They're coming back."
+    "They're coming back.", "Now this is a game again.", "That makes it interesting."
    ]
   },
   "blowout": {
@@ -1250,7 +1250,7 @@
     "It's all one team tonight.",
     "They're running away with it.",
     "Somebody might want to check on that goalie.",
-    "It's turning into a long night on the other bench."
+    "It's turning into a long night on the other bench.", "At this point, I'd change the subject.", "The other bench has gone very quiet."
    ]
   },
   "replay_goal": {
@@ -1270,7 +1270,7 @@
     "Watch how this one goes in.",
     "From another angle, it looks even better.",
     "Look at the room {he} had.",
-    "There's the shot, and that's that."
+    "There's the shot, and that's that.", "Watch the broom here. Right on the money.", "And there's nothing the goalie can do about that.", "Here's how it happened.", "You could watch that all night.", "That's how you draw it up.", "Keep an eye on the ball here."
    ]
   },
   "replay_save": {
@@ -1286,7 +1286,7 @@
     "Watch the goalie here.",
     "Let's see that stop one more time.",
     "Just look at that reach.",
-    "That's a goal nine times out of ten."
+    "That's a goal nine times out of ten.", "I still don't know how that stayed out.", "Quick, quick, quick. What a save.", "Look at that again. Just enough."
    ]
   },
   "replay_call": {
@@ -1498,6 +1498,48 @@
     "Drive home safe, everybody. Good night."
    ]
   },
+  "chat_nil": {"mood": "calm", "pri": 1, "fresh": 3, "chance": 0.5, "again": 45, "big": false, "lines": ["Still no score. The goalies are enjoying themselves.", "Nothing on the board yet, but it's coming.", "Zero to zero, and nobody's giving an inch.", "We're still waiting for that first goal.", "No goals so far. Plenty of bruises, though."]},
+  "chat_tied": {"mood": "calm", "pri": 1, "fresh": 3, "chance": 0.5, "again": 45, "big": false, "lines": ["Nothing between these two teams tonight.", "It's all even, and you can feel it in here.", "Tied up. The next one is going to be a big one.", "You couldn't fit a broom between these two teams.", "Dead even. This could go either way."]},
+  "chat_close": {"mood": "calm", "pri": 1, "fresh": 3, "chance": 0.5, "again": 45, "big": false, "lines": ["Only one goal in it. Anybody's game.", "One goal is all that's between them.", "It's close. It's very close.", "One good bounce, and we're tied.", "They're only one shot away from evening this up."]},
+  "chat_big": {"mood": "calm", "pri": 1, "fresh": 3, "chance": 0.5, "again": 45, "big": false, "lines": ["It's going to take a small miracle now.", "They'll need to start scoring, and soon.", "One team came to play. The other one came for the hot dogs.", "That's a lot of goals to make up.", "They won't quit, but it's a steep hill from here."]},
+  "pen_delay_out": {
+   "mood": "calm",
+   "pri": 8,
+   "fresh": 4,
+   "chance": 1,
+   "again": 0,
+   "big": true,
+   "lines": ["Straight over the boards from {his} own end. That's a delay of game.", "Two minutes for delay of game. You can't put it out from back there.", "Out of play from {his} own end, and that'll cost {him} two minutes.", "Delay of game. {He} just wanted it out of there, and it went a bit too far."]
+  },
+  "pen_delay_ice": {
+   "mood": "calm",
+   "pri": 8,
+   "fresh": 4,
+   "chance": 1,
+   "again": 0,
+   "big": true,
+   "lines": ["Icing again! That's two in a row, and that's a penalty.", "Two icings in a row. Delay of game.", "The referee has seen enough of that. Two minutes for delay of game.", "Back to back icings, and somebody has to sit for it."]
+  },
+  "pen_delay_hold": {
+   "mood": "calm",
+   "pri": 8,
+   "fresh": 4,
+   "chance": 1,
+   "again": 0,
+   "big": true,
+   "lines": ["The goalie held on too long, with nobody near. Delay of game.", "You can't sit on the ball all day. Two minutes for delay of game.", "Nobody around, and the goalie still wouldn't play it. That's a penalty."]
+  },
+  "net_off": {
+   "mood": "calm",
+   "pri": 8,
+   "fresh": 4,
+   "chance": 1,
+   "again": 0,
+   "big": true,
+   "lines": ["The net's come off! They'll have to stop.", "The net is off its pegs, and there's the whistle.", "There goes the net! Give them a moment to put it back.", "The net's been knocked loose. Play is stopped."]
+  },
+  "over_boards": {"mood": "big", "pri": 8, "fresh": 2, "chance": 1, "again": 0, "big": true, "lines": ["Over the boards {he} goes!", "Right over the top! Oh my!", "Into the front row! What a hit!", "{He}'s gone! Clean over the boards!", "Oh! {He} got knocked right out of the rink!", "Up, over, and out! Somebody help {him} back in!"]},
+  "smack": {"mood": "calm", "pri": 8, "fresh": 6, "chance": 1, "again": 0, "big": false, "lines": ["Oh, {he} smacked the boards with the broom! That'll cost {him}!", "{He} just had to do it. Two more minutes!", "That's {his} temper talking. Two more minutes for that.", "You can't hit the boards like that! Extra time in the box!"]},
   "chat": {
    "mood": "calm",
    "pri": 1,
@@ -1519,7 +1561,7 @@
     "It's cold in here, but nobody seems to mind.",
     "They can all use a breather.",
     "The coaches will want to talk about that one.",
-    "A lot of game left to play."
+    "A lot of game left to play.", "The brooms have a rubber or plastic head these days. No straw on this ice.", "People have been playing this on frozen ponds for more than a hundred years.", "If you've never tried running on ice, don't try it on the way to your car.", "Six a side, counting the goalies. There's nowhere to hide out there.", "I tried this game once. My knees still talk about it.", "That ball is about the size of a grapefruit. And it hurts a lot more.", "No skates to sharpen in this game. Just lace them up and go.", "My grandmother plays this game. She'd like me to call more penalties.", "Good clean ice tonight, until somebody falls on it.", "The popcorn is good here, in case anybody's wondering.", "It takes a full season to learn how to stop on this ice.", "The secret is short steps. Long steps, and you're sitting down.", "Somebody in the stands brought a cow bell. Of course they did.", "I like this game. Have I said that already?", "A lot of these players have to be at work in the morning.", "That's hard work out there. Running on ice for a whole shift.", "I've seen friendlier games at a family reunion.", "The bench is getting loud down there.", "The referees have been busy, and nobody's thanked them yet.", "If you're just joining us, find a seat. It's been fun.", "You need a good helmet, good shoes, and very understanding knees.", "There's coffee in the lobby, and I'm told some of it's fresh.", "These teams know each other well. Maybe too well.", "It's a simple game. Run, swing, and try to stay on your feet."
    ]
   }
  },

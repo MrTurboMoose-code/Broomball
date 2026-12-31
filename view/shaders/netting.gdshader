@@ -11,8 +11,8 @@ uniform float tremble = 0.0;             // the rest of it shivers
 uniform float since = 0.0;
 void vertex() {
 	vec3 p = VERTEX;
-	float wall = smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y);
-	float roof = smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.56 - p.x) * smoothstep(0.0, 0.20, 1.0 - abs(p.z));
+	float wall = smoothstep(0.0, 0.28, p.x) * smoothstep(0.0, 0.22, p.y) * smoothstep(0.0, 0.25, 1.53 - p.y) * smoothstep(0.0, 0.25, length(vec2(1.0 - 0.163 * p.y - p.x, 1.082 - abs(p.z))));      // tied to the posts in the corners too
+	float roof = smoothstep(0.0, 0.16, p.x) * smoothstep(0.0, 0.16, 0.75 - p.x) * smoothstep(0.0, 0.20, 1.0 - abs(p.z));
 	float loose = mix(wall, roof, step(0.6, abs(NORMAL.y)));
 	float d = dot(p - at, p - at);
 	VERTEX += push * loose * (0.72 * exp(-d * tight) + 0.28 * exp(-d * tight * 0.18));

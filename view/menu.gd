@@ -142,10 +142,15 @@ func open(which: String) -> void:
 			if c.custom_minimum_size.y >= 40.0:
 				c.custom_minimum_size.y = 37.0
 	_beside()
+	var rolls := _mid.find_children("*", "ScrollContainer", true, false)
+	for r: ScrollContainer in rolls:                 # nothing has its place yet, so there's nothing to scroll to
+		r.follow_focus = false
 	for c in _col.find_children("*", "Button", true, false):
 		if not c.has_meta("small"):
 			(c as Button).grab_focus()
 			break
+	for r: ScrollContainer in rolls:
+		r.follow_focus = true
 
 
 ## Big enough for a finger.

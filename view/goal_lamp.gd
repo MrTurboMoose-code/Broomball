@@ -6,6 +6,7 @@ static var num: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("re
 var _domes: Array[StandardMaterial3D] = []
 var _halos: Array[MeshInstance3D] = []
 var _light: OmniLight3D
+var _faded := 0.0
 var _t := 0.0                            # how long it still goes
 
 
@@ -52,6 +53,14 @@ func _init(s: float) -> void:
 	_light.position = Vector3(-s * 1.2, 0.5, 0)
 	add_child(_light)
 	show_it()
+
+
+## In front of the ball: mostly gone. 0 = as usual.
+func fade(much: float) -> void:
+	if much != _faded:
+		_faded = much
+		for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+			mi.transparency = much * 0.85
 
 
 func start() -> void:

@@ -6,6 +6,8 @@ extends Node3D
 static var num: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cutscenes.json"))
 var main: Node3D
 var kind := ""                           # start, end or call
+var over := false                        # done, only waiting for the line-up
+var over_t := 0.0
 var info := {}                           # call: kind, who, hurt (places in sim.runners, or -1), shot = it's a penalty shot, so nobody sits
 var title := ""                          # what game this is
 var final := false                       # is there a cup to win?
@@ -31,9 +33,10 @@ func open(m: Node3D, what: String, called: String, for_the_cup: bool, call := {}
 	var g: Match = main.sim.m
 	_won = g.won_by if kind == "end" else -1
 	info = call
+	_mood = Match.MOODS[int(call.get("mood", 0))]
 	shots = num.start if kind == "start" else (num.tied if _won < 0 else (num.end if g.forfeit() < 0 else num.forfeit))
 	if kind == "call":
-		shots = (num.hurt if int(info.hurt) >= 0 else []) + ([] if int(info.who) < 0 else (num.tossed if info.kind == "ref_hit" else (num.penalty_shot if info.shot or int(info.who) >= 10 else num.penalty)))
+		shots = (num.hurt if int(info.hurt) >= 0 else []) + ([] if int(info.who) < 0 else (num.tossed if info.kind == "ref_hit" else (num.penalty_shot if info.shot or int(info.who) >= 10 else (num.smack if _mood == "smack" else num.penalty))))
 	for p: Runner in main.sim.runners:
 		if p.job < 5:
 			_team[p.team].append(main.actors[p.idx])
@@ -504,13 +507,35 @@ func _set_to_box() -> void:
 	var p: Runner = main.sim.runners[int(info.who)]
 	_mid = Rink.box_door(p.team)
 	_inside = false
-	var from := Vector2(_mid.x + signf(_mid.x) * 1.8, _mid.y + float(num.walk_off) * float(shots[shot][1]) * 0.60)
+	var from := Vector2(_mid.x + signf(_mid.x) * 1.8, _mid.y + float(num.walk_off) * float(num.mood_walk[_mood]) * float(shots[shot][1]) * 0.60)
 	_stand(_bad, from, (_mid - from).angle())
 	_aside(Vector2(_mid.x, 2.5), [_bad])
 	_stand(_ref, from + Vector2(-signf(_mid.x) * 1.7, 0.9), -PI * 0.5)
 	_stand(main.officials.people[1 - main.officials._caller], Vector2(signf(_mid.x) * -7.0, 3.5), -PI * 0.5)      # the other one well out of the picture
 
 var _inside := false
+var _mood := "calm"                      # how they take it: Match.MOODS
+
+## What the free hand, the head and the face do on the way. at = seconds into the walk.
+func _takes_it(at: float, s: Dictionary) -> Dictionary:
+	var them := Vector2(_mid.x * 0.2, 2.0)                                        # the other team, watching
+	match _mood:
+		"mad", "smack":                                                           # head shaking, and every other second a look back at the ref with an arm thrown up
+			var beat := fposmod(at - 0.35, 1.7)
+			var up := smoothstep(0.0, 0.16, beat) * (1.0 - smoothstep(0.62, 0.95, beat))
+			var ref: Vector2 = _spot[_ref].pos
+			var back := _from(s, Vector3(ref.x, 1.6, ref.y))
+			var more := {"slack": true, "strain": 0.55 + 0.45 * up, "look": Vector3(1.3, -0.1, 0.55 * sin(at * 9.0)).lerp(back.normalized() * 2.0, up)}
+			if up > 0.05:
+				more.high = Vector3(0.10, 1.02, -0.36).lerp(Vector3(0.34, 1.62 + 0.05 * sin(at * 16.0), -0.44), up)
+			return more
+		"chirp":                                                                  # turned to them all the way: the hand goes yap, yap, yap, then waves
+			var more := {"slack": true, "joy": 0.55 + 0.45 * absf(sin(at * 4.0)), "watch": Vector3(them.x, 1.5, them.y)}
+			var up := smoothstep(0.15, 0.5, at)
+			var yap := absf(sin(at * 9.0))
+			more.high = Vector3(0.10, 0.95, -0.36).lerp(Vector3(0.22, 1.42 + 0.07 * yap, -0.50) if at < 1.7 else Vector3(0.12, 1.78, -0.42 + 0.16 * sin(at * 11.0)), up)
+			return more
+	return {"glum": true, "slack": true, "look": Vector3(1.3, 0.2, 0.3 * sin(at * 1.4))}
 
 
 func _to_box(dt: float, k: float) -> void:
@@ -518,16 +543,68 @@ func _to_box(dt: float, k: float) -> void:
 	_inside = _inside or at.distance_to(_mid) < 0.45
 	if at.distance_to(_mid) < 1.9:
 		main.arena.gates[int(_mid.x > 0.0)].hold()
-	var more := {"glum": true, "slack": true, "look": Vector3(1.3, 0.2, 0.3 * sin(t * 1.4))}
+	var more := _takes_it(t, _spot[_bad])
 	if _inside:
 		more.merge({"gate": true, "floor": Benches.step_up(at.y)})
-	_go(_bad, Vector2(_mid.x, Benches.LANE - 0.3) if _inside else Vector2(_mid.x, at.y - 1.1), -PI * 0.5, float(num.walk_off), dt, more)
+	_go(_bad, Vector2(_mid.x, Benches.LANE - 0.3) if _inside else Vector2(_mid.x, at.y - 1.1), -PI * 0.5, float(num.walk_off) * float(num.mood_walk[_mood]), dt, more)
 	var point := Vector3(0.58, 1.34, 0.16)                                        # that way
 	_go(_ref, _spot[_ref].pos, (_mid - (_spot[_ref].pos as Vector2)).angle(), 1.0, dt, {"hands": [Vector3(0.21, 0.93, -0.28), point if t < 1.6 else Vector3(0.21, 0.93, 0.28)], "watch": Vector3(at.x, 1.3, at.y)})
 	_watch([_bad], Vector3(at.x, 1.2, at.y), dt)
 	var out := signf(_mid.x)
 	var e := smoothstep(0.0, 1.0, k)
 	_cam(Vector3(_mid.x - out * lerpf(4.6, 3.6, e), lerpf(2.3, 2.0, e), lerpf(-5.0, -6.6, e)), Vector3(lerpf(at.x, _mid.x, 0.4), 1.05, minf(at.y, -7.0) - 0.6), 46.0)
+
+
+const BANGS := [1.70, 2.55]              # when the broom meets the boards
+var _banged := 0
+
+## Up to the boards beside the door, two good whacks with the broom, and the ref's arm goes up again.
+func _set_smack() -> void:
+	shots = shots.duplicate(true)
+	_banged = 0
+	_set_to_box()
+	_spot[_bad].pos = Vector2(_mid.x + signf(_mid.x) * 2.6, _mid.y + 3.6)
+
+
+func _smack(dt: float, k: float) -> void:
+	var s: Dictionary = _spot[_bad]
+	var stand := Vector2(_mid.x + signf(_mid.x) * 1.35, _mid.y + 1.28)
+	var p: Runner = main.sim.runners[int(info.who)]
+	if t < 1.15:
+		_go(_bad, stand, -PI * 0.5, float(num.walk_off) * 1.7, dt, _takes_it(t, s))
+	elif t < 3.15:
+		var more := {"strain": 1.0, "look": Vector3(1.2, 0.5, 0.0)}
+		for n in 2:
+			var at := t - float(BANGS[n])
+			if at < -0.09 and at > -0.60:
+				more.windup = at + 0.60
+			elif at >= -0.09 and at < 0.30:
+				more.merge({"swing": "full", "age": at + 0.09, "delay": 0.09})
+		_go(_bad, stand, -PI * 0.5, 1.0, dt, more)
+		if _banged < 2 and t >= float(BANGS[_banged]):
+			_banged += 1
+			main.sounds.play("board", 1.0)
+			main.sounds.play("crack", 0.35)
+			if _banged == 2:
+				main.sounds.play("whistle", 0.6)
+				main.sounds.stands("ooh", 0.9)
+				main.announcer.smacks(p.idx)
+				card.show_call(p.team, main.text.scenes.smack, (main.text.scenes.smack_line as String).format({"n": int(main.sim.m.r.smack_minutes)}), _who(p))
+	else:
+		var at: Vector2 = s.pos
+		_inside = _inside or at.distance_to(_mid + Vector2(0, 0.25)) < 0.45
+		main.arena.gates[int(_mid.x > 0.0)].hold()
+		var more := _takes_it(t, s)
+		if _inside:
+			more.merge({"gate": true, "floor": Benches.step_up(at.y)})
+		_go(_bad, Vector2(_mid.x, Benches.LANE - 0.3) if _inside else _mid + Vector2(0, 0.25), -PI * 0.5, float(num.walk_off) * 1.25, dt, more)
+	var at: Vector2 = s.pos
+	var up := smoothstep(float(BANGS[1]) + 0.15, float(BANGS[1]) + 0.45, t)      # an arm straight up: another one
+	_go(_ref, _spot[_ref].pos, (_mid - (_spot[_ref].pos as Vector2)).angle(), 1.0, dt, {"hands": [Vector3(0.21, 0.93, -0.28), Vector3(0.21, 0.93, 0.28).lerp(Vector3(0.02, 2.12, 0.24), up)], "watch": Vector3(at.x, 1.3, at.y)})
+	_watch([_bad], Vector3(at.x, 1.2, at.y), dt)
+	var out := signf(_mid.x)
+	var e := smoothstep(0.0, 1.0, k)
+	_cam(Vector3(_mid.x - out * lerpf(3.4, 2.9, e), lerpf(1.9, 1.75, e), lerpf(-7.4, -8.0, e)), Vector3(_mid.x + out * lerpf(1.0, 0.4, e), 0.95, _mid.y + 0.8), 48.0)
 
 
 ## Thrown out: off by themselves through the gate by the bench, and not coming back.

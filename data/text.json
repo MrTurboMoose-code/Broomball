@@ -178,6 +178,10 @@
   "roughing": "ROUGHING",
   "goalie_hit": "CHARGING THE GOALIE",
   "ref_hit": "ABUSE OF OFFICIAL",
+  "delay_out": "DELAY OF GAME",
+  "delay_ice": "DELAY OF GAME",
+  "delay_hold": "DELAY OF GAME",
+  "net_off": "NET OFF ITS PEGS",
   "fighting": "FIGHTING",
   "fight_line": "{n} minutes each",
   "half_time": "HALF TIME",
@@ -203,7 +207,10 @@
     "roughing": "Excessive Force",
     "goalie_hit": "Contact With the Goalie",
     "ref_hit": "Contact With an Official",
-    "high_broom": "Broom Above the Shoulder"
+    "high_broom": "Broom Above the Shoulder",
+    "delay_out": "Ball Over the Boards",
+    "delay_ice": "Second Icing in a Row",
+    "delay_hold": "Goalie Held the Ball"
   },
   "helped": "Assisted by {who}",
   "and_word": " & ",
@@ -415,6 +422,8 @@
     "win": "{team} WIN",
     "cup": "{team} WIN THE CUP",
     "helped": "Helped Off the Ice",
+    "smack": "UNSPORTSMANLIKE",
+    "smack_line": "Broom on the Boards      {n} more minutes",
     "skip": "Press any button to skip",
     "skip_touch": "Tap to skip"
   },

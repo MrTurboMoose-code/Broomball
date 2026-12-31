@@ -88,7 +88,7 @@ func _calls() -> void:
 	k = 0
 	while main.scene == null and k < 900: k += 1; await process_frame
 	for n in 40: await process_frame
-	main.skip_scene(); check("a press skips the rest", main.scene == null)
+	main.skip_scene(); await physics_frame; await physics_frame; await process_frame; check("a press skips the rest", main.scene == null and g.m.phase != Match.Ph.STOP)
 	# --- offside and a long one down the ice
 	await live(); g.m.pens.clear(); g.m._fill(g); g.free_ball(null)
 	var a: float = g.m.att[0]; g.bpos = Vector3(3.0 * a, 0.1, 9.0); g.bvel = Vector3.ZERO; g.runners[1].pos = Vector2(9.0 * a, -3.0); g.m.off_from[0] = g.touches; g.m.offs[0] = true; up = 0; all = 0
@@ -106,6 +106,7 @@ func _calls() -> void:
 			for p in o.people: flat = flat or (p.last.hands[0] as Vector3).z < -0.5 and (p.last.hands[1] as Vector3).z > 0.5
 		check("everyone out: it's waved off", flat and Officials.waiting(g) != "offside")
 	await live(); g.free_ball(null); g.touch(g.runners[0], "broom"); g.m.ice = 0; g.bpos = Vector3(8.0 * a, 0.1, 9.0); g.bvel = Vector3(14.0 * a, 0, 0); up = 0
+	for q: Runner in g.runners: q.pos = Vector2(-absf(q.pos.x) * a, q.pos.y)      # nobody near enough to get to it
 	for n in 18: await physics_frame; await process_frame; up += int(o.people.any(func(p: Actor) -> bool: return (p.last.hands[1] as Vector3).y > 2.0))
 	check("maybe icing: arm up", up >= 9, "%d of 18" % up)
 func _hurts() -> void:

@@ -118,11 +118,11 @@ func _cover(part: String) -> void:
 	print("\n-- once they've got it")
 	for w: String in ["close", "coming", "lurking", "far"]:
 		if part != "" and part != ("near" if w in ["close", "coming"] else w): continue
-		var o := cover(w, 160 if w == "lurking" else (120 if w == "far" else 60)); var sum := 0      # those two are shares, and 60 goes is mostly luck. Lurking is 12 to 13% over 680 goes, before round 40 and after
+		var o := cover(w, 160 if w == "lurking" else (120 if w == "far" else 60)); var sum := 0      # those two are shares, and 60 goes is mostly luck. Lurking is 12 to 13% over 680 goes, before round 40 and after. 16% since round 46: their defence stands on its red line now and takes more of them
 		for k: String in o: sum += o[k]
 		if w == "far":                                  # nobody close: they have to play it (D198), so out of the ones they play. Over 300: 21%, and 20% before that rule
 			sum -= o.get("whistle", 0)
-		check("ball is safe with an opponent " + w, o.get("GOAL AGAINST", 0) + o.get("GIVEN AWAY", 0) + o.get("lost right after", 0) <= sum * ({"far": 0.3, "lurking": 0.16}.get(w, 0.0) as float))
+		check("ball is safe with an opponent " + w, o.get("GOAL AGAINST", 0) + o.get("GIVEN AWAY", 0) + o.get("lost right after", 0) <= sum * ({"far": 0.3, "lurking": 0.20}.get(w, 0.0) as float))
 
 
 func _home() -> void:

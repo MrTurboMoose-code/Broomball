@@ -8,10 +8,11 @@ const CORNER := 8.5
 const BOARD_H := 1.1
 const GLASS_TOP := 3.2
 const GOAL_X := 27.0
+const BLUE := 9.0                         # the blue lines
 const GOAL_HALF := 1.05
 const GOAL_H := 1.5
 const GOAL_DEPTH := 1.0
-const GOAL_DEPTH_TOP := 0.55
+const GOAL_DEPTH_TOP := 0.75
 const POST_R := 0.032
 const CREASE_R := 1.8
 const BOX_GATE := Vector2(2.64, 3.56)      # the door of each penalty box, from and to along the boards. Same as in tools/blender/arena.py
@@ -26,7 +27,7 @@ static func box_door(team: int) -> Vector2:
 
 ## How far back the netting is at this height: it slopes in toward the top. Same shape as in tools/blender/gear.py.
 static func net_depth(y: float) -> float:
-	return lerpf(GOAL_DEPTH, GOAL_DEPTH_TOP, pow(clampf(y / (GOAL_H + POST_R), 0.0, 1.0), 1.6))
+	return lerpf(GOAL_DEPTH, GOAL_DEPTH_TOP, clampf(y / (GOAL_H + POST_R), 0.0, 1.0))
 
 
 ## Distance to the boards: negative inside the rink.

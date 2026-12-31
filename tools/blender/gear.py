@@ -64,14 +64,32 @@ for nm, sg in (("BallHalf_a", 1), ("BallHalf_b", -1)):
         for v in bm.verts:
             if v.is_boundary: v.co.z = tear(v.co) - .0005 * sg
     edit(o, crop); mod(o, "SOLIDIFY", thickness=.007, offset=-1); smooth(o); paint(o, lambda co, n: (1, 1, 1) if co.length > .0715 else (0, 0, 0)); mat(o, "ball"); parts.append(o)
-# --- goalie's blocker: a padded board with bevels (Godot: x thin, y tall, z wide)
-bpy.ops.mesh.primitive_cube_add(size=1); bl = bpy.context.active_object; bl.scale = (.045, .21, .40); bpy.ops.object.transform_apply(scale=True); mod(bl, "BEVEL", width=.02, segments=4)
-mod(bl, "SUBSURF", levels=2, subdivision_type="SIMPLE")
-for v in bl.data.vertices:
-    g = min(abs(abs(v.co.z) - .07), abs(abs(v.co.z) - .14) + .001); v.co.x += (-.004 if g < .006 and v.co.x > .01 else 0) + .02 * (v.co.z / .2) ** 2
-bl.name = "Blocker"; smooth(bl); paint(bl, lambda co, n: (1, 0, 0) if abs(co.z) < .067 else (1, 1, 1)); mat(bl, "blocker"); parts.append(bl)
+# --- goalie's blocker, like the real ones (playtest, R46): a thick board that curves away at the top, quilted panels, dark edging, a side plate for the fingers and padding between the board and the hand. Book: at most 21.6 x 41.9 cm. Godot: x out of the hand, y up the arm, z wide
+def ramp(x, a, b): x = max(0, min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x)
+def slab(size, at, corner, edge):
+    bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.active_object; o.scale = size; bpy.ops.object.transform_apply(scale=True)
+    edit(o, lambda bm: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if abs((e.verts[0].co - e.verts[1].co).normalized().x) > .9], offset=corner, segments=6, affect="EDGES", profile=.5))
+    mod(o, "BEVEL", width=edge, segments=4, limit_method="ANGLE"); o.location = at; bpy.ops.object.transform_apply(location=True); return o
+bl = join([slab((.046, .210, .412), (0, 0, 0), .034, .013), slab((.085, .018, .190), (-.045, .094, -.015), .006, .006), slab((.055, .110, .200), (-.040, -.005, -.02), .020, .018)], "Blocker")
+remesh(bl, .0042, 3); was = [v.co.copy() for v in bl.data.vertices]
+def inset(c):               # how far in from the edge of the board, corners rounded
+    y, z = max(abs(c.y) - .071, 0), max(abs(c.z) - .172, 0); return .034 - math.hypot(y, z) if y or z else min(.105 - abs(c.y), .206 - abs(c.z))
+def slant(c): return c.z + .30 * c.y          # the panels run slantwise
+SEAMS = (-.120, -.062, .062, .120)
+for v, c in zip(bl.data.vertices, was):
+    if c.x > .012:
+        near = min([abs(inset(c) - .019)] + [abs(slant(c) - s) for s in SEAMS if inset(c) > .019])
+        v.co.x += .006 * min(1, near / .010) - .006 if inset(c) > .010 else 0
+        v.co.x += .004 * ramp(inset(c), .019, .06)
+    v.co.x += .042 * ramp(c.z, .02, .36) * 2 * .8 + .010 * (min(c.z, 0) / .2) ** 2
+def blcol(i):
+    c = was[i]
+    soft = lambda d: max(0, min(1, .5 + d / .014))      # fades over a few points: the shader makes a clean edge of it
+    w = soft(inset(c) - .019) if c.x > .010 else 0; r = w * (1 - soft(min(abs(slant(c)) - .062, .120 - abs(slant(c)))))
+    return (w, r, r)
+at_ = iter(range(len(was))); smooth(bl); paint(bl, lambda co, n: blcol(next(at_))); mat(bl, "blocker"); parts.append(bl); print("BUILD blocker", len(was), flush=True)
 # --- net frame for one end; x out from the goal line (positive = into the net), Blender y across, z up. Sizes match sim/rink.gd
-W, TP, D, R = 1.05 + .032, 1.5 + .032, 1.0, .032
+W, TP, D, DT, R = 1.05 + .032, 1.5 + .032, 1.0, .75, .032      # a plain box like the real ones (playtest's photos, R46): the back leans in a little, a post in each corner, nothing in the middle
 def bend(pts, r=.12, n=8):
     out = [Vector(pts[0])]
     for a, b, c in zip(pts, pts[1:], pts[2:]):
@@ -79,9 +97,9 @@ def bend(pts, r=.12, n=8):
         for i in range(n + 1): t = i / n; out.append(p * (1 - t) ** 2 + b * 2 * t * (1 - t) + q * t * t)
     return out + [Vector(pts[-1])]
 fr = [tube(bend([(0, -W, 0), (0, -W, TP), (0, W, TP), (0, W, 0)], .09), R, 16)]
-fr.append(tube(bend([(0, -W, .03), (D * .92, -W * .92, .03), (D, -W * .7, .03), (D, W * .7, .03), (D * .92, W * .92, .03), (0, W, .03)], .1), .024, 12))
-fr.append(tube(bend([(0, -W, TP), (D * .55, -W * .9, TP), (D * .55, W * .9, TP), (0, W, TP)], .22), .02, 12))
-fr.append(tube(bend([(D, 0, .03), (D * .9, 0, TP * .75), (D * .55, 0, TP)], .3), .02, 12))
+fr.append(tube(bend([(0, -W, .03), (D, -W, .03), (D, W, .03), (0, W, .03)], .07), .028, 12))
+fr.append(tube(bend([(0, -W, TP), (DT, -W, TP), (DT, W, TP), (0, W, TP)], .07), .026, 12))
+for sg in (-1, 1): fr.append(tube([Vector((D - .02, sg * (W - .015), .03)), Vector((DT - .02, sg * (W - .015), TP))], .026, 12))
 frame = join(fr, "NetFrame"); smooth(frame); mat(frame, "net_paint", (.75, .03, .03), .35); parts.append(frame)
 # netting: flat sheets with uvs in metres (the string pattern is drawn by a shader)
 def sheet(name, f, nu, nv):
@@ -91,14 +109,12 @@ def sheet(name, f, nu, nv):
     for i in range(nu):
         for j in range(nv): a = i * (nv + 1) + j; fs.append((a, a + 1, a + nv + 2, a + nv + 1))
     me = bpy.data.meshes.new(name); me.from_pydata(vs, [], fs); o = link(me, name); uvs(o, "UVMap", lambda i: uv[i]); smooth(o); return o
-def around(u):          # path round the back of the net at the ice: side, back, side
-    s = u * 2 - 1; a = abs(s); sg = 1 if s > 0 else -1
-    if a > .55: t = (1 - a) / .45; return Vector((D * .93 * t, sg * (W - (W * .08) * t), 0))
-    t = a / .55; return Vector((D * (1 - .07 * t ** 6), sg * W * .92 * t, 0))
-def wall(u, v):
-    p = around(u); top = Vector((min(p.x, D * .55 * (p.x / (D + .001)) ** .8 if p.x > 0 else 0), p.y * (1 - .02 * p.x), 0)); sag = math.sin(math.pi * v) * .05 * min(1, p.x / .3)
-    q = p.lerp(top, v ** 1.6); q.x += sag; return (q.x, q.y, v * (TP - .01)), (u * 4.0, v * TP)
-def roof(u, v): y = (u * 2 - 1) * W * (1 - .1 * v); return (v * D * .56, y, TP - .015 - .05 * math.sin(math.pi * v) * math.sin(math.pi * u)), (y, v * D * .56)
+def wall(u, v):         # from post to post round the back: a third of the way is each side, the corners are sharp. Same as _hang() in view/netting.gd
+    s = u * 2 - 1; a = abs(s); sg = 1 if s > 0 else -1; deep = D + (DT - D) * v
+    if a > 2 / 3: x, y, along = deep * (1 - a) * 3, sg * W, W + D * (a - 2 / 3) * 3
+    else: x, y, along = deep + .04 * math.sin(math.pi * v) * (1 - (a * 1.5) ** 4), sg * W * a * 1.5, W * a * 1.5
+    return (x, y, v * (TP - .01)), (sg * along, v * TP)
+def roof(u, v): y = (u * 2 - 1) * W; return (v * DT, y, TP - .015 - .05 * math.sin(math.pi * v) * math.sin(math.pi * u)), (y, v * DT)
 net = join([sheet("wall", wall, 48, 16), sheet("roof", roof, 24, 8)], "Netting"); mat(net, "netting", (.95, .95, .95)); net.vertex_groups.clear(); parts.append(net)
 export(parts, os.path.join(OUT, "gear.glb"))
 for o in parts: o.hide_render = True

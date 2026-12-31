@@ -225,7 +225,7 @@ func _state(k: int, sim: Sim, bp: Vector3) -> Dictionary:
 
 
 ## The hand signals from the rule book, so you can tell the call without reading it. [left hand, right hand], ahead, up and to the right of them.
-const SIGNS: Array[String] = ["tripping", "interference", "from_behind", "boarding", "roughing", "high_broom", "hand_pass", "hurt", "goalie_hit", "ref_hit"]
+const SIGNS: Array[String] = ["tripping", "interference", "from_behind", "boarding", "roughing", "high_broom", "hand_pass", "hurt", "goalie_hit", "ref_hit", "delay_out", "delay_ice", "delay_hold"]
 
 static func sign_for(kind: String, t: float) -> Array:
 	var beat := absf(sin(t * 5.0))
@@ -245,6 +245,8 @@ static func sign_for(kind: String, t: float) -> Array:
 			return [Vector3(0.27, 1.60, 0.0), Vector3(0.27, 1.74 + 0.03 * beat, 0.02)]
 		"hand_pass":                                         # an open hand pushes forward
 			return [Vector3(0.21, 0.93, -0.28), Vector3(0.30 + 0.32 * beat, 1.10, 0.22)]
+		"delay_out", "delay_ice", "delay_hold":              # both hands tap the shoulders
+			return [Vector3(0.12 + 0.10 * beat, 1.36 + 0.03 * beat, -0.20 - 0.05 * beat), Vector3(0.12 + 0.10 * beat, 1.36 + 0.03 * beat, 0.20 + 0.05 * beat)]
 		"hurt":                                              # wrists crossed over the head: somebody come and help
 			return [Vector3(0.10, 2.02, 0.08), Vector3(0.15, 2.04, -0.08)]
 	return [Vector3(0.02, 2.12, -0.24), Vector3(0.19, 1.50, 0.04)]

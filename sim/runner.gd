@@ -9,7 +9,7 @@ const STATE := {
 	"swing_power": "u", "swing_aim": "f2", "trap_t": "z", "poke_t": "z", "poke_cool": "z", "fed_t": "z", "dived": "b", "dive_hold": "b",
 	"knee_side": "z", "knee_struck": "b", "knee_was": "b", "push_cool": "z", "boost_t": "z", "recover_t": "z", "hop_t": "z",
 	"hit_t": "z", "hit_cool": "z", "hit_dir": "f2", "crease_early": "b", "was_in_crease": "b", "out": "b", "who": "i", "since_ball": "f",
-	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b", "go_t": "z", "go_at": "i"}
+	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b", "go_t": "z", "go_at": "i", "over": "z"}
 enum Fell { FALL, TRIP, HIT, BIG, SLIP, BOARDS, PUNCH }      # what put them down: it looks different (data/falls.json)
 const SHOTS: Array[String] = ["wrist", "half", "full", "golf"]
 const HOP_TIME := 0.55
@@ -22,8 +22,12 @@ var idx := 0
 var team := 0
 var job := 0                           # 0 centre, 1 and 2 wings, 3 and 4 defence, 5 = the extra player when the goalie is off
 var att := 1.0                         # which way they attack: +1 or -1 along the ice
-var sent_to := -1                      # who their last pass was for, or -1: that one comes to meet it
+const KEEPER := -2
+var sent_to := -1                      # who their last pass was for: that one comes to meet it. -1 = nobody, KEEPER = their own goalie
 var who := 0                           # place on the team list
+var struck := -1                       # which team hit them last, and when
+var struck_at := -999
+var over := 0.0                        # knocked over the boards, on the +1 or -1 side, until they've climbed back (playtest, R46)
 var out := false                       # in the penalty box, or not used in overtime
 
 var pos := Vector2(-3, 0)
@@ -179,6 +183,11 @@ func step_body(w: Sim, i: SimInput) -> void:
 		on_t = maxf(on_t - Sim.DT, 0.0) if st == Sim.St.RUN else 0.0
 		lost_t = maxf(lost_t, on_t)
 		vel = Vector2.ZERO
+		if over != 0.0:
+			if on_t <= 0.0:
+				vel = Vector2(0, -over * 1.2)
+				over = 0.0
+			return
 		if on_t <= 0.0 and pos.y < 0.0:            # through the penalty box door: they come out walking, no kick off the boards
 			vel = Vector2(0, w.n("door_walk"))
 			push_cool = maxf(push_cool, 0.6)
@@ -206,6 +215,9 @@ func step_body(w: Sim, i: SimInput) -> void:
 			if st_t < up_time(w):          # feet come up under you, toward your hands
 				pos += Vector2.from_angle(face if dived else fall_a) * (0.9 if dived else w.n("up_move")) * Sim.DT / up_time(w)
 			st_t -= Sim.DT
+			if st_t <= 0.0 and over != 0.0:
+				_climb_back(w)
+				return
 			if st_t <= 0.0:
 				st = Sim.St.RUN
 				if dive_hold:
@@ -353,13 +365,16 @@ func throw_at_boards(w: Sim, dir: Vector2, power: float, down: bool) -> void:
 	knock(w, false, Vector2.ZERO, 0.0)
 	st = Sim.St.THROWN
 	fall_a = dir.angle()
-	hit_dir = dir * (1.0 if down else 0.5)
+	hit_dir = dir * (0.5 if not down else 1.5 if power > w.n("over_from") else 1.0)
 	vel = (vel - dir * vel.dot(dir)) * 0.6 + dir * clampf(maxf(vel.dot(dir), 0.0) + power * w.n("boards_push"), w.n("boards_slam") + 0.5, 7.0)
 	st_t = w.n("boards_throw") / vel.length() + 0.1
 
 
 ## Here come the boards: flat up against them for a moment.
 func _slam(w: Sim, nrm: Vector2, hard: float) -> void:
+	if st == Sim.St.THROWN and hit_dir.length() > 1.25 and w.no_glass(pos):
+		_go_over(w, signf(pos.y))
+		return
 	if st != Sim.St.THROWN:                # only shoved, but fast enough: that puts you down too
 		hit_dir = nrm
 		if w.m:
@@ -370,6 +385,34 @@ func _slam(w: Sim, nrm: Vector2, hard: float) -> void:
 	fall_a = nrm.angle()
 	lost_t = 0.5
 	vel *= 0.3
+
+
+## Hit hard, and nothing there but the boards: over they go (playtest, R46). They lie there for a moment and climb back.
+func _go_over(w: Sim, s: float) -> void:
+	knock(w, true, Vector2.ZERO, w.n("over_lie"), Fell.BIG)
+	over = s
+	var along := vel.x if absf(vel.x) > 0.2 else cos(face)
+	fall_a = Vector2(signf(along) if along != 0.0 else 1.0, s * 0.3).angle()
+	vel = Vector2(clampf(vel.x, -1.5, 1.5), 0.0)
+	w.say("over_boards", 1.0, self)
+	if w.m:
+		w.m.went_over(w, self)
+
+
+## 0 to 1: through the air to the other side.
+func over_k(w: Sim) -> float:
+	return clampf((w.n("over_lie") + w.n("up_time") - st_t) / w.n("over_fly"), 0.0, 1.0)
+
+
+func _climb_back(w: Sim) -> void:
+	st = Sim.St.RUN
+	st_t = 0.0
+	on_t = w.n("over_climb")
+	lost_t = on_t
+	pos.y = over * w.n("over_in")
+	face = -over * PI * 0.5
+	back_face = face
+	vel = Vector2.ZERO
 
 
 ## Which way they come off the boards: a little out, mostly along them.
@@ -403,6 +446,9 @@ func drop_ball(w: Sim) -> void:
 
 
 func _walls(w: Sim) -> void:
+	if over != 0.0:
+		pos = Vector2(clampf(pos.x, -20.0, 20.0), over * lerpf(Rink.HALF_WID - EDGE, Rink.HALF_WID + w.n("over_out"), smoothstep(0.1, 0.95, over_k(w))))
+		return
 	var e := Rink.edge(pos)
 	if e > -EDGE:
 		var nrm := Rink.edge_normal(pos)
@@ -422,9 +468,11 @@ func _walls(w: Sim) -> void:
 			pos -= n2 * minf(over, 0.09)
 			vel -= n2 * maxf(vel.dot(n2), 0.0)
 	# both nets
-	if absf(pos.x) > Rink.GOAL_X - 0.6 and absf(pos.y) < 2.0:
+	if absf(pos.x) > Rink.GOAL_X - (2.0 if lying() else 0.6) and absf(pos.y) < (3.2 if lying() else 2.0):
 		var sd := signf(pos.x)
 		var c := Vector2(sd * (Rink.GOAL_X + Rink.GOAL_DEPTH * 0.5), 0)
+		if w.m and w.m.net_off == sd:
+			c += Vector2(w.m.net_x, w.m.net_y)
 		var half := Vector2(Rink.GOAL_DEPTH * 0.5 + 0.03, Rink.GOAL_HALF + 0.06)
 		var d := pos - c
 		var near := Vector2(clampf(d.x, -half.x, half.x), clampf(d.y, -half.y, half.y))
@@ -434,13 +482,35 @@ func _walls(w: Sim) -> void:
 				off = Vector2(-sd, 0) * 0.001
 			var nn := off.normalized()
 			pos = c + near + nn * 0.3
+			var hard := -vel.dot(nn) * (1.0 if st == Sim.St.RUN else w.n("net_off_body"))      # a whole body sliding into it, or somebody who can still put a hand out
+			if w.m and hard > w.n("net_off_from"):
+				w.m.into_net(w, self, sd, near, -nn * hard)
 			vel -= nn * minf(vel.dot(nn), 0.0)
+		if lying():
+			_body_at_net(w, sd, c, half)
 	for g: Goalie in w.goalies:
 		var g2 := pos - g.pos
 		if g2.length_squared() < 0.62 * 0.62:
 			var gn := g2.normalized() if g2.length() > 0.001 else Vector2(-g.side, 0)
 			pos = g.pos + gn * 0.62
 			vel -= gn * minf(vel.dot(gn), 0.0)
+
+
+## Stretched out by a net: the rest of the body doesn't go through it either. It eases them off, like at the boards.
+func _body_at_net(w: Sim, sd: float, c: Vector2, half: Vector2) -> void:
+	var long := lerpf(1.6, 0.35, getting_up(w))
+	for k: float in [0.5, 1.0]:
+		var d := pos + Vector2.from_angle(fall_a) * long * k - c
+		var deep := half + Vector2(0.15, 0.15) - d.abs()
+		if deep.x <= 0.0 or deep.y <= 0.0:
+			continue
+		var out := Vector2(signf(d.x), 0) if deep.x < deep.y else Vector2(0, signf(d.y))
+		var hard := -vel.dot(out) * w.n("net_off_body")
+		if w.m and hard > w.n("net_off_from"):
+			w.m.into_net(w, self, sd, d.clamp(-half, half), -out * hard)
+		pos += out * minf(minf(deep.x, deep.y), 0.09)
+		vel -= out * minf(vel.dot(out), 0.0)
+		return
 
 
 # ---------------------------------------------------------------- hitting
@@ -655,6 +725,7 @@ func _dive_ball(w: Sim, i: SimInput) -> void:
 		dive_hold = false
 		lost_t = 0.5
 		w.touch(self, "broom")
+		w.sent(self)
 		w.say("strike", 0.45, self)
 		return
 	var v := _off_our_line(w, ((spot - w.ball2()) * 9.0 + vel).limit_length(vel.length() + 5.0))
@@ -926,7 +997,7 @@ func _keep(w: Sim, i: SimInput, low: bool) -> void:
 	if off.length() < w.n("ball_body_gap") and w.bpos.y < 0.9:
 		var pushed := pos + (off.normalized() if off.length() > 0.01 else fwd()) * w.n("ball_body_gap")
 		var to := Vector3(pushed.x, w.bpos.y, pushed.y)
-		if not Rink.through_net(w.bpos, to):           # not through the side of the net
+		if not w.through_net(w.bpos, to):           # not through the side of the net
 			w.bpos = to
 	tap_t -= Sim.DT
 	if windup_t > w.n("windup_settle") or swing_kind in ["half", "full", "golf"]:
@@ -1141,7 +1212,9 @@ func _tap(w: Sim, i: SimInput) -> void:
 
 
 # ---------------------------------------------------------------- shots and passes
-func aim_target(_w: Sim, i: SimInput, kind: String) -> Vector3:
+func aim_target(w: Sim, i: SimInput, kind: String) -> Vector3:
+	if kind in SHOTS and w.m and w.person(idx) and maxf(pos.x * att, w.bpos.x * att) > w.n("shot_zone") and pos.x * att < Rink.GOAL_X - 0.3:
+		return _at_their_net(w, i)
 	if i.has_point:
 		return i.point
 	var a := i.aim if i.aim.length() > 0.2 else Vector2.ZERO
@@ -1151,6 +1224,19 @@ func aim_target(_w: Sim, i: SimInput, kind: String) -> Vector3:
 		return Vector3(Rink.GOAL_X * att, clampf(0.45 + up * 0.8, 0.12, 1.3), clampf(a.y * 1.15, -0.88, 0.88))
 	var d := a.normalized() if a != Vector2.ZERO else fwd()
 	return Vector3(pos.x + d.x * 15.0, 0.3 if shot else 0.08, pos.y + d.y * 15.0)
+
+
+## A person's shot past the other team's blue line goes at their net, whatever the stick, the mouse or a thumb says. That only picks the spot in it (playtest, R46).
+func _at_their_net(w: Sim, i: SimInput) -> Vector3:
+	var gx := Rink.GOAL_X * att
+	if not i.has_point:
+		var a := i.aim if i.aim.length() > 0.2 else Vector2.ZERO
+		return Vector3(gx, clampf(0.45 + a.x * att * 0.8, 0.12, 1.3), clampf(a.y * 1.15, -0.88, 0.88))
+	if absf(i.point.x - gx) < 0.5 and absf(i.point.z) < 1.0:           # a spot in the net already
+		return i.point
+	var to := Vector2(i.point.x, i.point.z) - w.ball2()
+	var z := w.bpos.z + to.y / maxf(to.x * att, 0.01) * (gx - w.bpos.x) * att if to.x * att > 0.5 else i.point.z * 0.3      # where it would cross the goal line
+	return Vector3(gx, 0.3, clampf(z, -0.88, 0.88))
 
 
 func step_swing(w: Sim, i: SimInput) -> void:
@@ -1203,10 +1289,11 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			windup_t = 0.0
 	if swing_kind != "":
 		swing_t -= Sim.DT
+		_step_to_it(w)
 		# a short delay so the swing can be seen, then the first moment the ball is there
 		var bat := swing_kind != "flip" and swing_kind != "kick"
 		var mine := w.carrier < 0 or w.carrier == idx or not _shielded(w)
-		var ready := swing_t < swing_len - swing_delay(swing_kind) and mine and in_reach(w, 0.35)
+		var ready := swing_t < swing_len - swing_delay(swing_kind) and mine and _at_the_broom(w)
 		if ready and swing_kind in SHOTS and (w.carrier >= 0 and w.runners[w.carrier].team != team or swing_power == 0.0 and _not_a_shot(w)):      # their ball: knock it loose, never a shot with it
 			swing_kind = ""
 			_poke(w, i)
@@ -1226,6 +1313,28 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			swing_kind = ""
 
 
+## Is it time to hit it? Not the moment it comes near but once it's at the broom, or the last chance before it's past (playtest, R46: hits from half a metre away).
+func _at_the_broom(w: Sim) -> bool:
+	var spare := w.n("swing_spare")
+	if not in_reach(w, spare):
+		return false
+	if has_ball or in_reach(w, -w.n("swing_wait")):
+		return true
+	return swing_t <= Sim.DT * 1.5 or broom_gap(w, Sim.DT * 2.0) >= broom_gap(w, 0.0) - 0.01
+
+
+## A loose ball just too far away: they step into the swing.
+func _step_to_it(w: Sim) -> void:
+	if has_ball or w.carrier >= 0 or w.bpos.y > w.n("shoulder") or hurried and swing_t > swing_len or not in_reach(w, w.n("swing_step_from")) or in_reach(w, -w.n("swing_wait")):
+		return
+	vel += (w.ball2() + w.ballv2() * 0.05 - pos - fwd() * 0.6).normalized() * w.n("swing_step") * Sim.DT
+
+
+## How far the ball will be from where the broom is easiest to get, in a moment.
+func broom_gap(w: Sim, soon: float) -> float:
+	return (w.ball2() + (w.ballv2() - vel) * soon).distance_to(pos + fwd() * 0.6)
+
+
 ## Shoot is also the button for a hit and for winning the ball. Pressed without the ball, chasing somebody back toward their own net,
 ## it means "get it off them": take it or knock it loose, never a shot at their own goalie.
 func _not_a_shot(w: Sim) -> bool:
@@ -1236,6 +1345,11 @@ func _not_a_shot(w: Sim) -> bool:
 func _find_mate(w: Sim) -> void:
 	sent_to = -1
 	var from := pos if not has_ball else w.ball2()
+	if back_to_goalie(w, Vector2(swing_target.x, swing_target.z) - from, swing_point):
+		sent_to = KEEPER
+		var at := w.goalies[team].pos
+		swing_target = Vector3(at.x, 0.08, at.y)
+		return
 	var who_to := mate_for(w, Vector2(swing_target.x, swing_target.z) - from, swing_point)
 	if who_to < 0:
 		return
@@ -1258,6 +1372,26 @@ func _find_mate(w: Sim) -> void:
 	swing_target = Vector3(from.x + hit.x, 0.08, from.y + hit.y)
 	var need := (w.n("pass_base") + hit.length() * w.n("pass_per_metre") - w.n("pass_speed_min")) / (w.n("pass_speed_max") - w.n("pass_speed_min"))
 	swing_power = clampf(maxf(need, 0.0) + swing_power * w.n("pass_held"), 0.0, 1.15)
+
+
+## A person who means their own goalie (playtest, R46): nobody else that way is closer to where they aim.
+func back_to_goalie(w: Sim, aim: Vector2, point := Vector2.INF) -> bool:
+	if w.m == null or not w.person(idx) or w.goalies.size() <= team:
+		return false
+	var g := w.goalies[team]
+	var from := pos if not has_ball else w.ball2()
+	var to := g.pos - from
+	if g.off != Goalie.IN or g.flat_t > 0.0 or to.length() < 2.0 or to.length() > w.n("to_goalie_far") or from.x * att < -Rink.GOAL_X + 0.6:
+		return false
+	var off := absf(aim.angle_to(to))
+	var near := point.is_finite() and point.distance_to(g.pos) < w.n("to_goalie_point")
+	if off > w.n("to_goalie_cone") and not near:
+		return false
+	for q: Runner in w.runners:
+		if q.team == team and q != self and not q.out and not q.lying():
+			if near and point.distance_to(q.pos) < point.distance_to(g.pos) or not near and absf(aim.angle_to(q.pos - from)) < off + 0.05 and q.pos.distance_to(from) > 1.5:
+				return false
+	return true
 
 
 ## The teammate you mean, or -1. Straight at somebody is always them. Otherwise it's the best mix of near your aim, near where you
@@ -1327,13 +1461,16 @@ func _strike(w: Sim, kind: String) -> void:
 	var round_boards := Vector2.ZERO
 	if air:
 		w.say("air_hit", 1.0, self)
-	if w.m and (kind in SHOTS or kind == "pass" and sent_to < 0) and dir.x * att < 0.0 and w.ball2().x * att < -w.n("clear_from") and w.ball2().x * att > -Rink.GOAL_X:
+	if w.m and (kind in SHOTS or kind == "pass" and sent_to == -1) and dir.x * att < 0.0 and w.ball2().x * att < -w.n("clear_from") and w.ball2().x * att > -Rink.GOAL_X:
 		to = _up_the_boards(w)                         # nobody means to send it at their own end: it's a clear
 		dir = (Vector2(to.x, to.z) - w.ball2()).normalized()
 	match kind:
 		"pass":
 			var sp := lerpf(w.n("pass_speed_min"), w.n("pass_speed_max"), swing_power)
 			v = Vector3(dir.x * sp, 0.4, dir.y * sp)
+			if sent_to == KEEPER:                         # soft and flat: easy to cover
+				sp = lerpf(w.n("to_goalie_slow"), w.n("to_goalie_fast"), clampf(dist / 15.0, 0.0, 1.0))
+				v = Vector3(dir.x * sp, 0.0, dir.y * sp)
 		"kick":
 			v = Vector3(dir.x * w.n("kick_speed"), 0.8, dir.y * w.n("kick_speed"))
 		"flip":
@@ -1387,14 +1524,15 @@ func _strike(w: Sim, kind: String) -> void:
 		v.y = 0.0
 	elif kind in ["half", "full", "golf"]:
 		v = _mishit(w, v, kind, air)
-	if kind != "pass" or sent_to < 0:                  # only a pass to somebody standing there goes that way
+	if sent_to != KEEPER and (kind != "pass" or sent_to < 0):      # only a pass to somebody standing there goes that way
 		var clear := _wide_of_ours(w, Vector2(v.x, v.z))
 		v = Vector3(clear.x, v.y, clear.y)
 	w.free_ball(null)
 	w.bvel = v
 	w.touch(self, "kick" if kind == "kick" else "broom")
+	w.sent(self)
 	w.rim = round_boards != Vector2.ZERO
-	w.pass_for = sent_to if kind == "pass" or kind == "kick" else -1
+	w.pass_for = maxi(sent_to, -1) if kind == "pass" or kind == "kick" else -1
 	w.pass_age = 0.0
 	lost_t = 0.4
 	w.say("kick" if kind == "kick" else "strike", clampf(v.length() / 27.0, 0.2, 1.0), self)

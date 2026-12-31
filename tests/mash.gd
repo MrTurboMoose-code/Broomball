@@ -91,7 +91,7 @@ func _go() -> void:
 		for p: Runner in g.runners:
 			if p.out: continue
 			on[p.team] += 1
-			if not p.pos.is_finite() or Rink.edge(p.pos) > 0.1: bad("someone's off the ice")
+			if not p.pos.is_finite() or Rink.edge(p.pos) > (0.1 if p.over == 0.0 else 0.7): bad("someone's off the ice")   # over the boards after a big hit is fine (R46)
 			var f: Figure = main.actors[p.idx].fig
 			for b: String in ["head", "hand_l", "hand_r", "foot_l"]:
 				if not f._now[f._id[b]].origin.is_finite(): bad("a broken pose: " + b)

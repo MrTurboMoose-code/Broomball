@@ -18,10 +18,11 @@ func tap(kind: String, code: int) -> void: await ev(kind, code); await ev(kind, 
 func bt(n: String) -> Button: return main.menu._col.find_child(n, true, false)
 func ask(n: String) -> void: bt(n).grab_focus(); bt(n).pressed.emit(); await process_frame
 func reads(kind: String, code: int, look: Callable, has := true) -> bool:
+	root.gui_release_focus(); main.menu.set_process_unhandled_input(false)      # only what the game reads, not what the menu makes of it
 	var c: Controls = main.controls; c.forget(); c._eaten = {"pass": false, "flip": false, "kick": false}; c._prev.clear(); c.read(0.016, Vector3.ZERO, 1.0, has, true)
 	await ev(kind, code); var hit := false
 	for k in 3: hit = hit or look.call(c.read(0.016, Vector3.ZERO, 1.0, has, true))
-	await ev(kind, code, false); hit = hit or look.call(c.read(0.016, Vector3.ZERO, 1.0, has, true)); return hit
+	await ev(kind, code, false); hit = hit or look.call(c.read(0.016, Vector3.ZERO, 1.0, has, true)); main.menu.set_process_unhandled_input(true); return hit
 func shot(n: String) -> void:
 	if DisplayServer.get_name() == "headless": return
 	for k in 6: await process_frame
@@ -79,5 +80,12 @@ func _go() -> void:
 			if times == 1: one[int(pad)] += int(pic != null)
 			if pic: pic.free()
 	check("mostly a picture", drawn[0] > 300 and drawn[1] > 400, "keyboard %d, gamepad %d of 600; one change: %d and %d of 150" % [drawn[0], drawn[1], one[0], one[1]])
-	Controls.use({}, false); Controls.use({}, true)
+	# --- a gamepad in the menus: the bottom button picks, the right one goes back, and neither does anything in the game after that (playtest, R46)
+	Controls.use({}, false); Controls.use({}, true); main.hud.set_pause(false); main.show_menu(); await process_frame
+	var on := root.gui_get_focus_owner() as Button; check("something is picked on the first page", on != null and on.is_visible_in_tree())
+	var pg: String = m.page; await tap("pad", JOY_BUTTON_A); check("the bottom button opens it", m.page != pg or not m.visible, "%s to %s" % [pg, m.page])
+	m.open("settings"); await process_frame; await tap("pad", JOY_BUTTON_B); check("the right one goes back", m.page == "home", m.page)
+	m.close(); main.start_game(); for k in 20: await physics_frame
+	main.hud.toggle_pause(); await process_frame; (main.hud.pause.get_meta("first") as Button).grab_focus(); await tap("pad", JOY_BUTTON_A); check("Resume on the pause screen", not main.hud.pause.visible)
+	main.hud.toggle_pause(); await ev("pad", JOY_BUTTON_B); check("and back closes it too", not main.hud.pause.visible); check("without a dive", not main.controls.read(0.016, Vector3.ZERO, 1.0, false, true).dive); await ev("pad", JOY_BUTTON_B, false)
 	print("OWN KEYS: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

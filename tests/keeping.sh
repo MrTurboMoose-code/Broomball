@@ -1,7 +1,7 @@
 #!/bin/bash
 # What goalies do, over many computer games. Usage: tests/keeping.sh [games] [number=value ...]      AT=folder of another copy of the game to compare with
 cd "$(dirname "$0")/.."
-G="${GODOT:-$LOCALAPPDATA/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe}"
+G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 O=$(mktemp -d); N=${1:-24}; shift
 for k in $(seq 1 $N); do while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-10}" ]; do sleep 0.2; done; timeout 300 "$G" --headless --path "${AT:-.}" -s tests/keeping.gd -- games=1 seed=$k "$@" > "$O/$k" 2>&1 & done; wait
 cat "$O"/* | grep -E "SCRIPT|Parse|at: .*res:" | sort | uniq -c | head -8
