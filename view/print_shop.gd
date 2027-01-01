@@ -2,7 +2,9 @@ class_name PrintShop
 extends Node
 ## Prints names, numbers and crests for jerseys. Each picture is drawn once, then shared.
 
-const MOST := 140
+const MOST := 140                       # about 1.5 MB each
+const MOST_PHONE := 50                  # two whole teams and the referees, and then some (D322)
+const AT_ONCE := 6                      # a phone draws this many in one go: all of them at the same time takes a lot of memory that it never gets back
 static var _done := {}
 static var _me: PrintShop
 var _queue: Array = []
@@ -28,8 +30,9 @@ func _process(_dt: float) -> void:
 	if _busy or _queue.is_empty():
 		return
 	_busy = true
-	var jobs := _queue.duplicate()
-	_queue.clear()
+	var phone := OS.has_feature("mobile")
+	var jobs := _queue.slice(0, AT_ONCE) if phone else _queue.duplicate()
+	_queue = _queue.slice(jobs.size())
 	var views := []
 	var made := {}
 	for j: Array in jobs:                          # draw them all in one go
@@ -49,7 +52,7 @@ func _process(_dt: float) -> void:
 		var im: Image = (one[1] as SubViewport).get_texture().get_image()
 		im.generate_mipmaps()
 		_done[one[0]] = ImageTexture.create_from_image(im)
-		if _done.size() > MOST:                    # jerseys still being worn keep their own hold on the picture
+		if _done.size() > (MOST_PHONE if phone else MOST):                    # jerseys still being worn keep their own hold on the picture
 			_done.erase(_done.keys()[0])
 		one[1].queue_free()
 	for j: Array in jobs:

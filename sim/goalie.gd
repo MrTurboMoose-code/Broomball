@@ -16,7 +16,7 @@ const STATE := {"side": "f", "pos": "p", "vel": "v", "limb": "f2", "hold": "f", 
 
 var side := 1.0
 var team := 1
-var pos := Vector2(25.9, 0)
+var pos := Vector2(Rink.GOAL_X - 1.1, 0)
 var vel := Vector2.ZERO
 var limb := Vector2.ZERO               # reach from the chest: x = across, y = up
 var hold := 0.0
@@ -56,7 +56,7 @@ var light := 0.0                       # 1 = skinny, -1 = heavy
 
 
 func reset() -> void:
-	pos = Vector2(25.9 * side, 0)
+	pos = Vector2((Rink.GOAL_X - 1.1) * side, 0)
 	vel = Vector2.ZERO
 	limb = Vector2.ZERO
 	hold = 0.0
@@ -208,6 +208,9 @@ func step(w: Sim) -> void:
 		return
 	if hold > 0.0:
 		_holding(w)
+		return
+	if w.n("goalie_slip") > 0.0 and w.dead_t <= 0.0 and vel.length() > 0.35 and w.rnd() < w.n("goalie_slip") * Sim.DT:      # Classic: shoes on wet ice
+		flatten(w, vel.normalized(), vel.length() * 2.5)
 		return
 	gone = false
 	var idx := mini(int((w.shot_react if w.shot_live else w.n("goalie_react")) / Sim.DT), w.seen.size() - 1)
@@ -450,7 +453,7 @@ func _run(w: Sim) -> void:
 	if pos.distance_to(to) < 0.9:
 		if off == LEAVING:
 			off = OFF
-			pos = Vector2(to.x, 13.4)
+			pos = Vector2(to.x, Rink.HALF_WID + 0.9)
 			vel = Vector2.ZERO
 			w.m.extra_on(w, team)
 		else:
@@ -694,7 +697,7 @@ func _move(w: Sim, spot: Vector2, speed: float) -> void:
 		DOWN:                                  # on the knees they can only slide a little
 			var go := clampf((spot.y - pos.y) * 5.0, -1.0, 1.0) * w.n("goalie_slide")
 			vel = vel.move_toward(Vector2(0, go), w.n("goalie_accel") * 0.6 * Sim.DT)
-			if st_t > w.n("goalie_down_time") and not (w.shot_live and w.bvel.x * side > 4.0 and w.bpos.x * side > 18.0 and w.bpos.x * side < Rink.GOAL_X):
+			if st_t > w.n("goalie_down_time") and not (w.shot_live and w.bvel.x * side > 4.0 and w.bpos.x * side > Rink.GOAL_X - 9.0 and w.bpos.x * side < Rink.GOAL_X):
 				_go(RISE, way)
 		DIVE, STACK:
 			vel = vel.move_toward(Vector2.ZERO, w.n("goalie_dive_slow") * Sim.DT)

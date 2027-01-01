@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db7udr4hr83xw"
-path="res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.ctex"
+path.bptc="res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.bptc.ctex"
+path.astc="res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/arena_lake/light_hall.png"
-dest_files=["res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.ctex"]
+dest_files=["res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.bptc.ctex", "res://.godot/imported/light_hall.png-9a1ab6330fbb6cbfad69a2d056fa1ad5.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.8
 compress/uastc_level=0

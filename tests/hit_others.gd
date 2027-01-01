@@ -57,8 +57,12 @@ func _go() -> void:
 		for whose in [-1, 6, 1]:
 			w = game(from, spot, whose); said = go(w, w.goalies[1], 24)
 			check("ball by the net (%.0f m), %s: no hit on the goalie" % [spot.distance_to(net), "loose" if whose < 0 else "theirs" if whose == 6 else "a teammate's"], w.goalies[1].flat_t == 0.0 and w.m.foul_who < 0, str(said))
-	w = game(from, net); w.goalies[1]._hold(w); w.goalies[1].kept = 0.5; said = go(w, w.goalies[1], 30)
-	check("a goalie with the ball: they go down and hang on to it", w.goalies[1].flat_t > 0.0 and w.ball2().distance_to(w.goalies[1].pos) < 1.0)
+	w = game(from, net); w.goalies[1]._hold(w); w.goalies[1].kept = 0.5; said = go(w, w.goalies[1], 30)      # in the crease: five minutes now too (playtest, R51)
+	check("a goalie with the ball in the crease: whistle and a penalty", w.goalies[1].flat_t > 0.0 and w.m.phase == Match.Ph.STOP and w.m.why == "goalie_hit" and w.m.foul_who == 0 and w.m.mad_at == 0, "%s %d" % [w.m.why, w.m.foul_who])
+	for k in 260: w.step([SimInput.new()], blank(w))
+	check("  five minutes", w.m.pens.size() >= 1 and w.m.pens[0].t > 290.0 and w.runners[0].out, str(w.m.pens))
+	w = game(Vector2(21.5, 0), Vector2(23.3, 0)); w.goalies[1].pos = Vector2(23.3, 0); w.goalies[1]._hold(w); w.goalies[1].kept = 0.5; said = go(w, w.goalies[1], 30)      # out of it: still none
+	check("a goalie with the ball out of the crease: they go down and hang on to it", w.goalies[1].flat_t > 0.0 and w.ball2().distance_to(w.goalies[1].pos) < 1.0)
 	check("  whistle, and no penalty", w.m.phase == Match.Ph.STOP and w.m.why == "frozen" and w.m.foul_who < 0 and "whistle" in said, w.m.why)
 	check("  their team is angry", w.m.mad_at == 0)
 	var brain := Brain.new(main.skills.medium, main.skills.medium, 3); var close := 99.0; var paid := false; var got := 0

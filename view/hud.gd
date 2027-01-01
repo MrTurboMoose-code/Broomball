@@ -673,13 +673,22 @@ func whistle(sim: Sim, kind: String, who: int, looks: Array) -> void:
 		var shot := sim.m.next == "shot"
 		_banner.show_it(text[kind], _name(sim, who), sim.m.teams[team], looks[team][0], func() -> String: return penalty_words(sim.m, kind, team, shot), 99.0)
 	elif kind == "fighting":
-		_banner.show_it(text.fighting, _score_line(sim), {}, Style.HOT, func() -> String: return (text.fight_line as String).format({"n": sim.m.minutes(kind)}), 99.0)
+		_banner.show_it(text.fighting, _score_line(sim), {}, Style.HOT, func() -> String: return fight_words(sim.m), 99.0)
 	elif kind == "hurt":
 		pass
 	elif kind in ["half_time", "overtime"]:
 		_banner.show_it(text[kind], _score_line(sim), {}, Style.HOT, func() -> String: return text.why[kind], 99.0)
 	else:
 		tag(text[kind])
+
+
+## Who pays for a fight: both, or only whoever threw a punch.
+func fight_words(g: Match) -> String:
+	var paid: Array[int] = []
+	for who: int in [g.fight.a, g.fight.b]:
+		if g.fight.threw(who) and g.r.penalties:
+			paid.append(1 if who % 10 > 4 or who == 11 else 0)
+	return (text["fight_line" if paid.size() == 2 else "fight_line_one" if paid.size() == 1 else "fight_line_none"] as String).format({"n": g.minutes("fighting"), "team": g.teams[paid[0]].short if paid.size() == 1 else ""})
 
 
 ## With a replay of an offside or a hand pass: who it was, and how far over the line (feet) or who got the pass.
@@ -1234,7 +1243,7 @@ class MiniMap extends Control:
 		queue_redraw()
 
 	func _at(p: Vector2) -> Vector2:        # up the rink is to the right, whichever way you're going
-		return Vector2(SIZE.x * 0.5 + p.x * main.flip * SIZE.x / 62.0, SIZE.y * 0.5 + p.y * main.flip * SIZE.y / 27.0)
+		return Vector2(SIZE.x * 0.5 + p.x * main.flip * SIZE.x / (Rink.HALF_LEN * 2.0 + 2.0), SIZE.y * 0.5 + p.y * main.flip * SIZE.y / (Rink.HALF_WID * 2.0 + 2.0))
 
 	func _draw() -> void:
 		if main == null or main.sim == null or main.sim.m == null:
@@ -1247,7 +1256,7 @@ class MiniMap extends Control:
 		draw_style_box(box, Rect2(Vector2.ZERO, SIZE))
 		draw_line(Vector2(SIZE.x * 0.5, 2), Vector2(SIZE.x * 0.5, SIZE.y - 2), Color(0.8, 0.1, 0.1, 0.7), 2.0)
 		for s: float in [-1.0, 1.0]:
-			var g := _at(Vector2(s * 27.0, 0))
+			var g := _at(Vector2(s * Rink.GOAL_X, 0))
 			draw_rect(Rect2(g - Vector2(2, 5), Vector2(4, 10)), Color(0.8, 0.1, 0.1))
 		var looks: Array = main.shirts(main.sim.m.teams[0], main.sim.m.teams[1])
 		for p: Runner in main.sim.runners:

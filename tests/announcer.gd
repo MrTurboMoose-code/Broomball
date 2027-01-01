@@ -106,6 +106,9 @@ func _every() -> void:
 		a._t += 200.0; a._until = 0.0; a._parts.clear(); a._pri = 0; a._wait = {}; a._heard.clear()
 	for place: Array in [["lake", "cold"], ["old", "cold"], ["arena", "humid"]]:
 		for k in 3: r.place = place[0]; r.rink = place[1]; m.r = r; a._fresh = true; a._welcome(); (func() -> void: for x: Array in (a._heard[0].more if not a._heard.is_empty() else []): came[(x[0] as String).rsplit("_", true, 1)[0]] = true).call(); up.call()
+	for paid: Array in [[true, true], [true, false], [false, false]]:      # whoever never threw a punch pays nothing (playtest, R51)
+		m.fight.a = 1; m.fight.b = 6; m.fight.sides[0].threw = paid[0]; m.fight.sides[1].threw = paid[1]; a.hear("fighting", 1.0, -1)
+		check("a fight with %d who threw a punch" % paid.count(true), a._heard.map(func(h: Dictionary) -> String: return h.moment) == [[], ["pen_fighting_one"], ["pen_fighting"]][paid.count(true)], str(a._heard)); up.call()
 	for k in 60:                                                  # each often enough to get past its chance
 		for type: String in ["draw_won", "windup", "one_timer", "save", "big_save", "blocked", "poked", "dive_got", "boards_hit", "hurt_seen", "slip", "goalie_plays", "goalie_throw", "delayed_offside", "delayed_penalty",
 				"icing_off", "penalty_over", "line_change", "goalie_off", "offside", "icing", "hand_pass", "frozen", "out", "roof", "net_off", "ball_broke", "shot_over", "fight", "knockout", "fight_over", "punch", "no_goal_kick", "no_goal_crease", "hurt", "fighting", "half_time",

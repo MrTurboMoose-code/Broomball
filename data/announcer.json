@@ -876,7 +876,7 @@
     "Hit from behind. That's a penalty.",
     "You can't hit from behind.",
     "A check from behind, and off {he} goes.",
-    "From behind! That's a dangerous play."
+    "From behind! That's a dangerous play.", "Five minutes for the hit from behind."
    ]
   },
   "pen_boarding": {
@@ -886,7 +886,7 @@
    "chance": 1,
    "again": 0,
    "big": true,
-   "lines": ["Two minutes for boarding.", "That's boarding.", "Too hard into the boards. That's a penalty.", "Boarding is the call."]
+   "lines": ["Five minutes for boarding.", "That's boarding.", "Too hard into the boards. That's a penalty.", "Boarding is the call."]
   },
   "pen_roughing": {
    "mood": "calm",
@@ -941,6 +941,15 @@
    "again": 0,
    "big": true,
    "lines": ["Five minutes each for fighting.", "They'll both sit for fighting.", "Off they go. Five minutes each."]
+  },
+  "pen_fighting_one": {
+   "mood": "calm",
+   "pri": 8,
+   "fresh": 4,
+   "chance": 1,
+   "again": 0,
+   "big": true,
+   "lines": ["Five minutes for fighting, and only one of them is going.", "Only one of them threw a punch, so that's just the one penalty.", "It takes two to fight, and only one of them wanted to. Five minutes."]
   },
   "power_play": {
    "mood": "calm",

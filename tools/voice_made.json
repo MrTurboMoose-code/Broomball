@@ -11714,12 +11714,12 @@
 "heard": "Slides it across."
 },
 "pen_boarding_0": {
-"of": "33ea9ac725",
+"of": "db4a36aa3d",
 "alt": 0,
 "right": 1.0,
-"same": 0.54,
-"secs": 1.16,
-"heard": "Two minutes for boarding."
+"same": 0.48,
+"secs": 1.25,
+"heard": "Five minutes for boarding."
 },
 "pen_boarding_1": {
 "of": "115f781461",
@@ -11881,6 +11881,30 @@
 "secs": 2.04,
 "heard": "Off they go, five minutes each."
 },
+"pen_fighting_one_0": {
+"of": "d9c38cb84a",
+"alt": 0,
+"right": 1.0,
+"same": 0.53,
+"secs": 2.94,
+"heard": "five minutes for fighting, and only one of them is going."
+},
+"pen_fighting_one_1": {
+"of": "814ed9052e",
+"alt": 0,
+"right": 1.0,
+"same": 0.62,
+"secs": 2.91,
+"heard": "Only one of them threw a punch, so that's just the one penalty."
+},
+"pen_fighting_one_2": {
+"of": "a78b3f726e",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 4.16,
+"heard": "It takes two to fight, and only one of them wanted to.  Five minutes."
+},
 "pen_from_behind_0": {
 "of": "fa6818e01e",
 "alt": 0,
@@ -11920,6 +11944,14 @@
 "same": 0.54,
 "secs": 2.2,
 "heard": "from behind. That's a dangerous play."
+},
+"pen_from_behind_4": {
+"of": "6b712f96db",
+"alt": 0,
+"right": 1.0,
+"same": 0.52,
+"secs": 1.56,
+"heard": "five minutes for the hit from behind."
 },
 "pen_goalie_hit_0": {
 "of": "ef298a844b",

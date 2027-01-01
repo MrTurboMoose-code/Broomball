@@ -73,6 +73,8 @@ const CORNER_TO := 53.0
 const OLD_ROWS := 4
 const OLD_AT := 14.9
 var place := "arena"                     # set before it's added
+var dome := 0.0                          # a glass one over the ice, this high (silly.json). Also set before
+var small := Rink.small()                # Mini: the same building, pulled in round a rink a third the size
 var look: Dictionary                     # data/looks.json, "places"
 var ice: ShaderMaterial
 var crowd: Array[MultiMeshInstance3D] = []
@@ -113,6 +115,8 @@ func _ready() -> void:
 		gates.append(BoxGate.new(s))
 		add_child(gates[-1])
 	for mi: MeshInstance3D in whole.find_children("*", "MeshInstance3D", true, false):
+		if small and mi.name != &"ice":
+			mi.mesh = _pulled_in(mi.mesh)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var nm := str(mi.name)
 		if "_gate_" in nm:                                   # part of a door: the same stuff as the rest
@@ -126,7 +130,7 @@ func _ready() -> void:
 			if nm in ["board", "kick", "cap"]:
 				_rattly += [mi.material_override, mi.material_override.next_pass]
 		elif nm == "ice":
-			ice = Figure.shader_mat("ice", {"light_map": load(home() + "light_ice.png"), "soft_map": load(home() + "soft_ice.png"), "paint": load(home() + "ice.jpg"), "detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr"),
+			ice = Figure.shader_mat("ice", {"closer": Rink.cut(), "light_map": load(home() + "light_ice.png"), "soft_map": load(home() + "soft_ice.png"), "paint": load(HOME + "ice_mini.jpg") if small else load(home() + "ice.jpg"), "detail": load(HOME + "ice_detail.png"), "around": load(home() + "around.hdr"),
 				"hall": Vector3(look.hall[0], look.hall[1], look.hall[2]), "slope": look.slope})
 			if look.has("ice_share"):                        # one sun instead of two rows of lamps
 				ice.set_shader_parameter("share", look.ice_share)
@@ -170,9 +174,48 @@ func _ready() -> void:
 		_lamps.append(GoalLamp.new(s))
 		add_child(_nets[-1])
 		add_child(_lamps[-1])
+	if dome > 0.0:
+		add_child(Dome.new(dome))
 	if look.has("sky"):
 		_sky()
 	_fans()
+
+
+## Mini: where something in the full-size building goes. On the ice everything moves closer together, and whatever is round it stays as far from the boards
+## as it was. The middle six metres either way keep their size, so the doors of the penalty boxes still fit somebody.
+static func pull(p: Vector3) -> Vector3:
+	var full := Rink.FULL
+	var mid := Vector2(full.half_len - full.corner, full.half_wid - full.corner)
+	var q := Vector2(absf(p.x), absf(p.z)) - mid
+	var over := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - float(full.corner)
+	var at := Vector2(absf(p.x), absf(p.z))
+	var n := Vector2.ZERO
+	if over > 0.0:
+		n = q.normalized() if q.x > 0.0 and q.y > 0.0 else (Vector2(1, 0) if q.x > q.y else Vector2(0, 1))
+		at -= n * over
+	at = Vector2(along(at.x), at.y * Rink.HALF_WID / float(full.half_wid)) + n * over
+	return Vector3(at.x * signf(p.x), p.y, at.y * signf(p.z))
+
+
+static func along(x: float) -> float:
+	var straight: float = Rink.FULL.half_len - Rink.FULL.corner
+	if x <= 6.0:
+		return x
+	if x <= straight:
+		return 6.0 + (x - 6.0) * (Rink.HALF_LEN - Rink.CORNER - 6.0) / (straight - 6.0)
+	return Rink.HALF_LEN - Rink.CORNER + (x - straight) * Rink.CORNER / float(Rink.FULL.corner)
+
+
+func _pulled_in(m: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for k in m.get_surface_count():
+		var a := m.surface_get_arrays(k)
+		var pts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for i in pts.size():
+			pts[i] = pull(pts[i])
+		a[Mesh.ARRAY_VERTEX] = pts
+		out.add_surface_from_arrays((m as ArrayMesh).surface_get_primitive_type(k), a)
+	return out
 
 
 ## The model's ice is a plain rectangle: its corners stuck out past the round boards, at the same height as the floor there, and the two
@@ -193,6 +236,7 @@ func _cut_ice(m: Mesh) -> ArrayMesh:
 		for s in 17:
 			var p := mid + Vector2.from_angle(PI * 0.5 * (q + s / 16.0)) * (Rink.CORNER + 0.06)
 			at.append(Vector3(p.x, pts[a].y, p.y))
+	var big := Vector2(Rink.FULL.half_len / Rink.HALF_LEN, Rink.FULL.half_wid / Rink.HALF_WID)      # the whole picture, whatever the size
 	var out := []
 	out.resize(Mesh.ARRAY_MAX)
 	out[Mesh.ARRAY_VERTEX] = at
@@ -204,7 +248,7 @@ func _cut_ice(m: Mesh) -> ArrayMesh:
 		var old: PackedVector2Array = was[uv]
 		var new := PackedVector2Array()
 		for p in at:
-			new.append(old[a] + (old[b] - old[a]) * (p.x - pts[a].x) / (pts[b].x - pts[a].x) + (old[c] - old[a]) * (p.z - pts[a].z) / (pts[c].z - pts[a].z))
+			new.append(old[a] + (old[b] - old[a]) * (p.x * big.x - pts[a].x) / (pts[b].x - pts[a].x) + (old[c] - old[a]) * (p.z * big.y - pts[a].z) / (pts[c].z - pts[a].z))
 		out[uv] = new
 	var tris := PackedInt32Array()
 	for k in range(1, at.size()):
@@ -304,7 +348,7 @@ func see_through(ball: Vector3, eye: Vector3, dt: float) -> void:
 		m.set_shader_parameter("see", _see_at)
 		m.set_shader_parameter("see_on", _seen_pane if m == _glass else _seen)
 	for k in 2:
-		_lamps[k].fade(_seen_pane * (1.0 - smoothstep(1.6, 3.0, absf(_see_at.w))) if _see_at.z * (-1.0 if k == 0 else 1.0) > 28.0 else 0.0)
+		_lamps[k].fade(_seen_pane * (1.0 - smoothstep(1.6, 3.0, absf(_see_at.w))) if _see_at.z * (-1.0 if k == 0 else 1.0) > Rink.HALF_LEN - 2.0 else 0.0)
 
 
 func _glow(c: Color, energy: float) -> StandardMaterial3D:
@@ -351,9 +395,11 @@ func _fans() -> void:
 				while a < deg_to_rad(CORNER_TO) - 0.35 / r:
 					if rng.randf() < float(L.crowd_full) * 0.9:
 						var out := Vector2(s * cos(a), t * sin(a))
-						var at := Vector2(s * (Rink.HALF_LEN - Rink.CORNER), t * (Rink.HALF_WID - Rink.CORNER)) + out * r
+						var at := Vector2(s * (Rink.FULL.half_len - Rink.FULL.corner), t * (Rink.FULL.half_wid - Rink.FULL.corner)) + out * r
 						spots[rng.randi() % 8].append(Transform3D(Basis(Vector3.UP, atan2(-out.x, -out.y) + rng.randf_range(-0.2, 0.2)).scaled(Vector3.ONE * rng.randf_range(0.95, 1.06)), Vector3(at.x, 0.15 + row * 0.6, at.y)))
 					a += rng.randf_range(0.56, 0.7) / r
+	if small:
+		_closer(spots)
 	_crowd_mat = Figure.shader_mat("crowd", {})
 	var all := (load("res://assets/models/crowd.glb") as PackedScene).instantiate()
 	for k in 8:
@@ -383,6 +429,21 @@ func _fans() -> void:
 		add_child(mi)
 		crowd.append(mi)
 	all.free()
+
+
+## Mini: everybody moves in with the stands, and whoever would be on somebody's lap stays home.
+func _closer(spots: Array) -> void:
+	var had := {}
+	for list: Array in spots:
+		for k in range(list.size() - 1, -1, -1):
+			var t: Transform3D = list[k]
+			t.origin = pull(t.origin)
+			var near := Vector3i((t.origin / Vector3(0.55, 0.3, 0.55)).round())
+			if had.has(near):
+				list.remove_at(k)
+			else:
+				had[near] = true
+				list[k] = t
 
 
 ## Where people are in the other two: on the bleachers and a bench, or standing along the boards on the lake.

@@ -6,9 +6,12 @@ enum Ph { DRAW, PLAY, STOP, BREAK, OVER }
 
 const STATE := {"phase": "i", "clock": "F", "half": "i", "spot": "p", "drop_t": "f", "since_drop": "f", "ice": "i", "why": "k",
 	"next": "k", "foul_who": "i", "foul_kind": "k", "won_by": "i", "wait_hold": "f", "foul_on": "i", "ps": "i", "ps_t": "f", "def0": "k", "def1": "k", "off_up": "i", "kept": "i", "ice_up": "i", "dropper": "i", "let_go": "u", "ref_way": "i", "cam": "i", "hurt_who": "i", "net_off": "z", "net_x": "z", "net_y": "z", "net_turn": "z"}
-const SPOT_X := 21.0
-const SPOT_Z := 6.6
-const NEUTRAL_X := 7.35
+static var SPOT_X := 21.0:                 # the face-off dots. Closer together in Mini
+	get: return Rink.size.get("spot_x", 21.0)
+static var SPOT_Z := 6.6:
+	get: return Rink.size.get("spot_z", 6.6)
+static var NEUTRAL_X := 7.35:
+	get: return Rink.size.get("neutral_x", 7.35)
 ## Where the five stand for a face-off: metres behind the ball, and across. Centre, wings, defence.
 const LINEUP: Array[Vector2] = [Vector2(0.95, 0), Vector2(1.5, -5.0), Vector2(1.5, 5.0), Vector2(6.0, -2.6), Vector2(6.0, 2.6), Vector2(3.6, 0.0)]
 
@@ -35,6 +38,9 @@ var quick: Array[float] = [0.3, 0.3]       # when each computer centre will go
 var drawn := false
 var offs: Array[bool] = [false, false]     # delayed offside
 var off_from: Array[int] = [0, 0]
+var touch_x: Array[float] = [0.0, 0.0]     # how far up the ice each team last played it from (metres past centre, minus = own half)
+var off_deep: Array[bool] = [false, false]  # that offside was a pass from behind their own blue line
+var kicked := -1                           # whose kick or hand knocked it last, and since then it only bounced off the other team
 var kept := -1                             # whose ball it really is: who last had it for a moment. Whacking at it doesn't make it yours
 var kept_t := 0.0                          # how long the other team has had it
 var ahead_t: Array[float] = [0.0, 0.0]     # how long somebody of theirs has been over the line, waiting for a ball that isn't
@@ -105,7 +111,16 @@ static func create(balance: Dictionary, rules: Dictionary, home: Dictionary, awa
 		balance = balance.duplicate()
 		for k: String in ice:
 			balance[k] = float(ice[k]) if k == "slip" else float(balance[k]) * float(ice[k])
+	var silly: Dictionary = rules.get("silly", {})      # one of data/silly.json, or nothing
+	if not silly.is_empty():
+		balance = balance.duplicate()
+		for k: String in silly.times:
+			balance[k] *= float(silly.times[k])
+		for k: String in silly.set:
+			balance[k] = float(silly.set[k])
 	var w := Sim.new(balance, seed_value)
+	Rink.fit(silly.get("rink", Rink.FULL))
+	w.dome = float(rules.get("dome", 0.0))
 	var g := Match.new(rules)
 	w.open_air = rules.places[rules.place].get("open", false)
 	w.end_bounce = float(rules.places[rules.place].get("end_bounce", 1.0))
@@ -138,7 +153,7 @@ static func create(balance: Dictionary, rules: Dictionary, home: Dictionary, awa
 		p.team = team
 		p.job = 5
 		p.out = true
-		p.pos = Vector2(door(team).x, 13.4)
+		p.pos = Vector2(door(team).x, Rink.HALF_WID + 0.9)
 		w.runners.append(p)
 	for k in 2:
 		var f := Ref.new()
@@ -146,6 +161,8 @@ static func create(balance: Dictionary, rules: Dictionary, home: Dictionary, awa
 		w.refs.append(f)
 	g._dress(w)
 	g._sides(w)
+	if int(rules.get("skaters", 5)) < 5:
+		g._fill(w)
 	g._setup_draw(w, Vector2.ZERO)
 	return w
 
@@ -283,6 +300,8 @@ func _setup_draw(w: Sim, at: Vector2) -> void:
 	won_by = -1
 	early = [0.0, 0.0]
 	offs = [false, false]
+	touch_x = [0.0, 0.0]
+	kicked = -1
 	kept = -1
 	ahead_t = [0.0, 0.0]
 	_zone = signf(at.x) if absf(at.x) > 1.0 else 0.0
@@ -324,9 +343,11 @@ func _place(team: int, k: int, many: int) -> Vector2:
 	elif many == 3: seats = [0, 3, 4]
 	var a := att[team]
 	var o: Vector2 = LINEUP[seats[k]]
+	if Rink.small():
+		o.x = minf(o.x, 3.4)
 	var want := Vector2(spot.x - a * o.x, spot.y + o.y * a)
-	want.x = clampf(want.x, -25.0, 25.0)
-	want.y = clampf(want.y, -11.4, 11.4)
+	want.x = clampf(want.x, 2.0 - Rink.GOAL_X, Rink.GOAL_X - 2.0)
+	want.y = clampf(want.y, 1.1 - Rink.HALF_WID, Rink.HALF_WID - 1.1)
 	var e := Rink.edge(want)
 	if e > -0.7:
 		want -= Rink.edge_normal(want) * (e + 0.7)
@@ -630,6 +651,9 @@ func after(w: Sim) -> void:
 		_stay_down(w)
 	if not fight.on:
 		_spark(w)
+	_run_on()
+	if w.held():
+		kicked = -1
 	if phase != Ph.PLAY:
 		return
 	if ps >= 0:
@@ -659,8 +683,10 @@ func after(w: Sim) -> void:
 		_net_whistle(w)
 	if w.carrier >= 0 and w.runners[w.carrier].team == iced and w.bpos.x * att[iced] > -Rink.BLUE:
 		iced = -1
-	if w.dead_t <= 0.0:
+	if w.dead_t <= 0.0 and r.get("offside", true):
 		_offside(w)
+	if not r.get("icing", true):
+		ice = -1
 	if w.dead_t <= 0.0:
 		_icing(w)
 	if ice < 0 or w.dead_t > 0.0:
@@ -669,6 +695,13 @@ func after(w: Sim) -> void:
 		ice_up = ice if _will_ice(w) else -1
 	if clock <= 0.0 and w.dead_t <= 0.0 and phase == Ph.PLAY:
 		_period_over(w)
+
+
+## Far enough ahead, the clock doesn't stop for whistles any more (playtest, R51; Art. 43 b). The last seconds of a half are still played.
+func _run_on() -> void:
+	if quiet or half >= 3 or ps >= 0 or not phase in [Ph.STOP, Ph.DRAW] or next == "over" or absi(score[0] - score[1]) < int(r.run_from):
+		return
+	clock = maxf(clock - Sim.DT * clock_rate, minf(clock, float(r.last_real)))
 
 
 ## People on the bench get their legs back.
@@ -715,6 +748,8 @@ func _offside(w: Sim) -> void:
 	if w.held():
 		kept = w.goalies[0].team if w.goalies[0].hold > 0.0 else w.goalies[1].team
 	elif w.carrier >= 0:
+		var c: Runner = w.runners[w.carrier]
+		touch_x[c.team] = w.bpos.x * c.att
 		kept_t = kept_t + Sim.DT if w.runners[w.carrier].team != kept else 0.0
 		if kept < 0 or kept_t > float(r.off_kept):
 			kept = w.runners[w.carrier].team
@@ -754,6 +789,7 @@ func _watch_line(w: Sim) -> void:
 						most = p
 				if most:
 					offs[team] = true
+					off_deep[team] = w.last_team == team and touch_x[team] < -Rink.BLUE
 					off_from[team] = w.touches
 					w.say("offside_seen", 1.0, most)
 					if w.carrier >= 0 and w.runners[w.carrier].team == team:
@@ -778,7 +814,7 @@ func _watch_line(w: Sim) -> void:
 
 func _call_offside(w: Sim, team: int) -> void:
 	offs[team] = false
-	_whistle(w, "offside", Vector2(-att[team] * NEUTRAL_X, _near_z(w.bpos.z)))
+	_whistle(w, "offside", Vector2(-att[team] * SPOT_X, _near_z(w.bpos.z)) if off_deep[team] else _back_out(w, team))      # passed from deep: all the way back (Art. 62 D)
 
 
 func _icing(w: Sim) -> void:
@@ -858,8 +894,14 @@ func on_touch(w: Sim, p: Runner, how: String) -> void:
 	var own_half := w.bpos.x * p.att < 0.0
 	if w.last_touch == "hand" and w.last_team == p.team and w.last_by != p.idx and how != "body" and not own_half:
 		w.say("hand_seen", 1.0, w.runners[w.last_by])
-		_whistle(w, "hand_pass", _nearest_spot(w.ball2()))
+		_whistle(w, "hand_pass", _back_out(w, p.team))
 		return
+	if how != "body":
+		touch_x[p.team] = w.bpos.x * p.att
+	if how == "kick" or how == "hand":
+		kicked = p.team
+	elif how != "body" or p.team == kicked:
+		kicked = -1
 	ice = p.team if own_half and how != "body" and since_drop > 0.0 and drawn else -1
 	if not drawn or w.last_by < 0 and w.touches == 0:
 		ice = -1
@@ -915,7 +957,8 @@ func _outlet(w: Sim, g: Goalie) -> Vector3:
 	if to.z > 0.0:
 		return to
 	best = -99.0
-	for at0: Vector2 in [Vector2(23.0, 11.0), Vector2(17.0, 11.6), Vector2(10.0, 11.6)]:      # nobody: along the boards, wherever our side gets to it first. Never across the front of the net
+	var wide := Rink.HALF_WID - 12.5
+	for at0: Vector2 in [Vector2(23.0 - Rink.cut(), 11.0 + wide), Vector2(17.0 - Rink.cut(), 11.6 + wide), Vector2(10.0 - Rink.cut(), 11.6 + wide)]:      # nobody: along the boards, wherever our side gets to it first. Never across the front of the net
 		for s: float in [-1.0, 1.0]:
 			var at := Vector2(g.side * at0.x, at0.y * s)
 			var ours := 99.0
@@ -990,12 +1033,12 @@ func in_net(w: Sim, s: float) -> void:
 		return
 	var team := 0 if att[0] == s else 1
 	var mine := w.last_team == team
-	if mine and (w.last_touch == "kick" or w.last_touch == "hand"):
-		_whistle(w, "no_goal_kick", _nearest_spot(Vector2(s * SPOT_X, w.bpos.z)))
+	if mine and (w.last_touch == "kick" or w.last_touch == "hand") or not mine and kicked == team:      # also in off one of theirs (Art. 52 B 4)
+		_whistle(w, "no_goal_kick", _back_out(w, team))
 		return
 	for p: Runner in w.runners:
 		if p.team == team and not p.out and p.crease_early and p.was_in_crease:
-			_whistle(w, "no_goal_crease", Vector2(s * NEUTRAL_X, _near_z(w.bpos.z)), p)
+			_whistle(w, "no_goal_crease", _back_out(w, team), p)
 			return
 	if offs[team]:
 		_call_offside(w, team)
@@ -1064,7 +1107,7 @@ func caller(w: Sim) -> Ref:
 
 
 # ---------------------------------------------------------------- penalties
-const MAJORS: Array[String] = ["goalie_hit", "ref_hit", "fighting"]
+const MAJORS: Array[String] = ["goalie_hit", "ref_hit", "fighting", "from_behind", "boarding"]
 const MOODS: Array[String] = ["calm", "mad", "chirp", "smack"]
 
 ## By the clock, not by a throw of the dice: it's nearly only picture, and shouldn't change what the rest of the game does.
@@ -1086,12 +1129,17 @@ func minutes(kind: String) -> int:
 	return int(r.major_minutes if kind in MAJORS else r.minor_minutes)
 
 
-## Somebody ran a goalie over. If they had the ball it's no penalty: they hang on to it and the whistle goes. Their team is angry either way.
+## Somebody ran a goalie over. If they had the ball out of the crease it's no penalty: they hang on to it and the whistle goes. Their team is angry either way.
 func hit_goalie(w: Sim, p: Runner, g: Goalie) -> void:
 	hits[p.team] += 1
 	if quiet or phase != Ph.PLAY or w.dead_t > 0.0:
 		return
 	_anger(w, p, float(r.fight_chance))
+	if g.hold > 0.0 and r.penalties and g.pos.distance_to(Vector2(Rink.GOAL_X * g.side, 0)) < Rink.CREASE_R:      # in the crease it always costs you (playtest, R51; Art. 123 a)
+		_make_room(p)
+		foul(w, p, "goalie_hit")
+		_whistle(w, "goalie_hit", _pen_spot(p))
+		return
 	if g.hold > 0.0:
 		_whistle(w, "frozen", Vector2(g.side * SPOT_X, _near_z(w.bpos.z)))
 		return
@@ -1145,6 +1193,8 @@ func fought(w: Sim, two: Array, won: int) -> void:
 	why = "fighting"
 	w.dead_t = r.stop_wait
 	for p: Runner in two:
+		if not fight.threw(p.idx):              # never threw one: nothing for them (playtest, R51)
+			continue
 		w.say("fight_major", 1.0, p)
 		if r.penalties:
 			also.append({"who": p.idx, "t": minutes("fighting") * 60.0, "big": true})
@@ -1243,7 +1293,7 @@ func judge_hit(w: Sim, p: Runner, q: Runner, dir: Vector2, power: float) -> void
 		mad_at = -1
 		return
 	var square: float = r.behind_square
-	var behind := q.fwd().dot(dir) > square and Vector2.from_angle(q.back_face).dot(dir) > square - 0.25 and q.vel.dot(dir) > -1.0
+	var behind := q.fwd().dot(dir) > square and Vector2.from_angle(q.back_face).dot(dir) > square - 0.25 and q.vel.dot(dir) > -1.0 and p.backs & (1 << q.idx) != 0      # and not if they only turned once you were on your way (playtest, R51)
 	var boards := Rink.edge(q.pos + dir * 1.4) > -0.3
 	if behind and power > (r.boarding_power if boards else r.behind_power):
 		if mad_at < 0 and r.fights and not quiet and w.person(p.idx) and w.rnd() < float(r.dirty_chance):
@@ -1333,7 +1383,7 @@ func into_net(w: Sim, p: Runner, side: float, at: Vector2, going: Vector2) -> vo
 	var theirs := by if att[by] != side else -1      # the team whose net it is did it themselves
 	net_t = float(r.net_off_goal) if theirs >= 0 and w.bpos.x * side > 0.0 else 0.0
 	w.say("net_loose", clampf(going.length() / 8.0, 0.4, 1.0), p)
-	spot = Vector2(side * (SPOT_X if theirs >= 0 else NEUTRAL_X), _near_z(w.bpos.z))
+	spot = Vector2(side * SPOT_X, _near_z(w.bpos.z)) if theirs >= 0 else _back_out(w, by)
 	if net_t <= 0.0:
 		_whistle(w, "net_off", spot)
 
@@ -1483,13 +1533,13 @@ func _name_them(w: Sim) -> void:
 ## Who's on the ice: five a side (three in overtime), less anyone in the box, but never fewer than three (two in overtime).
 func _fill(w: Sim) -> void:
 	_name_them(w)
-	var full := 3 if half >= 3 else 5      # every overtime, not only the first (playtest, R35)
+	var full: int = 3 if half >= 3 else int(r.get("skaters", 5))      # every overtime, not only the first (playtest, R35)
 	for team in 2:
 		var box: Array[int] = []
 		for k in pens.size():
 			if _team_of(pens[k].who) == team and _serving(k) and not int(pens[k].who) in box:
 				box.append(int(pens[k].who))
-		var room := maxi(full - box.size(), 2 if half >= 3 else 3)
+		var room := maxi(full - box.size(), 2 if full == 3 else 3)
 		for job: int in [0, 1, 3, 2, 4]:
 			var p: Runner = w.runners[team * 5 + job]
 			var on := room > 0 and not p.idx in box
@@ -1517,7 +1567,7 @@ func _send_off(w: Sim, p: Runner) -> void:
 	if p.out:
 		return
 	p.out = true
-	p.pos = Vector2(-p.att * (2.0 + p.job), 13.4)
+	p.pos = Vector2(-p.att * (2.0 + p.job), Rink.HALF_WID + 0.9)
 	p.vel = Vector2.ZERO
 	p.has_ball = false
 	for h in w.human_team.size():
@@ -1543,12 +1593,17 @@ func _nearest_spot(at: Vector2) -> Vector2:
 
 
 ## The ball left the ice, or hit the roof: the nearest dot. But whoever put it out there gets nothing for it: out of their attacking end the face-off
-## is outside the blue line (playtest; Art. 61 a and 69 a). Off the goal frame it counts as the goalie's (69 b). Not for a ball lying on the net: that stays in that end (D232).
+## is on their own side of the red line, the dot just past it (playtest, R50; Art. 61 a and 69 a). Off the goal frame it counts as the goalie's (69 b). Not for a ball lying on the net: that stays in that end (D232).
 func _out_spot(w: Sim, faulty := true) -> Vector2:
-	var at := _nearest_spot(Vector2(clampf(w.bpos.x, -21.0, 21.0), w.bpos.z))
-	if faulty and w.last_team >= 0 and w.off_frame == 0 and at.x * att[w.last_team] > NEUTRAL_X + 0.1:
-		at.x = NEUTRAL_X * att[w.last_team]
+	var at := _nearest_spot(Vector2(clampf(w.bpos.x, -SPOT_X, SPOT_X), w.bpos.z))
+	if faulty and w.last_team >= 0 and w.off_frame == 0 and w.bpos.x * att[w.last_team] > 0.0:
+		return _back_out(w, w.last_team)
 	return at
+
+
+## A team did something wrong in the attack: the dot on their own side of the red line, on the side of the rink where the ball is (playtest, R50 and R51; Art. 61 a).
+func _back_out(w: Sim, team: int) -> Vector2:
+	return Vector2(-att[team] * NEUTRAL_X, _near_z(w.bpos.z))
 
 
 func _whistle(w: Sim, reason: String, at: Vector2, by: Runner = null) -> void:
@@ -1755,7 +1810,7 @@ func stays(w: Sim, h: int) -> bool:
 # ---------------------------------------------------------------- changing during play
 ## The gate in the boards at each team's bench.
 static func door(team: int) -> Vector2:
-	return Vector2(-4.0 if team == 0 else 4.0, 11.3)
+	return Vector2(-4.0 if team == 0 else 4.0, Rink.HALF_WID - 1.2)
 
 
 ## Send the next line on. Each one swaps at the bench, and anybody who doesn't get there changes at the whistle.
@@ -1770,7 +1825,9 @@ func change(w: Sim, team: int) -> void:
 	w.say("change", 1.0, w.runners[team * 5])
 
 
-const ON_Z := 12.0                          # where they land
+static var ON_Z := 12.0:
+	get: return Rink.HALF_WID - 0.5
+
 
 ## Over the boards. They're no use to anybody until both feet are down.
 func _climb_on(p: Runner) -> void:
@@ -1791,7 +1848,7 @@ func leaving(w: Sim, p: Runner) -> bool:
 
 
 func _at_door(p: Runner) -> bool:
-	return p.pos.y > 10.3 and absf(p.pos.x - door(p.team).x) < 5.0
+	return p.pos.y > Rink.HALF_WID - 2.2 and absf(p.pos.x - door(p.team).x) < 5.0
 
 
 func _changes(w: Sim) -> void:
@@ -1881,7 +1938,7 @@ func _goalies_settle(w: Sim, at: Vector2) -> void:
 		g.reset()
 		var p := w.runners[10 + g.team]
 		if g.off == Goalie.OFF:
-			g.pos = Vector2(door(g.team).x, 13.4)
+			g.pos = Vector2(door(g.team).x, Rink.HALF_WID + 0.9)
 			if p.out:
 				extra_on(w, g.team)
 		elif not p.out:
@@ -1936,7 +1993,7 @@ func _start_shot(w: Sim) -> void:
 		if p != s:
 			p.out = true
 			p.has_ball = false
-			p.pos = Vector2(-p.att * (2.0 + p.job), 13.4)
+			p.pos = Vector2(-p.att * (2.0 + p.job), Rink.HALF_WID + 0.9)
 			p.vel = Vector2.ZERO
 	w.free_ball(null)
 	_stand(s, Vector2(-s.att * 1.6, 0))

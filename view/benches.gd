@@ -9,6 +9,7 @@ var _box: Array = [[], []]                # {.., idx = whose spot on the ice is 
 var _looks: Array
 var _coaches: Array[Dictionary] = []
 var _turn := 0
+var _far: Node3D                          # the box and the clock, on the other side
 var _spare: Node3D                        # everybody by the benches. Slow PCs leave them out, but not whoever is in the box
 var few := false:
 	set(v):
@@ -24,6 +25,10 @@ var _cheer_t := 0.0
 func _init() -> void:
 	_spare = Node3D.new()
 	add_child(_spare)
+	_far = Node3D.new()
+	add_child(_far)
+	_spare.position.z = Rink.HALF_WID - 12.5            # Mini: everything here is counted from the boards
+	_far.position.z = -_spare.position.z
 
 
 func fill(sim: Sim, looks: Array) -> void:
@@ -32,9 +37,11 @@ func fill(sim: Sim, looks: Array) -> void:
 		var side := -1.0 if team == 0 else 1.0
 		var spare: int = (sim.m.teams[team].players as Array).size() - 5
 		for k in spare:
+			if Rink.small() and k > 2 and k % 2 == 1:      # no room for all of them
+				continue
 			var up := k % 5 == 1 or k % 5 == 3            # two of them stand at the boards
-			_seats.append(_person("bench", looks[team], sim.m.teams[team].short, team, Vector2(side * (3.1 + k * 1.5), STAND_Z if up else BENCH_Z), not up, 0.16, -PI * 0.5))
-		var c := _person("coach", [Color(sim.m.teams[team].shirt as String).darkened(0.35), Color(sim.m.teams[team].trim as String)], "", team, Vector2(side * (3.4 + spare * 1.5), STAND_Z + 0.25), false, 0.16, -PI * 0.5)
+			_seats.append(_person("bench", looks[team], sim.m.teams[team].short, team, Vector2(side * _along(3.1 + k * 1.5), STAND_Z if up else BENCH_Z), not up, 0.16, -PI * 0.5))
+		var c := _person("coach", [Color(sim.m.teams[team].shirt as String).darkened(0.35), Color(sim.m.teams[team].trim as String)], "", team, Vector2(side * _along(3.4 + spare * 1.5), STAND_Z + 0.25), false, 0.16, -PI * 0.5)
 		c.fig.called = "Coach"
 		c.fig.number = team + 3
 		_coaches.append(c)
@@ -45,6 +52,7 @@ func fill(sim: Sim, looks: Array) -> void:
 		var g := _person("player", looks[team], sim.m.teams[team].short, team, Vector2(0, 11), false, 0.0, PI * 0.5)
 		g.t = 0.0
 		g.hold.visible = false
+		g.hold.reparent(self, false)            # this one starts out on the ice
 		_leaving.append(g)
 	clock.fig.called = "Timekeeper"
 	clock.fig.number = 7
@@ -52,10 +60,14 @@ func fill(sim: Sim, looks: Array) -> void:
 	refresh(sim)
 
 
+func _along(x: float) -> float:
+	return Arena.along(x) if Rink.small() else x
+
+
 func _person(role: String, look: Array, short: String, team: int, at: Vector2, sit: bool, y: float, face: float) -> Dictionary:
 	var hold := Node3D.new()
 	hold.position.y = y
-	(self if at.y < 0.0 else _spare).add_child(hold)      # the box and the clock are on the far side
+	(_far if at.y < 0.0 else _spare).add_child(hold)      # the box and the clock are on the far side
 	var f := Figure.new()
 	f.shirt = look[0]
 	f.trim = look[1]
@@ -366,6 +378,8 @@ func cheer(team: int, seconds: float) -> void:
 
 
 ## A few people each frame is plenty: they're only sitting and watching.
+var turns := 4                          # each of them gets a new pose once in this many pictures
+
 func update(sim: Sim, bp: Vector3, dt: float, shows := Callable(), scene := false) -> void:
 	tend_box(sim, bp, dt, scene)
 	_cheer_t -= dt
@@ -374,8 +388,8 @@ func update(sim: Sim, bp: Vector3, dt: float, shows := Callable(), scene := fals
 		(_todo.pop_front() as Callable).call()
 	var all := _all()
 	for k in all.size():
-		if (k + _turn) % 4 == 0 and all[k].hold.is_visible_in_tree() and (not shows.is_valid() or shows.call(Vector3(all[k].home.x, 0.0, all[k].home.y))):
-			_pose(all[k], bp, dt * 4.0)
+		if (k + _turn) % turns == 0 and all[k].hold.is_visible_in_tree() and (not shows.is_valid() or shows.call(Vector3(all[k].home.x, 0.0, all[k].home.y))):
+			_pose(all[k], bp, dt * turns)
 	_turn += 1
 
 

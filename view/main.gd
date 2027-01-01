@@ -61,7 +61,7 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "goalie": "", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false, "own_keys": {}, "own_pad": {}}
+var opt := {"golf_swing": false, "shooter": "steady", "goalie": "", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "again": false, "evened": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false, "silly": false, "silly_mode": "classic", "own_keys": {}, "own_pad": {}}
 
 const LEVELS: Array[String] = ["easy", "medium", "hard"]
 
@@ -90,7 +90,7 @@ var _goal_who := -1
 var _pass_to := [-1, -1, -1, -1]        # who'd get a pass right now, from each of the people here
 var _play_t := 9.0                      # how long since the ball dropped
 var _goal_at := 0
-var _goal_x := 27.0
+var _goal_x := Rink.GOAL_X
 var _goal_n := 0                        # which tick of the tape it was, and the tape around it, kept while they celebrate
 var _goal_tape: Array = []
 var _skip_party := false
@@ -144,8 +144,9 @@ var _last_ctrl := {}
 func _ready() -> void:
 	phone = OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args()
 	if phone:
+		RenderingServer.frame_post_draw.connect(_speed.picture_done)
 		var set_up: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/phone.json"))
-		opt.quality = set_up.quality
+		opt.quality = phone_start(set_up, PhoneSpeed.memory())
 		opt.easy = set_up.simple
 		_timed = -600
 		Engine.max_fps = int(set_up.most_fps)          # keeps it cool, and the battery going
@@ -254,6 +255,8 @@ func show_menu() -> void:
 
 func _start_demo() -> void:             # the computer plays itself behind the menu
 	mode = "demo"
+	if Rink.small() or arena.small or arena.dome > 0.0:      # back from a silly one
+		_go_to("arena", "cold")
 	var a := randi() % teams.size()
 	var b := (a + 1 + randi() % 7) % teams.size()
 	var r := rules.duplicate()
@@ -284,6 +287,17 @@ func start_game() -> void:
 	var r := _my_rules()
 	r.contact = contact_now()
 	r.league = opt.league
+	begin(r, side(opt.team, true), side(opt.foe, false), [0], opt.skill, randi() % 1000000)
+	if scenes_on():
+		open_scene("start")
+
+
+## One of the modes behind the secret button (data/silly.json).
+func start_silly(id: String) -> void:
+	var r := _my_rules()
+	r.contact = contact_now()
+	r.league = opt.league
+	Silly.rules_for(r, id)
 	begin(r, side(opt.team, true), side(opt.foe, false), [0], opt.skill, randi() % 1000000)
 	if scenes_on():
 		open_scene("start")
@@ -541,13 +555,16 @@ func _with_place(what: String) -> String:
 
 
 ## The other building, if that's where this game is.
-func _go_to(where: String, kind: String) -> void:
-	if arena == null or arena.place != where:
+func _go_to(where: String, kind: String, silly := {}) -> void:
+	Rink.fit(silly.get("rink", Rink.FULL))
+	var high := float(silly.get("rules", {}).get("dome", 0.0))
+	if arena == null or arena.place != where or arena.small != Rink.small() or arena.dome != high:
 		if arena:
 			remove_child(arena)
 			arena.queue_free()
 		arena = Arena.new()
 		arena.place = where
+		arena.dome = high
 		arena.light = phone
 		add_child(arena)
 		move_child(arena, 0)
@@ -561,7 +578,7 @@ func _go_to(where: String, kind: String) -> void:
 ## How many people came, and who can throw a hat.
 func _fill_stands() -> void:
 	var looks := Figure.looks()
-	var most := float(looks.crowd_share[opt.quality])
+	var most := float(looks.crowd_share[level()])
 	if arena.place != "arena":
 		most = maxf(most, 0.6)                         # there aren't many to begin with
 	arena.fill(minf(most, float(looks.crowd_night[_night]) if arena.place != "lake" else 1.0))
@@ -620,7 +637,7 @@ func start_season_game(which := "season") -> void:
 # ---------------------------------------------------------------- before and after the game
 ## Tests start games all the time, so they only get these if they ask.
 func scenes_on() -> bool:
-	return opt.scenes and ("--scenes" in OS.get_cmdline_user_args() or save_settings and DisplayServer.get_name() != "headless")
+	return opt.scenes and not Rink.small() and ("--scenes" in OS.get_cmdline_user_args() or save_settings and DisplayServer.get_name() != "headless")
 
 
 func open_scene(kind: String, call := {}) -> void:
@@ -745,7 +762,7 @@ func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, ski
 	if not _keep_night:
 		_night = "game"
 	_keep_night = false
-	_go_to(r.place, r.rink)
+	_go_to(r.place, r.rink, r.get("silly", {}))
 	sim = Match.create(balance if net == null else defaults, r, home, away, seed_value)
 	sim.human_team.assign(humans)
 	sim.ctrl = []
@@ -758,11 +775,11 @@ func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, ski
 		sim.m.ease[k] = 1.0 if k in humans else float(skills[skill].goalie)
 		sim.m.close[k] = {} if k in humans else skills[skill].goalie_close
 		sim.m.set_defence(k, opt.defence if k == human_side(humans) else sim.m.teams[k].get("defence", "mixed"))
-	brain = Brain.new(mates if 0 in humans else skills[skill], mates if 1 in humans else skills[skill], seed_value)
+	brain = Silly.brain(mates if 0 in humans else skills[skill], mates if 1 in humans else skills[skill], seed_value)
 	tally = Tally.new()
 	announcer.start()
 	playing = ""
-	_event = _with_place(text.scenes.online if net else text.scenes.quick[r.get("league", "")])
+	_event = _with_place(text.scenes.online if net else (text.silly.names[r.silly.id] as String).to_upper() if r.has("silly") else text.scenes.quick[r.get("league", "")])
 	_for_cup = false
 	_sheet = []
 	_people_on()
@@ -783,12 +800,53 @@ func _again() -> void:
 		menu.open(hud.for_season)
 	elif others:
 		start_couch()
+	elif sim.m and sim.m.r.has("silly"):
+		start_silly(sim.m.r.silly.id)
 	else:
 		start_game()
 
 
+## Old film, corn brooms, a beach ball: whatever this game has that others don't, and back to normal for the next one.
+func _silly_look() -> void:
+	Figure.brooms = Silly.look(sim, "broom", "")
+	var old := float(Silly.look(sim, "film", 0.0))
+	if old > 0.0 and film_look == null:
+		film_look = CanvasLayer.new()
+		film_look.layer = 0                                # over the game, under the score
+		var all := ColorRect.new()
+		all.set_anchors_preset(Control.PRESET_FULL_RECT)
+		all.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		all.material = Figure.shader_mat("film", {"much": old})
+		film_look.add_child(all)
+		add_child(film_look)
+	elif old <= 0.0 and film_look:
+		film_look.queue_free()
+		film_look = null
+	_ball_big = float(Silly.look(sim, "ball", 1.0))
+	if _ball_mesh_was == null:
+		_ball_mesh_was = ball_mesh.mesh
+		_ball_mat_was = ball_mesh.material_override
+	if _ball_big > 1.0:
+		var round := SphereMesh.new()
+		round.radius = 0.073
+		round.height = 0.146
+		ball_mesh.mesh = round
+		ball_mesh.material_override = Figure.shader_mat("beach", {})
+	else:
+		ball_mesh.mesh = _ball_mesh_was
+		ball_mesh.material_override = _ball_mat_was
+	ball_mesh.scale = Vector3.ONE * (_ball_big if _ball_big > 1.0 else 1.2)
+
+
+var film_look: CanvasLayer
+var _ball_big := 1.0
+var _ball_mesh_was: Mesh
+var _ball_mat_was: Material
+
+
 func _people_on() -> void:
 	drop_scene()
+	_silly_look()
 	_goal_who = -1
 	_foul = {}
 	_save = {}
@@ -949,6 +1007,7 @@ func _build_world() -> void:
 	spray = _snow(18, 0.45, 40.0, 1.8, 0.05)
 	cam = Camera3D.new()
 	cam.fov = 48.0
+	cam.attributes = _lens
 	add_child(cam)
 	cam.make_current()
 	_go_to("arena", "cold")
@@ -975,7 +1034,7 @@ func _light_it() -> void:
 ## The ball in the colour you picked, whole and in pieces. Only what you see: online everybody has their own.
 func paint_ball() -> void:
 	var c: Dictionary = Figure.looks().balls[opt.ball]
-	var m: StandardMaterial3D = ball_mesh.material_override
+	var m: StandardMaterial3D = _ball_mat_was if _ball_mat_was else ball_mesh.material_override
 	m.albedo_color = Color(c.out[0], c.out[1], c.out[2])
 	m.emission = Color(c.glow[0], c.glow[1], c.glow[2])
 	ball_dot = Color(c.dot[0], c.dot[1], c.dot[2])
@@ -1037,13 +1096,37 @@ var _slow_times := 0
 var _timed := 0
 
 func _find_quality(dt: float) -> void:
-	if not opt.auto or opt.quality == "low" or DisplayServer.get_name() == "headless" or not get_window().has_focus() or get_tree().paused:
+	if not opt.auto or opt.quality == "low" and not can_even() or DisplayServer.get_name() == "headless" or not get_window().has_focus() or get_tree().paused:
 		_slow = 0.0
 		_timed = -60 if not phone else -300              # a phone is still getting everything ready for a few seconds
 		return
-	if too_slow(dt, minf(minf(48.0, DisplayServer.screen_get_refresh_rate() * 0.8 if DisplayServer.screen_get_refresh_rate() > 0.0 else 48.0), Engine.max_fps * 0.8 if Engine.max_fps > 0 else 48.0)):
-		set_quality("medium" if opt.quality == "high" else "low")
-		save_options()
+	if too_slow(dt, enough(DisplayServer.screen_get_refresh_rate())):
+		step_down()
+
+
+## Fewer pictures a second than this is too slow. Never more than what the screen or our own limit allows: menus draw 30 on a phone.
+func enough(screen: float) -> float:
+	var least := 48.0 if opt.quality != "low" else float(hud.touch.set_up.even_below)
+	return minf(minf(least, screen * 0.8 if screen > 0.0 else least), Engine.max_fps * 0.8 if Engine.max_fps > 0 else least)
+
+
+## Too slow: one level down. A phone that's on Low already draws an even 30 from now on (Battery Saver in Settings). Only once, so whoever turns that off keeps it off (D323).
+func step_down() -> void:
+	if opt.quality != "low":
+		set_quality("medium" if level() == "high" else "low")
+	elif can_even():
+		opt.saver = true
+		opt.evened = true
+	save_options()
+
+
+func can_even() -> bool:
+	return phone and not opt.saver and not opt.evened
+
+
+## What a phone starts on. Not much memory: Low, or Android closes the game as soon as you look at something else.
+static func phone_start(set_up: Dictionary, memory: int) -> String:
+	return "low" if memory > 0 and memory < float(set_up.low_memory) * 1e9 else str(set_up.quality)
 
 
 ## True when it has run slower than this for two stretches of three seconds in a row. One long hitch (loading, or the PC doing something else) isn't enough.
@@ -1064,8 +1147,65 @@ func too_slow(dt: float, least: float) -> bool:
 	return true
 
 
+## Ultra is for PCs with the full renderer. Nobody gets it without picking it (playtest, R51).
+func can_ultra() -> bool:
+	return not phone and RenderingServer.get_current_rendering_method() == "forward_plus"
+
+
+## Ultra is High with more on top, so everything that goes by the level asks this.
+func level() -> String:
+	return "high" if opt.quality == "ultra" else opt.quality
+
+
+var finish: CanvasLayer                  # the last touch over the whole picture, on Ultra
+
+func _ultra(on: bool) -> void:
+	var u: Dictionary = Figure.looks().ultra
+	env.ssil_enabled = on
+	env.ssil_intensity = u.bounce
+	env.ssil_radius = u.bounce_far
+	env.ssr_max_steps = int(u.mirror_steps) if on else 64
+	env.glow_intensity = float(u.glow) if on else 0.55
+	env.glow_bloom = float(u.bloom) if on else 0.02
+	env.glow_hdr_threshold = float(u.glow_from) if on else 1.5
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if on else Viewport.SCREEN_SPACE_AA_DISABLED
+	if can_ultra():
+		RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50, 300)      # at half size: hard to see, and it costs half
+		RenderingServer.directional_shadow_atlas_set_size(int(u.shadow_map) if on else int(ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size")), true)
+	if on and finish == null:
+		finish = CanvasLayer.new()
+		finish.layer = -1                                  # under the old film, the score and the menus
+		var all := ColorRect.new()
+		all.set_anchors_preset(Control.PRESET_FULL_RECT)
+		all.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		all.material = Figure.shader_mat("finish", u.finish)
+		finish.add_child(all)
+		add_child(finish)
+	elif not on and finish:
+		finish.queue_free()
+		finish = null
+
+
+var _lens := CameraAttributesPractical.new()
+
+## Everything well behind this far off goes out of focus, like a real camera. 0 = all of it sharp. Only for replays and cutscenes: in a game you need to see everybody.
+func focus(off: float, share := 1.0) -> void:
+	var f: Dictionary = Figure.looks().focus
+	var much := 0.0
+	if off > 0.0 and level() == "high" and can_ultra():
+		much = float(f.much) * share * (1.0 - smoothstep(float(f.near), float(f.far), off))
+	_lens.dof_blur_far_enabled = much > 0.002
+	if _lens.dof_blur_far_enabled:
+		_lens.dof_blur_amount = much
+		_lens.dof_blur_far_distance = maxf(off + float(f.clear), off * float(f.clear_times))
+		_lens.dof_blur_far_transition = f.over
+
+
 func set_quality(q: String) -> void:
 	opt.quality = q
+	var best_of := q == "ultra" and can_ultra()
+	q = level()
+	_ultra(best_of)
 	var how := RenderingServer.get_current_rendering_method()
 	var full := how == "forward_plus"
 	var gl := how == "gl_compatibility"                    # the OpenGL fallback: its shadows blow out the ice, and it's darker
@@ -1406,7 +1546,7 @@ func _save_to_tape() -> bool:
 	if (s.tape as Array).size() < 30 or _taped - int(s.n) > float(goals.save_replay.oldest) * 60.0:
 		return false
 	_mark = s.at
-	_goal_x = 27.0 * float(s.side)
+	_goal_x = Rink.GOAL_X * float(s.side)
 	_save_keeper = 0
 	for k in sim.goalies.size():
 		if signf(sim.goalies[k].side) == signf(s.side):
@@ -1606,7 +1746,7 @@ func _react(type: String, power: float, who: int) -> void:
 				_hats_wait = 0.0
 				var n: int = tally.of(by, sim.runners[who].who).g if who >= 0 and tally else 0
 				if n > 0 and n % 3 == 0:
-					hats.throw(sim.runners[who].pos, hash([sim.m.score, who]), {"high": 1.0, "medium": 0.8, "low": 0.5}[opt.quality])
+					hats.throw(sim.runners[who].pos, hash([sim.m.score, who]), {"high": 1.0, "medium": 0.8, "low": 0.5}[level()])
 					_hats_wait = float(Hats.num.hold)
 					sounds.cheer(1.0)
 					arena.celebrate(9.0)
@@ -1808,6 +1948,8 @@ func _puff(at: Vector3, power: float) -> void:
 	puffs.restart()
 
 
+var _speed := PhoneSpeed.new()
+
 ## A phone draws fewer pictures a second where nothing moves fast, or everywhere to save the battery.
 func _pace() -> void:
 	var set_up: Dictionary = hud.touch.set_up
@@ -1816,6 +1958,11 @@ func _pace() -> void:
 		Engine.max_fps = want
 		_timed = -60
 		_slow = 0.0
+	if want > int(set_up.save_fps):                  # only while something moves fast: in menus and with Battery Saver the phone may doze
+		_speed.start(float(set_up.picture_ms))
+	else:
+		_speed.stop()
+	_speed.picture_begins()
 
 
 func _process(dt: float) -> void:
@@ -1825,6 +1972,7 @@ func _process(dt: float) -> void:
 		return
 	hud.update(self, dt)
 	_find_quality(dt)
+	_frame = lerpf(_frame, dt, 0.05)
 	sounds.behind_menu(menu.visible and mode == "demo" or scene != null and scene.kind == "intro" and (scene as Intro).slammed())
 	if not sounds.playing in ["", "menu"] and (mode != "game" or sim.m == null or (sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0)):      # the ball has dropped
 		sounds.hush()
@@ -1933,6 +2081,7 @@ func _neighbours() -> void:
 ## Who can be seen from here.
 var _view_in := Transform3D.IDENTITY
 var _view_wide := Vector2.ONE
+var _frame := 1.0 / 60.0                  # how long a picture takes lately
 
 func _look_round() -> void:
 	_view_in = cam.global_transform.affine_inverse()
@@ -1940,15 +2089,22 @@ func _look_round() -> void:
 	var s := get_viewport().get_visible_rect().size
 	_view_wide = Vector2(t * s.x / maxf(s.y, 1.0), t)
 	var busy: Array[Actor] = []                         # yours and whoever has the ball always move smoothly
-	if phone and mode == "game":
-		for k: int in [my_ctrl(), sim.carrier]:
-			if k >= 0:
+	var quick := not phone and _replay < 0.0 and scene == null and _frame < 1.0 / float(Figure.looks().busy)      # so many pictures a second that nobody sees a pose last two of them (playtest, R51: 120)
+	if benches:
+		benches.turns = 8 if quick else 4
+	if quick or phone and mode == "game":
+		for k: int in [my_ctrl(), sim.carrier] + others.map(func(c: Controls) -> int: return ctrl_of(others.find(c) + 1)):
+			if k >= 0 and k < actors.size():
 				busy.append(actors[k])
 	for r: Runner in sim.runners:                       # nor does anybody hit or hitting look right with half the pictures (playtest, R42)
 		if r.hit_t > 0.0 or r.recover_t > 0.0 or r.st in [Sim.St.STUMBLE, Sim.St.THROWN, Sim.St.PINNED, Sim.St.DOWN]:
 			busy.append(actors[r.idx])
+	var turn := Engine.get_process_frames()
 	for a: Actor in actors + keepers + (officials.people if officials else [] as Array[Actor]):
 		a.seen = on_screen(a.fig.position)
+		turn += 1
+		if quick and a.seen and not a in busy and a.draw_t < 0.0:
+			a.seen = turn % 2 == 0
 		if (opt.quality == "low" or phone and _replay < 0.0 and scene == null) and not a in busy and a.seen and a.fig.position.distance_squared_to(cam.position) > 200.0:      # slow PCs and phones: every other frame for people far away
 			a.seen = (Engine.get_process_frames() + a.fig.number) % 2 == 0
 
@@ -1966,9 +2122,9 @@ func _show_ball(bp: Vector3) -> void:
 	ball.position = bp + Vector3(0, 0.0146, 0)          # drawn 20% bigger, so lift it to sit on the ice
 	var flat := Vector3(move.x, 0, move.z)
 	if flat.length() > 0.0005 and flat.length() < 1.0:
-		ball_mesh.rotate(Vector3.UP.cross(flat.normalized()).normalized(), flat.length() / 0.073)
+		ball_mesh.rotate(Vector3.UP.cross(flat.normalized()).normalized(), flat.length() / (0.073 * _ball_big))
 	ball_shadow.position = Vector3(bp.x, 0.012, bp.z)
-	ball_shadow.scale = Vector3.ONE * (1.0 + bp.y * 0.6)
+	ball_shadow.scale = Vector3.ONE * (1.0 + bp.y * 0.6) * _ball_big
 	arena.see_through(bp, cam.position, get_process_delta_time())
 	arena.nets_stand(sim.m)
 
@@ -2053,6 +2209,7 @@ func _rings() -> void:
 var _fight_cam := 0.0
 
 func _camera(dt: float, snap: bool) -> void:
+	focus(0.0)
 	var b := sim.bpos
 	var at := my_ctrl()
 	for k in others.size():                                                # only somebody else here is on the ice
@@ -2087,7 +2244,7 @@ func _camera(dt: float, snap: bool) -> void:
 			quick = 9.0
 			zoom_quick = 9.0
 	elif mode == "demo" or at < 0 or sim.runners[at].out:
-		want = Vector3(clampf(b.x, -19.0, 19.0) - 2.0, 0, b.z * 0.55)       # low, from beside the boards, like a TV crew
+		want = Vector3(clampf(b.x, Rink.cut() - 19.0, 19.0 - Rink.cut()) - 2.0, 0, b.z * 0.55)       # low, from beside the boards, like a TV crew
 		back = Vector3(-7.5, 3.3, 9.5 - want.z)
 		up = 1.0
 		quick = 1.6
@@ -2116,7 +2273,7 @@ func _camera(dt: float, snap: bool) -> void:
 			want = Vector3(g.x * flip, 0, g.z)
 			if since < goals.net_first:                                # first the net, with the lamp going behind it
 				var way := signf(_goal_x) * flip
-				want = Vector3(way * 27.4, 0.5, 0)
+				want = Vector3(way * (Rink.GOAL_X + 0.4), 0.5, 0)
 				back = Vector3(-way * 9.0, 2.6, 2.6 if _goal_x > 0.0 else -2.6)
 				fov = 42.0
 				snap = snap or not _net_cut and way < 0.0          # at the other end: straight there
@@ -2152,7 +2309,7 @@ func _camera(dt: float, snap: bool) -> void:
 					l = minf(l, off)
 					r = maxf(r, off)
 				mid += (l + r) * 6.0
-			want = Vector3(clampf(mid, -22.5, 22.5), 0, deep_at)
+			want = Vector3(clampf(mid, Rink.cut() - 22.5, 22.5 - Rink.cut()), 0, deep_at)
 			back = Vector3(0, 8.3, 12.6)
 			quick = 6.0
 			up = 0.0
@@ -2176,14 +2333,14 @@ func _camera(dt: float, snap: bool) -> void:
 				px = least
 				fit = true
 			var zoom := clampf(0.92 + (spread - 6.0) * 0.022, 0.92, 1.4 if others else 1.2)
-			var close := clampf((x - 14.0) / 8.0, 0.0, 1.0)            # near their net: closer, so you can see where to shoot
+			var close := clampf((x + Rink.cut() - 14.0) / 8.0, 0.0, 1.0)            # near their net: closer, so you can see where to shoot
 			var deep := _deep_view(x, b.z, dt)
 			zoom -= 0.14 * close * clampf(1.6 - spread / 9.0, 0.0, 1.0) * lerpf(1.0, float(DEEP.zoom), deep)
 			back = Vector3(-15.2, 10.6, 0) * zoom * {"close": 0.85, "normal": 1.0, "far": 1.2}[opt.camera]
 			var lead := clampf(sim.bvel.x * flip * 0.12, -1.5, 2.0)    # look where the ball's going
 			var ax := clampf(lerpf(px, x, 0.6) + 3.0 + lead, px - 9.0, px + 6.5)
-			var home := clampf(inverse_lerp(float(HOME["from"][0]), float(HOME["from"][1]), -x), 0.0, 1.0)
-			want = Vector3(clampf(ax, -20.5 - float(HOME.back) * home, 23.0) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if others else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
+			var home := clampf(inverse_lerp(float(HOME["from"][0]), float(HOME["from"][1]), -x + Rink.cut()), 0.0, 1.0)
+			want = Vector3(clampf(ax, Rink.cut() - 20.5 - float(HOME.back) * home, 23.0 - Rink.cut()) - float(DEEP.back) * deep, 0, clampf(lerpf(p.y, b.z, 0.2 if others else 0.6) * 0.75, p.y - 7.5, p.y + 7.5))
 			if arena.look.has("behind"):                               # something stands behind the ends here: no further back than this, look down more instead
 				back.x = maxf(back.x, lerpf(back.x, -float(arena.look.behind[0 if flip > 0.0 else 1]) - want.x, home))
 			if _play_t < 2.0:
@@ -2220,7 +2377,7 @@ func _deep_view(x: float, z: float, dt: float) -> float:
 	var ours: bool = sim.m != null and (sim.carrier >= 0 and sim.runners[sim.carrier].team == _my_team() or sim.carrier < 0 and sim.last_team == _my_team())
 	var off := Vector2(Rink.GOAL_X - x, z).length()
 	var slot := (1.0 - smoothstep(float(DEEP.slot[0]), float(DEEP.slot[1]), off)) * (1.0 - smoothstep(float(DEEP.wide[0]), float(DEEP.wide[1]), absf(z)))
-	var want := smoothstep(float(DEEP["from"][0]), float(DEEP["from"][1]), x) * (1.0 - slot) if ours else 0.0
+	var want := smoothstep(float(DEEP["from"][0]), float(DEEP["from"][1]), x + Rink.cut()) * (1.0 - slot) if ours else 0.0
 	_deep = move_toward(_deep, want, dt * 1.2)
 	return smoothstep(0.0, 1.0, _deep)
 
@@ -2507,30 +2664,31 @@ func _show_replay(dt: float) -> void:
 	var s := signf(_goal_x)
 	var eye := Vector3.ZERO
 	var to := Vector3(bp.x, clampf(bp.y, 0.3, 1.5), bp.z)
-	var at_net := Vector3(s * 27.3, 0.7, 0)
+	var far := Rink.cut()
+	var at_net := Vector3(s * (27.3 - far), 0.7, 0)
 	match _angles[_angle].cam if not _angles.is_empty() else "":
 		"keeper", "low", "behind":                                        # stay with the goalie, not with the ball
 			var g := keepers[_save_keeper].fig.position
 			g = Vector3(g.x, 0.75, g.z)
 			to = g + ((to - g) * 0.22).limit_length(0.7)                  # with a glance toward the ball
 			match _angles[_angle].cam:
-				"keeper": eye = Vector3(s * 21.6, 1.35, _replay_side * 2.2)
-				"low": eye = Vector3(s * 24.4, 0.40, _replay_side * 3.4)
-				"behind": eye = Vector3(s * 29.6, 1.75, _replay_side * 1.5)
-		"side": eye = Vector3(s * 21.0, 2.0, _replay_side * 8.5)
-		"over": eye = Vector3(s * 28.6, 3.4, _replay_side * 1.4)
+				"keeper": eye = Vector3(s * (21.6 - far), 1.35, _replay_side * 2.2)
+				"low": eye = Vector3(s * (24.4 - far), 0.40, _replay_side * 3.4)
+				"behind": eye = Vector3(s * (29.6 - far), 1.75, _replay_side * 1.5)
+		"side": eye = Vector3(s * (21.0 - far), 2.0, _replay_side * (Rink.HALF_WID - 4.0))
+		"over": eye = Vector3(s * (28.6 - far), 3.4, _replay_side * 1.4)
 		"chase": eye = Vector3(bp.x - s * 6.5, 4.4, bp.z + _replay_side * 3.0)
 		"stands":
-			eye = Vector3(s * 11.0, 6.4, _replay_side * 11.4)
+			eye = Vector3(s * (11.0 - far), 6.4, _replay_side * (Rink.HALF_WID - 1.1))
 			to = to.lerp(at_net, 0.25)
 		"above":
-			eye = Vector3(s * 24.6, 5.0, _replay_side * 0.5)
-			to = Vector3(s * 26.0, 0.0, 0).lerp(to, 0.3)
+			eye = Vector3(s * (24.6 - far), 5.0, _replay_side * 0.5)
+			to = Vector3(s * (26.0 - far), 0.0, 0).lerp(to, 0.3)
 		"inside":                                                         # through the back of the net
-			eye = Vector3(s * 29.1, 1.25, _replay_side * 0.75)
-			to = Vector3(bp.x, clampf(bp.y, 0.5, 1.2), bp.z).lerp(Vector3(s * 26.5, 0.8, 0), clampf((absf(bp.x) - 22.0) / 4.0, 0.0, 1.0) * 0.7)
+			eye = Vector3(s * (29.1 - far), 1.25, _replay_side * 0.75)
+			to = Vector3(bp.x, clampf(bp.y, 0.5, 1.2), bp.z).lerp(Vector3(s * (26.5 - far), 0.8, 0), clampf((absf(bp.x) + far - 22.0) / 4.0, 0.0, 1.0) * 0.7)
 		"post":
-			eye = Vector3(s * 25.6, 0.42, _replay_side * 3.3)
+			eye = Vector3(s * (25.6 - far), 0.42, _replay_side * 3.3)
 			to = at_net.lerp(to, 0.5)
 	if _replay_cam == 3 or _replay_cam == 5:                                                  # a foul: stay with whoever did it, seen from the middle of the ice
 		var p := actors[_foul_at].fig.position
@@ -2570,6 +2728,7 @@ func _show_replay(dt: float) -> void:
 	cam.position = cam.position.lerp(eye, 1.0 - exp(-dt * 4.0))
 	cam.fov = 40.0 if _replay_cam == 10 else clampf(70.0 - cam.position.distance_to(_look) * 2.0, 28.0, 60.0 if _replay_cam != 8 else float(goals.save_replay.wide))
 	cam.look_at(_look, Vector3.UP)
+	focus(0.0 if _replay_cam == 10 else cam.position.distance_to(_look))      # an offside is about who stands where
 
 
 var _seen_side := 1.0
@@ -2688,7 +2847,7 @@ func _show_play(c: Dictionary, n: int, of: int, side: float) -> void:
 		var f := actors[p.idx].fig
 		f.wear(sim.m.teams[p.team], sim.m.teams[p.team].players[c.whos[p.idx]], [f.shirt, f.trim])
 	_mark = c.at
-	_goal_x = signf(c.x) * 27.0
+	_goal_x = signf(c.x) * Rink.GOAL_X
 	_save_keeper = c.keeper
 	_foul_at = maxi(int(c.who), 0)
 	_foul_on = c.on
@@ -2783,7 +2942,9 @@ func watch_kept(nm: String, angle := 0) -> void:
 	r.place = d.get("place", "arena") if rules.places.has(d.get("place", "arena")) else "arena"
 	r.rink = d.get("rink", "cold") if rules.rinks.has(d.get("rink", "cold")) else "cold"
 	_night = "game"
-	_go_to(r.place, r.rink)
+	if not Silly.find(d.get("silly", "")).is_empty():
+		Silly.rules_for(r, d.silly)
+	_go_to(r.place, r.rink, r.get("silly", {}))
 	sim = Match.create(balance, r, d.home, d.away, 1)
 	sim.human_team = []
 	sim.ctrl = []
@@ -2842,8 +3003,11 @@ func save_options() -> void:
 
 
 func _load_options() -> void:
+	_use_options(_read("settings.json"))
+
+
+func _use_options(raw: Variant) -> void:
 	var start: String = opt.quality
-	var raw: Variant = _read("settings.json")
 	if raw is Dictionary:
 		for k: String in opt:
 			if k != "clubs" and raw.has(k) and typeof(raw[k]) in [typeof(opt[k]), TYPE_FLOAT]:
@@ -2855,10 +3019,13 @@ func _load_options() -> void:
 	opt.clubs = built_in
 	opt.shooter = Teams.shooter_id(opt.shooter)
 	if not skills.has(opt.skill): opt.skill = "medium"
-	if not opt.quality in ["high", "medium", "low"]: opt.quality = "high"
+	if not opt.quality in ["high", "medium", "low"] and not (opt.quality == "ultra" and can_ultra()): opt.quality = "high"
 	if opt.auto and not opt.fair:                    # up to 0.19.1 one hitch was enough to turn it down for good: find out again, once
 		opt.quality = start
 	opt.fair = true
+	if phone and opt.auto and not opt.again:         # up to 0.52.0 phones could get stuck at 40 pictures a second and went to Low for good (D321): find out again, once
+		opt.quality = start
+	opt.again = true
 	Controls.use(opt.own_keys, false)
 	Controls.use(opt.own_pad, true)
 	opt.bright = clampi(opt.bright, 60, 150)

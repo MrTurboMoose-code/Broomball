@@ -197,7 +197,7 @@ func _go_home() -> void:
 func _beside() -> void:
 	_soon = -1.0
 	var making := page in ["player", "team", "photo"]
-	_show_teams(page in ["quick", "host", "couch"])
+	_show_teams(page in TWO_TEAMS)
 	show_people()
 	if page == "lobby":
 		show_lobby()
@@ -334,7 +334,7 @@ func _pick(label: String, key: String, opts: Array, changed := Callable()) -> vo
 		_team_picks.append({"key": key, "now": now, "opts": opts, "paint": again})
 
 
-const TWO_TEAMS := ["quick", "host", "couch"]
+const TWO_TEAMS := ["quick", "host", "couch", "silly"]
 var _team_picks: Array[Dictionary] = []
 
 
@@ -549,19 +549,68 @@ func _team_list() -> Array:
 # ---------------------------------------------------------------- pages
 func _home() -> void:
 	_title(main.text.title, 54)
+	var name_up: Label = _col.get_child(0)
+	name_up.mouse_filter = Control.MOUSE_FILTER_STOP
+	name_up.gui_input.connect(_knock)
 	_button(t.quick, open.bind("quick"))
 	_button(t.season, open.bind("season"))
 	_button(t.cup, open.bind("cup"))
 	if not main.phone:
 		_button(t.couch, open.bind("couch"))
 	_button(t.online, open.bind("online"))
-	_button(t.practice, main.start_practice)
+	var beside := HBoxContainer.new()            # the secret one goes next to Practice: one more row and the page wouldn't fit
+	beside.add_theme_constant_override("separation", 10)
+	_col.add_child(beside)
+	_button(t.practice, main.start_practice, beside)
+	if main.opt.silly:
+		_button(main.text.silly.open, open.bind("silly"), beside).custom_minimum_size.x = 200
 	_button(t.create, open.bind("create"))
 	_button(main.text.best.list, open.bind("kept"))
 	_button(t.settings, open.bind("settings"))
 	if not main.phone:                           # there the back button does that
 		_button(t.quit, func() -> void: get_tree().quit())
 	_text(_version(), 14).name = "Version"
+
+
+var _knocks := 0
+
+## Pressing BROOMBALL five times brings the secret button out, or puts it away again.
+func _knock(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
+		return
+	_knocks += 1
+	if _knocks < 5:
+		return
+	_knocks = 0
+	main.opt.silly = not main.opt.silly
+	main.save_options()
+	main.sounds.play("horn" if main.opt.silly else "tap", 0.5)
+	open.bind("home").call_deferred()
+
+
+## Minigames and silly things (data/silly.json).
+func _silly() -> void:
+	var words: Dictionary = main.text.silly
+	_title(words.open)
+	_league_choice(_show_teams.bind(true))
+	_pick(t.your_team, "team", _team_list(), _show_teams.bind(true))
+	_pick(t.foe, "foe", _team_list(), _show_teams.bind(true))
+	_pick(t.skill, "skill", _skills())
+	_pick(t.minutes, "minutes", _lengths())
+	if Silly.find(main.opt.silly_mode).is_empty():
+		main.opt.silly_mode = Silly.modes[0].id
+	var about := Label.new()
+	_pick(words.mode, "silly_mode", Silly.modes.map(func(m: Dictionary) -> Array: return [m.id, words.names.get(m.id, m.id)]), func() -> void:
+		about.text = words.about.get(main.opt.silly_mode, ""))
+	about.text = words.about.get(main.opt.silly_mode, "")
+	about.add_theme_font_size_override("font_size", 17)
+	about.add_theme_color_override("font_color", Style.DIM)
+	_col.add_child(about)
+	var start := _button(t.start, func() -> void:
+		main.fit_teams(true)
+		main.start_silly(main.opt.silly_mode))
+	_button(t.back, open.bind("home"))
+	start.grab_focus.call_deferred()
 
 
 ## The plays you kept.
@@ -1018,7 +1067,7 @@ func _settings() -> void:
 	if main.phone:
 		_pick(t.simple, "easy", [[true, main.text.controls_easy], [false, main.text.controls_all]])
 		_pick(t.saver, "saver", [[true, t.yes], [false, t.no]])
-	_pick(t.quality, "quality", [["high", t.quality_high], ["medium", t.quality_medium], ["low", t.quality_low]], func() -> void:
+	_pick(t.quality, "quality", ([["ultra", t.quality_ultra]] if main.can_ultra() else []) + [["high", t.quality_high], ["medium", t.quality_medium], ["low", t.quality_low]], func() -> void:
 		main.opt.auto = false
 		main.set_quality(main.opt.quality)
 		main.save_options())

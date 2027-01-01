@@ -7,7 +7,7 @@ enum Do { GUARD, PUNCH, DUCK, DODGE }
 const STATE := {"on": "b", "a": "i", "b": "i", "t": "f", "mid": "p", "way": "a", "look": "a", "ko": "i", "ko_t": "f", "won": "i"}
 
 class Boxer:
-	const STATE := {"left": "u", "arm": "u", "do": "i", "do_t": "f", "slow_t": "z", "hurt_t": "z", "open_t": "z", "fist": "i", "again": "b", "n": "i", "by": "i"}
+	const STATE := {"left": "u", "arm": "u", "do": "i", "do_t": "f", "slow_t": "z", "hurt_t": "z", "open_t": "z", "fist": "i", "again": "b", "n": "i", "by": "i", "threw": "b"}
 	var left := 1.0                    # how much fight is left in them
 	var arm := 1.0                     # arms get tired: 1 = fresh
 	var do: int = Do.GUARD
@@ -18,6 +18,7 @@ class Boxer:
 	var fist := 0                      # which hand, they take turns
 	var n := 0                         # which punch this is: they come in a few kinds (only for the picture)
 	var by := 0                        # and which one hit them last
+	var threw := false                 # at least one punch: only then it's a fight for them
 	var again := false                 # pressed punch during the last one: the next one follows right on
 
 var on := false
@@ -37,6 +38,10 @@ func side_of(idx: int) -> int:         # 0, 1, or -1 when they aren't in it
 	return -1 if not on else (0 if idx == a else (1 if idx == b else -1))
 
 
+func threw(idx: int) -> bool:          # also right after it's over
+	return sides[0].threw if idx == a else idx == b and sides[1].threw
+
+
 func ready(r: Dictionary) -> bool:     # they've squared up
 	return on and ko < 0 and t >= float(r.fight.square_up)
 
@@ -52,8 +57,8 @@ func start(w: Sim, p: Runner, q: Runner) -> void:
 	sides = [Boxer.new(), Boxer.new()]
 	mid = (p.pos + q.pos) * 0.5
 	way = (q.pos - p.pos).angle() if q.pos.distance_to(p.pos) > 0.05 else 0.0
-	if absf(mid.x) > 22.0 and absf(mid.y) < 3.5:      # not on top of a goalie
-		mid.x = signf(mid.x) * 22.0
+	if absf(mid.x) > Rink.GOAL_X - 5.0 and absf(mid.y) < 3.5:      # not on top of a goalie
+		mid.x = signf(mid.x) * (Rink.GOAL_X - 5.0)
 	var over := Rink.edge(mid) + float(w.m.r.fight.room)      # somebody is going to need it
 	if over > 0.0:
 		mid -= Rink.edge_normal(mid) * over
@@ -127,6 +132,7 @@ func _act(w: Sim, k: int, two: Array, i: SimInput, f: Dictionary) -> void:
 		s.do = Do.DUCK
 	elif i.wrist or s.again:
 		s.do = Do.PUNCH
+		s.threw = true
 		s.fist = 1 - s.fist
 		s.n = (s.n + 1 + int(w.rnd() * 3.0)) % 100
 	else:

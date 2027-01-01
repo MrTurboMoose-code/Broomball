@@ -187,6 +187,8 @@
   "net_off": "NET OFF ITS PEGS",
   "fighting": "FIGHTING",
   "fight_line": "{n} minutes each",
+  "fight_line_one": "{n} minutes, {team} only",
+  "fight_line_none": "No Penalties",
   "half_time": "HALF TIME",
   "overtime": "OVERTIME",
   "why": {
@@ -328,6 +330,7 @@
     "defence": "Defence",
     "stay": "Control",
     "stay_ball": "Ball Carrier",
+    "quality_ultra": "Ultra",
     "quality_high": "High",
     "quality_medium": "Medium",
     "quality_low": "Low",
@@ -434,6 +437,10 @@
     "skip": "SKIP", "watch": "Watch", "keep": "Save", "kept": "Saved", "none": "No saved highlights", "angle": "Angle {n}", "angles": "All Angles",
     "video": "Save Video", "video_busy": "Saving...", "video_show": "Show Video", "video_bad": "Try Again"},
   "replay": "REPLAY",
+  "_silly": "The secret button and its modes (data/silly.json). about = the line under the mode you picked",
+  "silly": {"open": "Silly Stuff", "mode": "Mode",
+    "names": {"classic": "Classic", "mini": "Mini", "chaos": "Chaos", "moon": "Moon Ball", "beach": "Beach Ball"},
+    "about": {"classic": "Corn brooms. Wet ice. Good luck.", "mini": "3 on 3 on a third of the ice.", "chaos": "Full power, big hits, no rules.", "moon": "Hardly any gravity.", "beach": "Big ball, light as air."}},
   "signs": [
     "GOPHER HOLE DINER",
     "NORTH FORTY SEED",

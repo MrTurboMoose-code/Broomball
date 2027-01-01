@@ -1,6 +1,7 @@
 extends SceneTree
 ## Every shoe, broom and visor close up, on eight teams, to check how they look. Needs a window. Saves shots/gear_*.png
 ## tests/g.sh gear.gd weights = the same person from 58 to 128 kg instead, shots/weights_*.png
+## swap = they put something else on first and then change, goalies = goalies in the same gear
 var n := 0
 var heavy := "weights" in OS.get_cmdline_user_args()
 var figs: Array = []
@@ -13,7 +14,7 @@ var kit := [{"shoes": "gripper", "head": "teardrop", "shaft": "aluminum", "face"
 
 
 func _initialize() -> void:
-	var teams: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/teams.json")).teams
+	var teams: Array = Teams.load_all()
 	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color(0.6, 0.66, 0.74)
 	e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.85, 0.9, 1); e.environment.ambient_light_energy = 0.55; e.environment.tonemap_mode = Environment.TONE_MAPPER_AGX; root.add_child(e)
 	var s := DirectionalLight3D.new(); s.rotation_degrees = Vector3(-50, 50, 0); s.shadow_enabled = true; s.light_energy = 1.4; root.add_child(s)
@@ -22,8 +23,12 @@ func _initialize() -> void:
 		var f := Figure.new(); var t: Dictionary = teams[k]; var who: Dictionary = (t.players[k] as Dictionary).duplicate(true)
 		who.gear = kit[k]
 		if heavy: who = (teams[0].players[2] as Dictionary).duplicate(true); t = teams[5]; who.height = 180; who.weight = 58 + k * 10; who.body = "m"; who.gear = {"face": "none"}
-		f.wear(t, who, [Color(t.shirt as String), Color(t.trim as String)])
-		root.add_child(f); figs.append(f)
+		f.is_goalie = "goalies" in OS.get_cmdline_user_args()
+		if "swap" in OS.get_cmdline_user_args():
+			var first := who.duplicate(true); first.gear = kit[(k + 3) % 8]
+			f.wear(t, first, [Color(t.shirt as String), Color(t.trim as String)]); root.add_child(f); f.wear(t, who, [Color(t.shirt as String), Color(t.trim as String)], true)
+		else: f.wear(t, who, [Color(t.shirt as String), Color(t.trim as String)]); root.add_child(f)
+		figs.append(f)
 	cam = Camera3D.new(); cam.fov = 30; root.add_child(cam); cam.make_current()
 	process_frame.connect(_go)
 

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kx686qxap4g1"
-path="res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.ctex"
+path.bptc="res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.bptc.ctex"
+path.astc="res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/arena_stclaude/light_stands.png"
-dest_files=["res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.ctex"]
+dest_files=["res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.bptc.ctex", "res://.godot/imported/light_stands.png-b8b64f5526498f3e2ddb5f51ee7c9008.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.8
 compress/uastc_level=0

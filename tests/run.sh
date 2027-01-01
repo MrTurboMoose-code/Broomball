@@ -34,7 +34,9 @@ slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/arms.gd -- --
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/broom.gd -- --no-settings seconds=25 seed=1 > "$O/broom" 2>&1 & pids+=($!); names+=("broom")
 slot; timeout 75 "$G" --headless --path . -s tests/defence.gd > "$O/defence" 2>&1 & pids+=($!); names+=("defence")
 slot; LOCALAPPDATA="$(cygpath -w "$O/throwaway")" timeout 75 "$G" --headless --path . -s tests/photo.gd -- --no-settings > "$O/photo" 2>&1 & pids+=($!); names+=("photo")
-for t in hit_others long_names; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
+for t in normal classic mini chaos moon beach; do slot; timeout 100 "$G" --headless --path . -s tests/silly.gd -- $t 90 2 > "$O/silly_$t" 2>&1 & pids+=($!); names+=("silly_$t"); done
+for t in classic mini chaos moon beach; do slot; timeout 120 "$G" --headless --fixed-fps 60 --path . -s tests/silly_play.gd -- --no-settings $t > "$O/silly_play_$t" 2>&1 & pids+=($!); names+=("silly_play_$t"); done
+for t in silly_shots hit_others long_names; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 slot; timeout 75 "$G" --headless --path . -s tests/up.gd -- --no-settings > "$O/up" 2>&1 & pids+=($!); names+=("up")
 slot; timeout 75 "$G" --headless --path . -s tests/falls.gd > "$O/falls" 2>&1 & pids+=($!); names+=("falls")
 for t in hats slam keeper saves season_pics cloth party pause hurt climb; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
@@ -62,11 +64,13 @@ for k in "0" "1 conceded" "2"; do slot; timeout 75 "$G" --headless --fixed-fps 6
 for k in 0 1 2; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/save_show.gd -- --no-settings set=$k > "$O/save_$k" 2>&1 & pids+=($!); names+=("save_$k"); done
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/draw_won.gd -- --no-settings > "$O/draw_won" 2>&1 & pids+=($!); names+=("draw_won")
 slot; timeout 75 "$G" --headless --path . -s tests/weave.gd > "$O/weave" 2>&1 & pids+=($!); names+=("weave")
-for t in "seed=300" "seed=401 against"; do slot; timeout 100 "$G" --headless --path . -s tests/draw_two.gd -- games=2 fouls $t > "$O/draw_two_${t// /_}" 2>&1 & pids+=($!); names+=("draw_two $t"); done
+for t in "games=2 seed=300" "games=1 seed=401 against" "games=1 seed=402 against"; do slot; timeout 100 "$G" --headless --path . -s tests/draw_two.gd -- fouls $t > "$O/draw_two_${t// /_}" 2>&1 & pids+=($!); names+=("draw_two $t"); done
 slot; timeout 75 "$G" --headless --path . -s tests/heads.gd > "$O/heads" 2>&1 & pids+=($!); names+=("heads")
 slot; timeout 75 "$G" --headless --path . -s tests/slide.gd > "$O/slide" 2>&1 & pids+=($!); names+=("slide")
 slot; timeout 75 "$G" --headless --path . -s tests/mates_rules.gd > "$O/mates_rules" 2>&1 & pids+=($!); names+=("mates_rules")
 for k in a b; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/calls.gd -- --no-settings --scenes part=$k > "$O/calls_$k" 2>&1 & pids+=($!); names+=("calls_$k"); done
+slot; timeout 60 "$G" --headless --path . -s tests/phone_auto.gd -- --no-settings --phone > "$O/phone_auto" 2>&1 & pids+=($!); names+=("phone_auto")
+slot; timeout 60 "$G" --headless --fixed-fps 60 --path . -s tests/ultra.gd -- --no-settings > "$O/ultra" 2>&1 & pids+=($!); names+=("ultra")
 for k in 1 2; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/leaks.gd -- shots=300 seed=$k > "$O/leaks_$k" 2>&1 & pids+=($!); names+=("leaks_$k"); done
 slot; timeout 110 "$G" --headless --path . -s tests/smooth.gd -- --no-settings set=0 fps=60 > "$O/smooth" 2>&1 & pids+=($!); names+=("smooth")
 slot; timeout 75 "$G" --headless --path . -s tests/breaks.gd > "$O/breaks" 2>&1 & pids+=($!); names+=("breaks")

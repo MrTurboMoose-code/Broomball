@@ -103,6 +103,7 @@ func _cam(eye: Vector3, to: Vector3, fov: float) -> void:
 	main.cam.fov = fov
 	main.cam.position = main._under_roof(eye)
 	main.cam.look_at(to, Vector3.UP)
+	main.focus(main.cam.position.distance_to(to))
 
 
 # ---------------------------------------------------------------- moving people about
@@ -242,6 +243,7 @@ func _dot(dt: float, k: float) -> void:
 	var e := smoothstep(0.60, 1.0, k)
 	main.cam.global_transform = main.cam.global_transform.interpolate_with(home, e)
 	main.cam.fov = lerpf(main.cam.fov, fov, e)
+	main.focus(main.cam.position.distance_to(spot), 1.0 - e)
 
 
 # ---------------------------------------------------------------- after it

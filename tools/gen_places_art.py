@@ -116,5 +116,5 @@ for p in ("old", "lake", "stclaude", "minnedosa"):
     if not hd.exists(): hd.write_text((IMPORT % ("around.hdr", 2, 2)).replace("assets/look", "assets/arena_" + p))
     for g in ("hall", "stands", "rink", "ice"):
         f = o / ("light_%s.png.import" % g)
-        if not f.exists(): f.write_text((IMPORT % (f.name[:-7], 0, 2)).replace("assets/look", "assets/arena_" + p).replace("generate=true", "generate=false").replace("compress_to=1", "compress_to=0"))
+        if not f.exists(): f.write_text((IMPORT % (f.name[:-7], 2 if g in ("hall", "stands") else 0, 2)).replace("assets/look", "assets/arena_" + p).replace("generate=true", "generate=false").replace("compress_to=1", "compress_to=0").replace(*(("compress/high_quality=false", "compress/high_quality=true") if g in ("hall", "stands") else ("", ""))))
 print("places done")

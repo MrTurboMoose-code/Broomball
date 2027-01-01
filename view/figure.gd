@@ -41,6 +41,7 @@ var touch_gap := 9.0       # how far the broom head is from the ball's surface, 
 var _sk: Skeleton3D
 var _model: Node3D
 var _body := ""
+static var brooms := ""                 # "corn" in Classic: everybody but the goalies has one of those
 var _shaft: MeshInstance3D
 var _head: MeshInstance3D
 var _blocker: MeshInstance3D
@@ -218,7 +219,7 @@ func _dress() -> void:
 		if _model:
 			_model.queue_free()
 		_body = k
-		_model = (load(BODIES[k]) as PackedScene).instantiate()
+		_model = _bare(k).instantiate()
 		_model.transform = Transform3D(C, Vector3.ZERO)
 		add_child(_model)
 		_sk = _model.find_child("Skeleton3D", true, false)
@@ -226,6 +227,8 @@ func _dress() -> void:
 		_bones()
 	var own: Dictionary = person.get("gear", {})
 	var broom := "%s %s" % [own.get("head", "teardrop"), own.get("shaft", "aluminum")]
+	if brooms == "corn" and not is_goalie:
+		broom = "corn wood"
 	if role == "player" and broom != _broom:
 		_broom = broom
 		for old: MeshInstance3D in [_shaft, _head, _blocker]:
@@ -233,7 +236,11 @@ func _dress() -> void:
 				old.queue_free()
 		var gear := (load("res://assets/models/gear.glb") as PackedScene).instantiate()
 		_shaft = _take(gear, "Shaft_" + broom.get_slice(" ", 1))
-		_head = _take(gear, "Head_" + broom.get_slice(" ", 0))
+		if broom.begins_with("corn"):
+			_head = Corn.head()
+			add_child(_head)
+		else:
+			_head = _take(gear, "Head_" + broom.get_slice(" ", 0))
 		if is_goalie:
 			_blocker = _take(gear, "Blocker")
 		gear.free()
@@ -253,6 +260,23 @@ func _dress() -> void:
 		"roll": 0.030 + 0.030 * own_way.call(5), "stoop": 0.05 * own_way.call(6), "drag": own_way.call(7) > 0.1}
 	_fat = _bulk()
 	_paint()
+
+
+static var _bodies := {}
+
+## The body without shoes and face guards on. Every body comes with all kinds, and even hidden ones take graphics memory for each person (D322): _wear puts on what they wear.
+static func _bare(k: String) -> PackedScene:
+	if not _bodies.has(k):
+		var all := (load(BODIES[k]) as PackedScene).instantiate()
+		for mi: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
+			if str(mi.name).begins_with("Shoes_") or str(mi.name) in ["Visor", "VisorRim", "Shield", "ShieldRim", "Cage"]:
+				mi.set_meta("shape", mi.mesh)
+				mi.mesh = null
+		all.scene_file_path = ""
+		_bodies[k] = PackedScene.new()
+		(_bodies[k] as PackedScene).pack(all)
+		all.free()
+	return _bodies[k]
 
 
 ## How much bigger or smaller round than usual for their height, in metres.
@@ -396,11 +420,11 @@ func _paint() -> void:
 	for mi: MeshInstance3D in _sk.find_children("*", "MeshInstance3D", true, false):
 		var nm := str(mi.name)
 		if is_goalie and nm in ["Strap", "ChinStrap"]:              # what holds the plate at the back on
-			mi.visible = nm == "Strap"
+			_wear(mi, nm == "Strap")
 			mi.material_override = shader_mat("tint", {"paint": Color(0.80, 0.77, 0.68), "a": Color(0.93, 0.93, 0.92), "rough": 0.85, "grain": nylon, "bump_scale": 9.0, "crisp": 4.0})
 			continue
 		if role == "coach" and nm in ["Helmet", "Cage", "Strap", "ChinStrap", "Visor", "VisorRim", "Shield", "ShieldRim"] or nm == "Hat" and role != "coach":
-			mi.visible = false
+			_wear(mi, false)
 			continue
 		if nm == "NeckGuard":
 			mi.material_override = shader_mat("tint", {"paint": Color(0.035, 0.036, 0.042), "rough": 0.95, "grain": nylon, "bump_scale": 16.0})
@@ -409,15 +433,15 @@ func _paint() -> void:
 		if nm == "Brows":                                           # a photo brings its own
 			mi.visible = photo.is_empty()
 		if nm == "Strap" or nm == "ChinStrap":                      # the chin cup goes with a cage
-			mi.visible = (nm == "Strap") == (g.face == "cage")
+			_wear(mi, (nm == "Strap") == (g.face == "cage"))
 			mi.material_override = look_of.Strap
 			continue
 		if nm.begins_with("Shoes_"):
-			mi.visible = nm == "Shoes_" + str(g.shoes)
+			_wear(mi, nm == "Shoes_" + str(g.shoes))
 			mi.material_override = look_of.Shoes
 			continue
 		if nm in ["Visor", "VisorRim", "Shield", "ShieldRim", "Cage"]:
-			mi.visible = nm.trim_suffix("Rim").to_lower() == g.face
+			_wear(mi, nm.trim_suffix("Rim").to_lower() == g.face)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if nm != "Cage":
 				mi.material_override = _lens() if nm in ["Visor", "Shield"] else look_of.Strap
@@ -438,8 +462,19 @@ func _paint() -> void:
 		var metal: float = {"wood": 0.0, "aluminum": 0.35, "carbon": 0.1}[g.shaft]
 		_shaft.material_override = shader_mat("tint", {"base": g.shaft_c, "a": g.tape_c, "b": g.band, "rough": 0.5 if g.shaft == "wood" else 0.34, "metal": metal, "coat": 0.6 if g.shaft == "carbon" else 0.0, "bump": 0.0})
 		_head.material_override = shader_mat("tint", {"paint": g.head_c, "rough": 0.5, "grain": rubber, "bump": 0.35, "bump_scale": 9.0})
+	if _shaft and _broom.begins_with("corn"):
+		_shaft.material_override = shader_mat("tint", {"base": Color(0.62, 0.44, 0.24), "a": Color(0.62, 0.44, 0.24), "b": Color(0.50, 0.33, 0.16), "rough": 0.6, "metal": 0.0, "coat": 0.0, "bump": 0.0})
+		_head.material_override = Corn.look()
 	if _blocker:
 		_blocker.material_override = shader_mat("tint", {"paint": Color(0.92, 0.93, 0.95), "a": shirt if shirt.get_luminance() < 0.7 else trim, "crisp": 6.0, "rough": 0.5, "grain": nylon, "bump_scale": 5.0})
+
+
+## On or off. Off also lets go of the shape, see _bare.
+static func _wear(mi: MeshInstance3D, on: bool) -> void:
+	if not mi.has_meta("shape"):
+		mi.set_meta("shape", mi.mesh)
+	mi.visible = on
+	mi.mesh = mi.get_meta("shape") if on else null
 
 
 func _skin_file(usual: Array) -> String:

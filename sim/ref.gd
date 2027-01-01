@@ -3,7 +3,8 @@ extends RefCounted
 ## One of the two referees. They follow the play along the boards and one of them drops the ball. Nothing they do changes the game
 ## and the ball goes past them, but they're really there, so somebody can hit one. That's never a good idea.
 
-const SIDE := 10.7                    # how far out they skate, near the boards
+static var SIDE := 10.7:               # how far out they skate, near the boards
+	get: return Rink.HALF_WID - 1.8
 const FAST := 6.2
 const STATE := {"pos": "p", "vel": "v", "down_t": "z", "fall_a": "a", "still": "b"}
 
@@ -21,13 +22,13 @@ func wants(w: Sim) -> Vector2:
 	if m.phase == Match.Ph.DRAW:
 		if m.dropper == idx:                        # across from the camera, so nobody hides the ball
 			return m.spot + Vector2(0, -0.74 * m.cam)
-		return Vector2(clampf(m.spot.x - signf(m.spot.x + 0.01) * 9.0, -24.0, 24.0), side * SIDE)
+		return Vector2(clampf(m.spot.x - signf(m.spot.x + 0.01) * 9.0, 3.0 - Rink.GOAL_X, Rink.GOAL_X - 3.0), side * SIDE)
 	if m.fight.on:                                  # behind them, one on either side, letting them get it over with
 		return m.fight.mid - Vector2.from_angle(m.fight.look).rotated(0.8 if idx == 0 else -0.8) * 3.0
 	var b := w.ball2()
 	var way := float(m.ref_way)
 	var x := b.x + (3.5 if way == side else -8.0) * way                  # one ahead of the play, one behind
-	var at := Vector2(clampf(x, -26.4, 26.4), side * SIDE)
+	var at := Vector2(clampf(x, 0.6 - Rink.GOAL_X, Rink.GOAL_X - 0.6), side * SIDE)
 	if absf(b.y - at.y) < 3.2 and absf(b.x - at.x) < 3.5:                # play is coming along the boards: get out of the way
 		at.x = b.x - way * 4.5
 	var over := Rink.edge(at) + 1.0

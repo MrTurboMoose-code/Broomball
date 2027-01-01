@@ -86,11 +86,24 @@ func _init() -> void:
 	run(w, int(60 * (w.m.r.break_wait + 1.5))); check("... then a face-off at centre", w.m.spot == Vector2.ZERO)
 	w = flow(Vector2(20, 0)); w.touch(w.runners[0], "kick"); w.bpos = Vector3(26.2, 0.3, 0.7); w.bvel = Vector3(20, 0, 0)
 	saw = run(w, 20); check("a kicked ball is no goal", w.m.score == [0, 0] and saw.has("no_goal_kick"))
+	check("  and the face-off is on the kicker's side of the red line", absf(w.m.spot.x + Match.NEUTRAL_X) < 0.01, str(w.m.spot))
+	for side: int in [0, 1]:                        # the same for somebody in the crease first, for both teams
+		w = flow(Vector2(20, 0)); var cp: Runner = w.runners[side * 5]; var ca := cp.att; w.touch(cp, "broom"); cp.pos = Vector2(26.0 * ca, -0.7); cp.crease_early = true; cp.was_in_crease = true
+		w.bpos = Vector3(26.2 * ca, 0.3, 0.7); w.bvel = Vector3(20 * ca, 0, 0); saw = run(w, 20)
+		check("in the crease first: no goal, and the same face-off, team %d" % side, saw.has("no_goal_crease") and absf(w.m.spot.x + ca * Match.NEUTRAL_X) < 0.01, "%s %s" % [saw.keys(), w.m.spot])
+	# --- far ahead the clock keeps running at whistles (Art. 43 b)
+	for o: Array in [[4, 0, 600.0, false], [5, 0, 600.0, true], [1, 6, 600.0, true], [5, 0, 5.0, false], [5, 0, 11.0, true]]:
+		w = flow(Vector2(3, 0)); w.m.score.assign([o[0], o[1]]); w.m.pens.append({"who": 1, "t": 100.0, "big": false}); w.m.clock = o[2]; w.m._whistle(w, "frozen", Vector2(21, 6.6)); run(w, 60)
+		var ran: float = o[2] - w.m.clock
+		check("%d - %d with %d s left: the clock %s at a whistle" % [o[0], o[1], o[2], "runs" if o[3] else "stops"], (ran > 0.5) == o[3] and w.m.clock >= minf(o[2], 10.0) - 0.01 and w.m.pens[0].t == 100.0, "ran %.1f, penalty %.1f" % [ran, w.m.pens[0].t])
+	w = flow(Vector2(3, 0)); w.m.score.assign([6, 0]); w.m.clock = 12.0; w.m._whistle(w, "frozen", Vector2(21, 6.6)); saw = run(w, 60 * 40)
+	check("  and the half still ends by itself", w.m.half == 2 or w.m.why == "half_time", "%s half %d clock %.1f" % [w.m.why, w.m.half, w.m.clock])
 	# --- high broom and hand pass
 	w = flow(Vector2(0, 0)); w.m.high_broom(w, w.runners[0]); saw = run(w, 200)
 	check("high broom stops play and costs a penalty", w.m.pens.size() == 1 and w.runners[0].out)
 	w = flow(Vector2(8, 0)); w.touch(w.runners[0], "hand"); w.touch(w.runners[1], "broom"); saw = run(w, 2)
 	check("a hand pass outside your own half is whistled", w.dead_t > 0.0 and w.m.why == "hand_pass", w.m.why)
+	check("  and the face-off is on their own side of the red line", absf(w.m.spot.x + w.runners[0].att * Match.NEUTRAL_X) < 0.01, str(w.m.spot))
 	# --- penalties
 	w = flow(Vector2(0, 0))
 	for who: int in [0, 1, 3]:
@@ -151,9 +164,24 @@ func _init() -> void:
 	# --- hit from behind: only square, hard, and not when they've just turned their back
 	for c: Array in [["square and hard in the back is a foul", 0.0, 0.0, 6.5, true], ["from the side a bit isn't", 0.7, 0.7, 6.5, false], ["a bump isn't", 0.0, 0.0, 3.4, false], ["turning your back at the last moment isn't their fault", 0.0, 1.6, 6.5, false]]:
 		w = flow(Vector2(0, 0)); hold(w, 5, Vector2(0, 0)); var v := w.runners[5]; var h := w.runners[0]
-		v.face = c[1]; v.back_face = c[2]; h.pos = Vector2(-0.8, 0)
+		v.face = c[1]; v.back_face = c[2]; h.pos = Vector2(-0.8, 0); h.note_backs(w)
 		w.m.judge_hit(w, h, v, Vector2(1, 0), c[3])
 		check(c[0], (w.m.foul_who == 0) == c[4])
+	w = flow(Vector2(0, 0)); hold(w, 5, Vector2(0, 0)); w.runners[5].face = PI; w.runners[5].back_face = PI; w.runners[0].pos = Vector2(-2.5, 0); w.runners[0].note_backs(w)
+	w.runners[0].pos = Vector2(-0.8, 0); w.runners[5].face = 0.0; w.runners[5].back_face = 0.0; w.m.judge_hit(w, w.runners[0], w.runners[5], Vector2(1, 0), 6.5)
+	check("turning round after you pressed isn't your fault either, however long it took", w.m.foul_who == -1, w.m.foul_kind)
+	check("a hit from behind is five minutes, tripping two", w.m.minutes("from_behind") == 5 and w.m.minutes("boarding") == 5 and w.m.minutes("tripping") == 2)
+	# --- offside on a pass from behind your own blue line: all the way back (Art. 62 D)
+	for o: Array in [[-15.0, Match.SPOT_X], [-4.0, Match.NEUTRAL_X]]:
+		w = flow(Vector2(o[0], 0)); w.runners[1].pos = Vector2(9, 0.3); w.touch(w.runners[0], "broom"); w.bpos = Vector3(o[0], 0.073, 0); w.bvel = Vector3(18, 0, 0); saw = run(w, 200, [], "offside")
+		check("offside on a pass from %.0f m: face-off at %.0f" % [o[0], -o[1]], saw.has("offside") and absf(w.m.spot.x + o[1]) < 0.01, "%s %s" % [saw.keys(), w.m.spot])
+	# --- kicked in off one of theirs (Art. 52 B 4)
+	for o: Array in [["kick", "body", false], ["hand", "goalie", false], ["broom", "body", true], ["kick", "broom", true]]:
+		w = flow(Vector2(20, 0)); w.touch(w.runners[0], o[0])
+		if o[1] == "goalie": w.goalie_touch(w.goalies[1])
+		else: w.touch(w.runners[6], o[1])
+		w.bpos = Vector3(26.2, 0.3, 0.7); w.bvel = Vector3(20, 0, 0); saw = run(w, 20)
+		check("%s, then in off their %s: %s" % [o[0], o[1], "goal" if o[2] else "no goal"], saw.has("goal") == o[2] and saw.has("no_goal_kick") != o[2], str(saw.keys()))
 	# --- away from the ball: only when it does something to them (playtest, R48)
 	for c: Array in [["a hit away from the ball is interference", 5.0, true], ["making them stumble too", 3.4, true], ["a light bump isn't", 3.0, false], ["hardly touching them isn't", 0.5, false]]:
 		w = flow(Vector2(12, 0)); var v2 := w.runners[5]; var h2 := w.runners[0]
@@ -174,7 +202,7 @@ func _init() -> void:
 	check("hitting a pass first time is a one-timer", saw.get("one_timer", -1) == 2)
 	# --- out of play: who put it out decides (playtest; Art. 61, 69)
 	for why: String in ["out", "roof"]:
-		for o: Array in [["your own flip in their end: outside the blue line", 0, 22.0, 0, 7.35], ["the other team's, in their own end: stays there", 1, 22.0, 0, 21.0], ["the other team's in your end: outside the blue line", 1, -22.0, 0, -7.35], ["your own in your end: stays there", 0, -22.0, 0, -21.0], ["between the blue lines: the nearest dot", 0, 6.0, 0, 7.35], ["off the post: as if off the goalie", 0, 24.0, 1, 21.0]]:
+		for o: Array in [["your own flip in their end: on your side of the red line", 0, 22.0, 0, -7.35], ["the other team's, in their own end: stays there", 1, 22.0, 0, 21.0], ["the other team's in your end: on their side of the red line", 1, -22.0, 0, 7.35], ["your own in your end: stays there", 0, -22.0, 0, -21.0], ["just past the red line: the same", 0, 6.0, 0, -7.35], ["on your own side of it: the nearest dot", 0, -6.0, 0, -7.35], ["off the post: as if off the goalie", 0, 24.0, 1, 21.0]]:
 			w = flow(Vector2(o[2], 5.0)); w.last_team = o[1]; w.off_frame = o[3]; w.stop(why, 1.2)
 			check("%s, %s" % [why, o[0]], w.m.why == why and w.m.spot.distance_to(Vector2(o[4], w.m.spot.y)) < 0.01 and w.m.spot.y > 0.0, str(w.m.spot))
 	# --- a person's shot past their blue line goes at their net, whichever way they point (playtest, R46)

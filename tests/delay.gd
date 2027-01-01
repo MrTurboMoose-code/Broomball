@@ -61,7 +61,7 @@ func _init() -> void:
 			if g.m.net_off == 0.0: q.vel = Vector2(4, -6)
 		for k in 40: g.step([], nobody()); most = maxf(most, Vector2(g.m.net_x, g.m.net_y).length())
 		check("%s knocks it off: whistle" % ("their own player" if own else "an attacker"), g.m.why == "net_off" and g.m.net_off == 1.0, "%s, after %d steps, slid %.2f m, turned %.2f" % [g.m.why, n, most, g.m.net_turn])
-		check("  the face-off is %s" % ("in that end" if own else "outside it"), (g.m.spot.x > 20.0) == own, str(g.m.spot)); go_on(g); check("  and it's back on its pegs", g.m.net_off == 0.0 and g.m.net_x == 0.0)
+		check("  the face-off is %s" % ("in that end" if own else "on the attackers' side of the red line"), (g.m.spot.x > 20.0 if own else absf(g.m.spot.x + Match.NEUTRAL_X) < 0.01), str(g.m.spot)); go_on(g); check("  and it's back on its pegs", g.m.net_off == 0.0 and g.m.net_x == 0.0)
 	var goals := 0; var false_ones := 0
 	for k in 40:                                          # their own fault, and the ball goes in right after
 		g = fresh(k + 1); clear(g); g.goalies[1].pos = Vector2(24, -8); g.goalies[1].off = Goalie.OFF; g.m.r.net_off_chance = 9.0

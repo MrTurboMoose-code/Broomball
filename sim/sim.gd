@@ -68,11 +68,13 @@ var shots := 0
 var dead_t := 0.0
 var _close: Array[Runner] = []
 var open_air := false                  # on the lake: no glass along the sides, no roof
+var dome := 0.0                        # a glass dome over the ice: how high above the boards' glass in the middle, 0 = none (silly.json)
 var end_bounce := 1.0                  # off whatever is above the boards round the ends: glass = 1, wire and netting less
 var _idle := SimInput.new()
 
 
 func _init(balance: Dictionary, seed_value := 1) -> void:
+	Rink.fit(Rink.FULL)
 	t = balance
 	rng_state = seed_value
 	runners.append(Runner.new())
@@ -416,7 +418,7 @@ func _hit(p: Runner, q: Runner) -> void:
 		if power > n("hit_stumble") and Rink.edge(q.pos + dir * n("boards_near" if power <= down else "boards_throw")) > -Runner.EDGE:
 			q.throw_at_boards(self, dir, power, power > down)
 		else:
-			q.knock(self, power > down, dir * power * 0.4, n("hit_down_time") if power > down else n("stumble_time"), Runner.Fell.BIG if power > down * n("hit_big") else Runner.Fell.HIT)
+			q.knock(self, power > down, dir * power * n("hit_fling"), n("hit_down_time") if power > down else n("stumble_time"), Runner.Fell.BIG if power > down * n("hit_big") else Runner.Fell.HIT)
 		if m and power > down:
 			m.may_hurt(self, q, power, p.idx)
 	p.vel *= 0.35
@@ -517,6 +519,8 @@ func _step_ball(h: float) -> void:
 		var v := ballv2().move_toward(Vector2.ZERO, n("roll_slow") * h)
 		bvel.x = v.x
 		bvel.z = v.y
+		if n("bounce_mad") > 0.0 and carrier < 0 and v.length() > 5.0 and rnd() < n("bounce_mad") * 3.0 * h:      # Chaos: it hops all by itself
+			bvel.y = 3.5 + rnd() * 4.5
 	else:
 		bvel.y -= n("gravity") * h
 	bpos += bvel * h
@@ -527,6 +531,7 @@ func _step_ball(h: float) -> void:
 			bvel.y *= -n("ice_bounce")
 			bvel.x *= n("ice_bounce_slow")
 			bvel.z *= n("ice_bounce_slow")
+			_mad(bvel.y)
 		else:
 			bvel.y = 0.0
 	_ball_roof(r)
@@ -557,6 +562,9 @@ func through_net(a: Vector3, b: Vector3) -> bool:
 ## Off the beams or the lamps: the whistle goes (Art. 69).
 func _ball_roof(r: float) -> void:
 	var top := n("roof_height") - n("roof_slope") * absf(bpos.z) - r
+	if dome > 0.0:
+		_ball_dome(r)
+		return
 	if open_air or bpos.y < top or bvel.y <= 0.0:
 		return
 	bpos.y = top
@@ -567,13 +575,52 @@ func _ball_roof(r: float) -> void:
 		stop("roof", 1.2)
 
 
+## How high the dome is this far in from the boards: straight up at the edge, round over the top.
+func dome_top(inside: float) -> float:
+	var out := 1.0 - clampf(inside / Rink.HALF_WID, 0.0, 1.0)
+	return Rink.GLASS_TOP + dome * sqrt(maxf(1.0 - out * out, 0.0))
+
+
+## Off the glass overhead, and back down. No whistle: that's what it's for.
+func _ball_dome(r: float) -> void:
+	var p := ball2()
+	var inside := maxf(-Rink.edge(p), 0.02)
+	var over := bpos.y + r - dome_top(inside)
+	if over <= 0.0:
+		return
+	var steep := (dome_top(inside + 0.05) - dome_top(maxf(inside - 0.05, 0.0))) / 0.1
+	var side := Rink.edge_normal(p) * minf(steep, 20.0)
+	var nn := Vector3(side.x, 1.0, side.y).normalized()
+	bpos -= nn * over * nn.y
+	var vn := bvel.dot(nn)
+	if vn > 0.0:
+		bvel -= nn * vn * (1.0 + n("board_bounce"))
+		sent_by = -1
+		if vn > 1.0:
+			say("glass", clampf(vn / 18.0, 0.08, 1.0))
+		_mad(vn)
+
+
+## Chaos: nobody knows where it's going next, and it never goes faster than mad_top.
+func _mad(hard: float) -> void:
+	var mad := n("bounce_mad")
+	if mad <= 0.0 or hard < 2.0:
+		return
+	var v := ballv2().rotated(spread() * mad)
+	bvel = Vector3(v.x, bvel.y + rnd() * hard * mad * 0.8, v.y).limit_length(n("mad_top"))
+
+
 ## Nothing but the boards to stop somebody: in front of the benches everywhere, and all along the sides on the lake. As in tools/blender/arena.py.
 func no_glass(p: Vector2) -> bool:
+	if dome > 0.0 or Rink.small():
+		return false
 	return absf(p.x) < 13.6 and p.y > 0.0 or open_air and absf(p.x) < 20.0 and not Rink.at_end(p)
 
 
 ## How high whatever is round the ice goes here.
 func wall_top(p: Vector2) -> float:
+	if dome > 0.0:
+		return 1000.0
 	return Rink.BOARD_H if open_air and not Rink.at_end(p) else Rink.GLASS_TOP
 
 
@@ -612,6 +659,7 @@ func _ball_boards(r: float) -> void:
 				if bpos.y < 0.3 and vn > 6.0:
 					bvel.y += vn * 0.16
 				say("board" if bpos.y < Rink.BOARD_H else ("net" if wire else "glass"), clampf(vn / 18.0, 0.08, 1.0))
+				_mad(vn)
 
 
 ## A net that's off its pegs: the same thing, but where the net is now. For where the ball was, it's where the net was then, or a net sliding over a ball would be a goal.

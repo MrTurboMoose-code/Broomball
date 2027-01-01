@@ -37,6 +37,8 @@
   "_moods": "How they take a penalty on the way to the box: how often mad, chirping at the other team, or smacking the boards with the broom (the rest just go). Smacking the boards costs them smack_minutes more",
   "moods": {"mad": 0.30, "chirp": 0.28, "smack": 0.03},
   "smack_minutes": 2,
+  "_run_from": "This many goals ahead, the clock keeps running at whistles (penalties don't, and the last last_real seconds of a half are always played). mercy = this many ahead and it's over",
+  "run_from": 5,
   "mercy": 8,
   "stop_wait": 1.9,
   "goal_wait": 5.8,

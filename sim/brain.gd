@@ -3,7 +3,8 @@ extends RefCounted
 ## The computer players. Looks at the game, hands back what each one would press. Only the host runs this in online games.
 ## Everything is worked out "as if attacking +x" using each team's direction, so both ends play the same.
 
-const GOAL := Rink.GOAL_X
+static var GOAL := 27.0:
+	get: return Rink.GOAL_X
 
 var skill: Array[Dictionary] = [{}, {}]
 var rng := RandomNumberGenerator.new()
@@ -219,7 +220,7 @@ func _read_ball(w: Sim) -> void:
 		for s in 3:
 			v -= v * v.length() * w.n("ball_drag") * 0.05
 			if b.y > 0.09 or v.y > 0.5:
-				v.y -= 9.8 * 0.05
+				v.y -= w.n("gravity") * 0.05
 			else:
 				v *= 1.0 - 0.035 / maxf(v.length(), 0.7)
 			b += v * 0.05
@@ -494,7 +495,8 @@ func _closest(w: Sim, team: int, at: Vector2) -> int:
 	return who
 
 
-const BLUE := 9.0
+static var BLUE := 9.0:
+	get: return Rink.BLUE
 
 ## The forward whose job is the front of the net: whoever's handiest, but it doesn't keep swapping. Never a person, never the carrier.
 func _net_man(w: Sim, team: int) -> int:
@@ -1267,7 +1269,7 @@ func _clear_out(w: Sim, p: Runner, i: SimInput) -> bool:
 		if w.tick % 3 == 0 and rng.randf() < float(s.clear) * 0.5:      # anywhere but here: out to the boards on the near side
 			i.wrist = true
 			i.has_point = true
-			i.point = Vector3(goal.x + 9.0 * p.att, 0.3, (signf(b.y) if absf(b.y) > 0.3 else signf(p.pos.y + 0.01)) * 12.0)
+			i.point = Vector3(goal.x + 9.0 * p.att, 0.3, (signf(b.y) if absf(b.y) > 0.3 else signf(p.pos.y + 0.01)) * (Rink.HALF_WID - 0.5))
 			i.aim = (Vector2(i.point.x, i.point.z) - p.pos).normalized()
 		return true
 	if p.idx != camp.by:
@@ -1278,7 +1280,7 @@ func _clear_out(w: Sim, p: Runner, i: SimInput) -> bool:
 	i.aim = to.normalized()
 	if q.pos.distance_to(b) > w.n("stick_ball") - 0.2 or w.tick % 4 != 0:      # not before the ball is there: that's a penalty
 		return true
-	if w.contact != "none" and p.hit_cool <= 0.0 and to.length() > 0.8 and p.vel.length() > 2.0 and q.fwd().dot(to.normalized()) < 0.5 and rng.randf() < float(s.hit) * 0.4:
+	if w.contact != "none" and p.hit_cool <= 0.0 and to.length() > 0.8 and p.vel.length() > 2.0 and q.fwd().dot(to.normalized()) < 0.5 and rng.randf() < float(s.hit) * w.n("hit_more") * 0.4:
 		i.wrist = true
 		i.has_point = true
 		i.point = Vector3(q.pos.x, 0.1, q.pos.y)
@@ -1342,7 +1344,7 @@ func _near_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	if w.carrier < 0 and p.idx == _first[p.team] and d > 1.9 and d < 3.4 and w.bpos.y < 0.5 and w.tick % 6 == 0:
 		# a loose ball they'd lose by half a step: dive for it, mostly near a net
 		var lose := _when[p.team] - _when[1 - p.team]
-		var near_net := absf(b.x) > 15.0
+		var near_net := absf(b.x) > GOAL - 12.0
 		if lose > -0.1 and lose < 0.5 and _lane(w, p, p.pos, b + (b - p.pos).normalized() * 1.2) > 0.9 and rng.randf() < float(s.dive) * (0.5 if near_net else 0.12):
 			i.dive = true
 			i.move = (b + w.ballv2() * 0.2 - p.pos).normalized()
@@ -1354,7 +1356,7 @@ func _near_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	if w.carrier < 0:
 		var goal := Vector2(GOAL * p.att, 0)
 		var fast := w.bvel.length() > 5.0 and w.last_team == p.team and w.last_by != p.idx and not w.shot_live
-		if d < (2.0 if fast else 1.4) and w.bpos.y < 0.7 and p.pos.distance_to(goal) < 11.0 and p.pos.x * p.att < 26.0 and (fast or _open(w, p, p.pos) < 1.8):
+		if d < (2.0 if fast else 1.4) and w.bpos.y < 0.7 and p.pos.distance_to(goal) < 11.0 and p.pos.x * p.att < GOAL - 1.0 and (fast or _open(w, p, p.pos) < 1.8):
 			if w.tick % 4 == 0 and rng.randf() < 0.5 * s.shoot:      # rebounds and one-timers
 				_aim_at_net(w, p, i)
 				i.wrist = true
@@ -1380,7 +1382,7 @@ func _near_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		i.point = Vector3(p.pos.x + to.x, 0.1, p.pos.y + to.y)
 	elif w.contact != "none" and p.hit_cool <= 0.0 and to.length() < 2.2 and to.length() > 0.9 and p.vel.length() > 3.0:
 		var behind := c.fwd().dot(to.normalized()) > 0.6
-		if w.tick % 6 == 0 and rng.randf() < float(s.hit) * (float(s.slips.behind) if behind else p.skill("check", 0.15) * 0.3 * all_in):
+		if w.tick % 6 == 0 and rng.randf() < float(s.hit) * w.n("hit_more") * (float(s.slips.behind) if behind else p.skill("check", 0.15) * 0.3 * all_in):
 			i.wrist = true
 			i.has_point = true
 			i.point = Vector3(p.pos.x + to.x, 0.1, p.pos.y + to.y)
@@ -1413,7 +1415,7 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	var s := skill[p.team]
 	var a := p.att
 	var goal := Vector2(GOAL * a, 0)
-	var bx := p.pos.x * a
+	var bx := as_big(p.pos.x * a)
 	var d := p.pos.distance_to(goal)
 	var open := _open(w, p, p.pos + p.vel * 0.3)
 	var human_mate := w.human_team.has(p.team)
@@ -1428,7 +1430,7 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		if way_in > (0.7 if bx > 0.0 else 1.3) and rng.randf() < 0.5:
 			i.has_point = true
 			i.point = Vector3(goal.x, 0.25, rng.randfn() * 0.35 + rng.randfn() * float(s.aim) * 0.5)
-			if open > 2.2 and d > 9.0:
+			if open > 2.2 and d > 9.0 and w.n("full_now") <= 0.0:
 				plan.wind = w.n("full_windup_time") + 0.05
 				plan.point = i.point
 				i.windup = true
@@ -1438,7 +1440,7 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	# --- shoot?
 	if bx > 8.0 and bx < 26.0:
 		var clear := _lane(w, p, w.ball2(), goal)
-		var angle := absf(atan2(p.pos.y, GOAL - bx))
+		var angle := absf(atan2(p.pos.y, 27.0 - bx))
 		var want := pow(clampf(1.12 - d / 14.0, 0.0, 1.0), 1.6) * clampf(1.5 - angle, 0.1, 1.0) * clampf(clear * 0.8, 0.15, 1.0)
 		if human_mate:
 			want *= 0.6
@@ -1458,7 +1460,7 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		if q.team != p.team or q == p or q.out or q.lying():
 			continue
 		var qx := q.pos.x * a
-		if bx < 0.2 and qx > 0.2:                        # that would be offside
+		if bx < 0.2 and qx > 0.2 and w.m.r.get("offside", true):                        # that would be offside
 			continue
 		var far := q.pos.distance_to(p.pos)
 		if far < 3.0 or far > 22.0:
@@ -1469,7 +1471,7 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		var room := _pass_room(w, p, w.ball2(), at)
 		var good := _worth(at, a) + clampf(_open(w, p, at) - 1.5, -1.5, 2.5) * 0.16
 		good -= clampf(0.5 - room, 0.0, 1.5) * 0.9
-		if at.x * a < -20.0 and absf(at.y) < 4.0:         # not across our own net
+		if as_big(at.x * a) < -20.0 and absf(at.y) < 4.0:         # not across our own net
 			good -= 0.6
 		if w.person(q.idx):
 			good += 0.12 if w.m.call_t <= 0.0 else 0.75          # they're calling for it
@@ -1496,9 +1498,9 @@ func _with_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	# --- in trouble in our own end: scoop it out, but not so far that it's icing
 	if press and bx < 4.0 and p.job != 0 or press and bx < -14.0:
 		var way := signf(p.pos.y) if absf(p.pos.y) > (0.3 if bx < -20.0 else 2.0) else (1.0 if rng.randf() > 0.5 else -1.0)
-		if rng.randf() < 0.25 and not _by_our_net(w.ball2(), Vector2(p.pos.x + a * 14.0, way * 9.5), a):
+		if rng.randf() < 0.25 and not _by_our_net(w.ball2(), Vector2(p.pos.x + a * 14.0, way * (Rink.HALF_WID - 3.0)), a):
 			i.has_point = true
-			i.point = Vector3(p.pos.x + a * 14.0, 0.1, way * 9.5)
+			i.point = Vector3(p.pos.x + a * 14.0, 0.1, way * (Rink.HALF_WID - 3.0))
 			i.flip_power = clampf((-bx - 4.0) / 26.0, 0.0, 0.55)
 			if rng.randf() < s.too_high:                # in a panic: up into the roof
 				i.flip_power = 1.25
@@ -1534,12 +1536,17 @@ func _solo(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		i.wrist = true
 
 
+## How far up the ice that is, as if the rink was full size: on a small one the nets are just closer together (the same as it was on a full one).
+func as_big(x: float) -> float:
+	return x + signf(x) * Rink.cut()
+
+
 ## How good a place is to have the ball: closer to their net and nearer the middle.
 func _worth(at: Vector2, a: float) -> float:
-	var x := at.x * a
+	var x := as_big(at.x * a)
 	var v := x / 27.0 * 0.55
 	if x > 10.0 and x < 26.0:
-		v += clampf(1.0 - Vector2(GOAL - x, at.y).length() / 14.0, 0.0, 1.0) * 0.8
+		v += clampf(1.0 - Vector2(27.0 - x, at.y).length() / 14.0, 0.0, 1.0) * 0.8
 	return v
 
 
@@ -1553,12 +1560,12 @@ func _hugs(w: Sim, p: Runner) -> bool:
 
 
 func _carry(w: Sim, p: Runner, plan: Dictionary, a: float, bx: float, open: float) -> void:
-	var goal := Vector2((23.5 if bx < 22.0 else 25.0) * a, 0)
-	if bx > 21.5 and absf(p.pos.y) > 4.0:                # deep in the corner: come back out for an angle
-		goal = Vector2(18.0 * a, signf(p.pos.y) * 2.5)
-	elif _set[p.team] and p.back() and bx < float(ways.zone.pinch) + 2.0:      # defence at the top: along the line to the middle, looking for a shot or a pass
+	var goal := Vector2(((23.5 if bx < 22.0 else 25.0) - Rink.cut()) * a, 0)
+	if bx > 21.5 and absf(p.pos.y) > (4.0 if not Rink.small() else 2.6):                # deep in the corner: come back out for an angle
+		goal = Vector2((18.0 - Rink.cut()) * a, signf(p.pos.y) * 2.5)
+	elif not Rink.small() and _set[p.team] and p.back() and bx < float(ways.zone.pinch) + 2.0:      # defence at the top: along the line to the middle, looking for a shot or a pass
 		goal = Vector2(float(ways.zone.walk) * a, 0)
-	elif not p.back() and bx < float(ways.wall.until) and absf(p.pos.y) > float(ways.wall.from) and _hugs(w, p):      # out wide already: up along the boards
+	elif not Rink.small() and not p.back() and bx < float(ways.wall.until) and absf(p.pos.y) > float(ways.wall.from) and _hugs(w, p):      # out wide already: up along the boards
 		goal = Vector2(minf(p.pos.x * a + 9.0, 23.5) * a, signf(p.pos.y) * float(ways.wall.along))
 	var best := -99.0
 	var pick := Vector2(a, 0)
@@ -1617,7 +1624,7 @@ func _shoot(w: Sim, p: Runner, plan: Dictionary, i: SimInput, d: float, open: fl
 	elif d < 8.0 and d > 4.0 and open > 2.2 and rng.randf() < 0.12:
 		plan.wait = 40
 		i.knee = true
-	elif d > 7.0 and open > (1.7 if p.back() else 2.0):
+	elif d > 7.0 and open > (1.7 if p.back() else 2.0) and w.n("full_now") <= 0.0:
 		plan.wind = w.n("golf_windup_time") + 0.05 if p.golf_style and open > 3.4 else w.n("full_windup_time") + 0.05
 		plan.point = i.point
 		i.windup = true
@@ -1721,8 +1728,8 @@ func _go(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 	# coming up to centre ahead of the ball: ease off in time, nobody stops on a dime
 	var px := p.pos.x * p.att
 	var bx := w.ball2().x * p.att
-	var wait: bool = not p.has_ball and (w.last_team == p.team and bx < 0.3 or w.m.offs[p.team])
-	if p.has_ball and bx < 0.3 and px > -7.0:             # carrying it up with a teammate still over the line: hold it there until they're out
+	var wait: bool = not p.has_ball and w.m.r.get("offside", true) and (w.last_team == p.team and bx < 0.3 or w.m.offs[p.team])
+	if p.has_ball and bx < 0.3 and px > -7.0 and w.m.r.get("offside", true):             # carrying it up with a teammate still over the line: hold it there until they're out
 		for q: Runner in w.runners:
 			wait = wait or q.team == p.team and q != p and not q.out and q.pos.x * p.att > 0.2
 	if wait and px < 0.3:

@@ -18,7 +18,7 @@ func _go() -> void:
 		root.size = shape
 		for k in 3: await process_frame
 		var screen := root.get_visible_rect().size
-		var pages := ["home", "quick", "couch", "season", "cup", "online", "host", "practice", "create", "settings", "controls", "kept", "my_players", "my_teams", "season_people", "season_rules"]
+		var pages := ["home", "quick", "silly", "couch", "season", "cup", "online", "host", "practice", "create", "settings", "controls", "kept", "my_players", "my_teams", "season_people", "season_rules"]
 		for pg: String in pages:
 			if not menu.has_method("_" + pg): continue
 			if pg == "controls" and main.phone: continue

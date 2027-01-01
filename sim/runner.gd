@@ -89,6 +89,7 @@ var on_t := 0.0                        # still climbing over the boards to come 
 var hop_t := 0.0                       # in the air, jumping for a ball
 var hit_t := 0.0                       # lunging in for a hit
 var hit_cool := 0.0
+var backs := 0                         # which opponents had their back to them when they went for a hit, one bit each (only the host needs it)
 var hit_on := 0                        # who a hit is meant for: 0 = another player, 1 and 2 a goalie, 3 and 4 a referee
 var hit_dir := Vector2.RIGHT
 var for_hit := false                   # Shoot is being held to hit somebody, not to wind up
@@ -373,6 +374,9 @@ func _run(w: Sim, i: SimInput, mv: Vector2, scale: float) -> void:
 
 ## Slippery ice only: turn hard at more than a jog and your feet can go out from under you.
 func _may_slip(w: Sim, mv: Vector2, dir: Vector2, speed: float) -> void:
+	if w.n("fall_any") > 0.0 and speed > 2.5 and st == Sim.St.RUN and hop_t <= 0.0 and on_t <= 0.0 and w.dead_t <= 0.0 and w.rnd() < w.n("fall_any") * Sim.DT:
+		_slips(w)
+		return
 	var over := speed - w.n("slip_from")
 	if w.n("slip") <= 0.0 or over <= 0.0 or mv.length() < 0.5 or hop_t > 0.0 or w.dead_t > 0.0:
 		return
@@ -382,6 +386,10 @@ func _may_slip(w: Sim, mv: Vector2, dir: Vector2, speed: float) -> void:
 	var hard := clampf((turn - w.n("slip_turn")) / (150.0 - w.n("slip_turn")), 0.25, 1.0) * clampf(over / (w.n("sprint_speed") - w.n("slip_from")), 0.3, 1.2)
 	if w.rnd() > w.n("slip") * hard * Sim.DT:
 		return
+	_slips(w)
+
+
+func _slips(w: Sim) -> void:
 	w.say("slip", 1.0, self)
 	var down := w.rnd() < w.n("slip_fall")
 	knock(w, down, Vector2.ZERO, w.n("down_time" if down else "stumble_time"), Fell.SLIP)
@@ -508,7 +516,7 @@ func drop_ball(w: Sim) -> void:
 
 func _walls(w: Sim) -> void:
 	if over != 0.0:
-		pos = Vector2(clampf(pos.x, -20.0, 20.0), over * lerpf(Rink.HALF_WID - EDGE, Rink.HALF_WID + w.n("over_out"), smoothstep(0.1, 0.95, over_k(w))))
+		pos = Vector2(clampf(pos.x, 10.0 - Rink.HALF_LEN, Rink.HALF_LEN - 10.0), over * lerpf(Rink.HALF_WID - EDGE, Rink.HALF_WID + w.n("over_out"), smoothstep(0.1, 0.95, over_k(w))))
 		return
 	var e := Rink.edge(pos)
 	if e > -EDGE:
@@ -719,6 +727,7 @@ func _start_hit(w: Sim, i: SimInput, on := 0) -> void:
 		if to.length() < best and absf(dir.angle_to(to)) < 0.8:
 			best = to.length()
 			dir = to.normalized()
+	note_backs(w)
 	hit_dir = dir
 	hit_t = w.n("hit_time")
 	hit_cool = w.n("hit_cool")
@@ -727,6 +736,17 @@ func _start_hit(w: Sim, i: SimInput, on := 0) -> void:
 	windup_t = 0.0
 	swing_kind = ""
 	w.say("hit_go", 1.0, self)
+
+
+func note_backs(w: Sim) -> void:
+	backs = 0
+	if w.m == null:
+		return
+	var square := float(w.m.r.behind_square) - 0.25
+	for q: Runner in w.runners:
+		var to := (q.pos - pos).normalized()
+		if q.team != team and q.fwd().dot(to) > square and Vector2.from_angle(q.back_face).dot(to) > square:
+			backs |= 1 << q.idx
 
 
 func _lunge(w: Sim) -> void:
@@ -1389,6 +1409,8 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			swing_power = i.flip_power
 		elif i.kick and has_ball:
 			kind = "kick"
+		if kind in SHOTS and w.n("full_now") > 0.0:      # Chaos: no winding up, everything is as hard as it gets
+			kind = "golf" if golf_style and side * hand >= 0.0 else "full"
 		if kind != "":
 			swing_kind = kind
 			swing_t = w.n("swing_window") + swing_delay(kind)
@@ -1402,7 +1424,7 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			swing_aim = i.aim
 			if kind in SHOTS:
 				swing_power = 1.0 if has_ball else 0.0      # (a shot has no other use for it) did they have the ball when they pressed?
-			if i.has_point and i.point.x * att > 26.0:
+			if i.has_point and i.point.x * att > Rink.GOAL_X - 1.0:
 				swing_aim = Vector2(att, i.point.z)
 			sent_to = -1
 			if kind == "pass" or kind == "kick":
@@ -1658,6 +1680,8 @@ func _strike(w: Sim, kind: String) -> void:
 		v.y = 0.0
 	elif kind in ["half", "full", "golf"]:
 		v = _mishit(w, v, kind, air, weak)
+	if kind in SHOTS and w.n("shot_low") > 0.0 and w.rnd() < w.n("shot_low"):      # Classic: a corn broom doesn't lift it
+		v.y = minf(v.y, 0.0)
 	if sent_to != KEEPER and (kind != "pass" or sent_to < 0):      # only a pass to somebody standing there goes that way
 		var clear := _wide_of_ours(w, Vector2(v.x, v.z))
 		v = Vector3(clear.x, v.y, clear.y)
@@ -1727,7 +1751,7 @@ func _mishit(w: Sim, v: Vector3, kind: String, air: bool, weak := false) -> Vect
 
 
 func step_crease(w: Sim) -> void:
-	var inside := pos.x * att > 20.0 and Rink.in_crease(pos)
+	var inside := pos.x * att > Rink.GOAL_X - 7.0 and Rink.in_crease(pos)
 	if inside and not was_in_crease:                           # carrying it in or being knocked in is fine
 		var knocked := (st == Sim.St.DOWN or st == Sim.St.STUMBLE) and not dived
 		crease_early = not (Rink.in_crease(w.ball2()) or has_ball or knocked)

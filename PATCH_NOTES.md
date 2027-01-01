@@ -1,5 +1,32 @@
 # Patch notes
 
+## 0.52.2 (2027-01-01)
+- Uses a lot less memory on phones, and it no longer grows with every game.
+- Smoother in the first seconds of a game on phones.
+- Phones with little memory start on Low graphics. If Low is still too slow, Battery Saver turns on once.
+- Phones that had gone down to Low by themselves try Medium again once.
+
+## 0.52.1 (2027-01-01)
+- On phones the game no longer slows down and stays slow.
+
+## 0.52.0 (2027-01-01)
+- After a kicked-in goal, a crease goal, a hand pass or a net you pushed off, the face-off is on your own side of the red line.
+- With a lead of five goals or more, the clock keeps running at whistles.
+- Hits from behind are five minutes now, but only if their back was to you when you pressed Hit. Turning at the last second is their own fault.
+- Hitting the goalie in his crease is five minutes, also when he has the ball.
+- Don't throw a punch in a fight and you don't get a penalty for it.
+- Offside on a pass from deep in your own end: the face-off is back in your end.
+- A ball kicked or batted in off a defender or the goalie doesn't count.
+- On PC there's a new Graphics choice: Ultra. Smoother edges, softer light and sharper shadows, for a good graphics card.
+- Replays and cutscenes have the background out of focus, on High and Ultra.
+- Runs faster on PCs with a fast screen.
+
+## 0.51.0 (2027-01-01)
+- Put the ball out of play past the red line and the face-off is on your own side of it now, no longer outside their blue line.
+
+## 0.50.0 (2027-01-01)
+- There's a secret on the main menu. Somebody will find it.
+
 ## 0.49.0 (2026-12-31)
 - With the ball on your backhand you now swing on your backhand. It used to jump to the other side, also when you cut across and then shot. You don't have to press anything for it. A backhand is a bit weaker and less accurate.
 - Carrying the ball by tapping it from side to side, and turning round with it between your own feet, are now in real games too, also online.

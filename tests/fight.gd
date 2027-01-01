@@ -58,6 +58,8 @@ func moves() -> void:
 	check("nobody can stay down", most > 0.5 and most < 0.8, "%.2f seconds" % most)
 	var b := StreamPeerBuffer.new(); w.step([press("punch")], blank(w)); Pack.put_game(b, w); var v := game(); b.seek(0); Pack.take_game(b, v)
 	check("a friend online sees the same", v.m.fight.on and v.m.fight.a == 0 and v.m.fight.b == 6 and absf(v.m.fight.sides[1].left - w.m.fight.sides[1].left) < 0.01 and v.m.fight.sides[0].do == w.m.fight.sides[0].do, "%d bytes" % b.get_size())
+	for k in 60:
+		var hits := blank(w); hits[6].wrist = k == 0; w.step([press("punch" if k == 40 else "")], hits)
 	w.m.fight.sides[1].left = 0.0; w.m.score = [1, 1] as Array[int]; w.step([press()], blank(w)); var secs := 0.0; var from := w.runners[6].pos
 	check("the last punch: it's still on, and they're going down", w.m.fight.on and w.m.fight.ko >= 0 and w.m.fight.won == 0 and w.runners[6].st == Sim.St.DOWN)
 	b = StreamPeerBuffer.new(); Pack.put_game(b, w); v = game(); b.seek(0); Pack.take_game(b, v)
@@ -67,9 +69,16 @@ func moves() -> void:
 	check("one goes down, five minutes each", not w.m.fight.on and w.runners[6].st == Sim.St.DOWN and w.m.also.size() == 2 and w.m.why == "fighting")
 	for k in 200: w.step([press()], blank(w))
 	check("  both in the box, and it goes on with a face-off", w.runners[0].out and w.runners[6].out and w.m.pens.size() == 2 and w.m.pens[0].big and w.m.phase in [Match.Ph.DRAW, Match.Ph.PLAY], str(w.m.pens))
+	w = bout(); secs = 0.0                            # only ducking: nothing for them (playtest, R51)
+	while w.m.fight.on and secs < 30.0:
+		var ai := blank(w); ai[6].wrist = int(secs * 60.0) % 12 == 0; w.step([press("duck" if int(secs) % 3 == 0 else "")], ai); secs += Sim.DT
+	check("never threw a punch: only the other one pays", w.m.also.size() == 1 and w.m.also[0].who == 6, str(w.m.also))
+	check("  and the screen says so", main.hud.fight_words(w.m) == (main.text.fight_line_one as String).format({"n": 5, "team": w.m.teams[1].short}), main.hud.fight_words(w.m))
+	for k in 260: w.step([press()], blank(w))
+	check("  they play on, the other one sits", not w.runners[0].out and w.runners[6].out, str(w.m.pens))
 	w = bout()
 	for k in 60 * 18: w.step([press()], blank(w))
-	check("nobody punches: the referees step in", not w.m.fight.on and w.m.phase != Match.Ph.STOP)
+	check("nobody punches: the referees step in, and nobody pays", not w.m.fight.on and w.m.phase != Match.Ph.STOP and w.m.pens.is_empty())
 	w = game(7, {"fights": false}); w.runners[0].pos = Vector2(1, 1); w.runners[6].pos = Vector2(2, 1); w.m._anger(w, w.runners[0], 1.0); w.step([press()], blank(w)); check("switched off: none", not w.m.fight.on)
 func began_by() -> void:
 	var w: Sim

@@ -115,7 +115,7 @@ n = 512; x = np.arange(n) / n * 2.0; v = .93 + .07 * np.cos(x / .25 * math.tau) 
 sp = rng.random((512, 512)); q = np.full((512, 512, 3), 30.); q[sp > .985] = (110, 120, 140); q[sp < .008] = (150, 60, 50); save(Image.fromarray(q.astype("uint8")).filter(ImageFilter.GaussianBlur(.8)), "rubber_floor.jpg")
 hd = O / "around.hdr.import"
 if not hd.exists(): hd.write_text((IMPORT % ("around.hdr", 2, 2)).replace("assets/look", "assets/arena").replace("roughness/mode", "roughness/mode"))
-for g in ("hall", "stands", "rink", "ice"):          # the light pictures must stay exact: no squeezing, no smaller copies
+for g in ("hall", "stands", "rink", "ice"):          # the light pictures must stay exact: no smaller copies, and only the two big ones are squeezed, the good way (D322)
     f = O / ("light_%s.png.import" % g)
-    if not f.exists(): f.write_text((IMPORT % (f.name[:-7], 0, 2)).replace("assets/look", "assets/arena").replace("generate=true", "generate=false").replace("compress_to=1", "compress_to=0"))
+    if not f.exists(): f.write_text((IMPORT % (f.name[:-7], 2 if g in ("hall", "stands") else 0, 2)).replace("assets/look", "assets/arena").replace("generate=true", "generate=false").replace("compress_to=1", "compress_to=0").replace(*(("compress/high_quality=false", "compress/high_quality=true") if g in ("hall", "stands") else ("", ""))))
 print("art done")

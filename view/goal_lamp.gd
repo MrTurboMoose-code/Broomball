@@ -11,7 +11,7 @@ var _t := 0.0                            # how long it still goes
 
 
 func _init(s: float) -> void:
-	position = Vector3(s * 30.12, Rink.GLASS_TOP, 0)
+	position = Vector3(s * (Rink.HALF_LEN + 0.12), Rink.GLASS_TOP, 0)
 	var dark := Shapes.mat(Color(0.05, 0.05, 0.06), 0.5)
 	var box := BoxMesh.new()
 	box.size = Vector3(0.26, 0.12, 1.5)

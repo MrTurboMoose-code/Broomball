@@ -1,0 +1,49 @@
+{
+  "_about": "The modes behind the secret button (press the BROOMBALL title on the main menu five times). Only for one person against the computer. Delete a block from modes and it's gone from the menu. Names and the line under them are in text.json, under silly.",
+  "_mode": "place, ice = where it's played and on what. times = numbers from balance.json, multiplied by this. set = numbers from balance.json, replaced by this. rules = the same for rules.json, and: offside, icing (false = never called), skaters (how many a side), dome (a glass dome this many metres above the boards' glass in the middle). look = what's different in the picture: film (0 to 1, how old it looks), broom (corn), ball (how big it's drawn)",
+  "modes": [
+    {
+      "id": "classic", "place": "lake", "ice": "freezing",
+      "times": {"accel": 0.55, "brake": 0.25, "side_grip": 0.30, "slide": 1.9, "slide_from": 0.4,
+        "wrist_speed": 0.62, "half_speed": 0.60, "full_speed": 0.58, "golf_speed": 0.56, "pass_speed_min": 0.72, "pass_speed_max": 0.72, "pass_base": 0.72,
+        "goalie_react": 1.8, "goalie_react_vary": 1.8, "goalie_misread": 1.5, "goalie_accel": 0.14, "goalie_dash": 0.9},
+      "set": {"slip": 1.5, "slip_from": 3.0, "slip_turn": 28, "slip_fall": 0.7, "fall_any": 0.035, "goalie_slip": 0.3, "shot_low": 0.9},
+      "rules": {"break_speed": 999},
+      "look": {"film": 1.0, "broom": "corn"}
+    },
+    {
+      "id": "mini", "place": "arena", "ice": "cold",
+      "_rink": "Metres. A third of the ice: 34.6 by 14.4 instead of 60 by 25. The nets are the usual size and stand a bit further from the boards than they would, so there's room to get behind them. spot_x, spot_z, neutral_x = the face-off dots",
+      "rink": {"half_len": 17.3, "half_wid": 7.2, "corner": 4.9, "goal_x": 14.6, "blue": 4.0, "spot_x": 9.6, "spot_z": 3.9, "neutral_x": 2.6},
+      "times": {"pass_speed_min": 0.8, "pass_speed_max": 0.85, "pass_base": 0.8, "goalie_react": 0.85},
+      "set": {},
+      "rules": {"offside": false, "icing": false, "skaters": 3, "pull_from": 3.0, "delay_pull_from": -5.0, "shot_from": 2.0, "bench_to": 99},
+      "look": {}
+    },
+    {
+      "_hits": "Bumper Bodies is in here since round 50: hit_* and contact. Everybody runs 1.5x faster, so hits are 1.5x harder by themselves",
+      "id": "chaos", "place": "arena", "ice": "cold",
+      "times": {"jog_speed": 1.5, "sprint_speed": 1.5, "accel": 1.6, "brake": 1.6, "side_grip": 1.5, "slip_from": 1.5, "turn_rate_slow": 1.2, "turn_rate_fast": 1.3, "push_speed": 1.4,
+        "wrist_speed": 2.0, "half_speed": 2.0, "full_speed": 2.0, "golf_speed": 2.0, "knee_speed": 2.0, "rim_from": 2.0, "rim_to": 2.0,
+        "hit_down": 0.9, "hit_stumble": 0.9, "hit_boards": 1.3, "goalie_react": 1.7, "goalie_react_vary": 1.7, "goalie_misread": 1.6, "goalie_speed": 1.1, "goalie_dash": 1.1, "ball_drag": 0.6},
+      "set": {"hit_more": 4, "hit_cool": 0.7, "full_now": 1, "windup_half_mult": 1.0, "windup_full_mult": 1.0, "hit_fling": 1.0, "board_bounce": 1.12, "ice_bounce": 0.86, "ice_bounce_slow": 1.0, "body_bounce": 0.75, "bounce_mad": 0.6, "mad_top": 50, "sprint_drain": 0, "shift_drain": 0, "net_off_from": 99},
+      "rules": {"offside": false, "icing": false, "penalties": false, "penalty_shots": false, "injuries": false, "fights": false, "hit_others": false, "contact": "big", "dome": 5.6, "break_speed": 999},
+      "look": {}
+    },
+    {
+      "_who": "This one and the next one are Claude's ideas, not playtest's",
+      "id": "moon", "place": "arena", "ice": "cold",
+      "times": {"gravity": 0.2, "ball_drag": 0.8},
+      "set": {"ice_bounce": 0.85, "ice_bounce_slow": 1.0},
+      "rules": {"offside": false, "icing": false, "dome": 5.6, "break_speed": 999},
+      "look": {}
+    },
+    {
+      "id": "beach", "place": "lake", "ice": "cold",
+      "times": {"ball_drag": 3.2, "gravity": 0.35, "full_speed": 1.2, "half_speed": 1.2, "wrist_speed": 1.2, "goalie_react": 3.0, "goalie_react_vary": 2.0, "goalie_misread": 2.5, "goalie_speed": 0.45, "goalie_dash": 0.45, "goalie_lunge": 0.5},
+      "set": {"ball_radius": 0.19, "ice_bounce": 0.75, "body_bounce": 0.6, "board_bounce": 0.8},
+      "rules": {"offside": false, "icing": false, "dome": 0, "break_speed": 999},
+      "look": {"ball": 2.6}
+    }
+  ]
+}

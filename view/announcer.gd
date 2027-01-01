@@ -285,7 +285,10 @@ func hear(type: String, power: float, who: int) -> void:
 		"no_goal_kick", "no_goal_crease": _up("no_goal")
 		"punch": _up("punch", who)
 		"hurt": _up("hurt", who, _maybe_after(_name(who, "q"), 0.35))
-		"fighting": _up("pen_fighting")
+		"fighting":
+			var paid := int(g.fight.threw(g.fight.a)) + int(g.fight.threw(g.fight.b))
+			if paid > 0:
+				_up("pen_fighting" if paid == 2 else "pen_fighting_one")
 		"goal": _goal(g, who)
 		"half_time": _up("half_time", -1, _after_score())
 		"overtime": if g.phase == Match.Ph.BREAK: _up("overtime")

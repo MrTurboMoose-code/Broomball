@@ -3,7 +3,8 @@ extends Node3D
 ## The door in the boards at one penalty box. Whoever is on their way through calls hold() every frame; it shuts by itself behind them.
 ## The hole and the door itself are made in tools/blender/arena.py.
 
-const HINGE_Z := -12.635
+static var HINGE_Z := -12.635:
+	get: return -Rink.HALF_WID - 0.135
 const WIDE := 1.52                       # how far it opens (radians)
 const QUICK := 3.4                       # how fast, as a share of that a second
 var open := 0.0                          # 0 shut, 1 wide open

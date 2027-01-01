@@ -2,13 +2,13 @@ class_name Rink
 extends RefCounted
 ## Rink shape from the Canadian rulebook (Art. 3-9). x along the ice, y across it.
 
-const HALF_LEN := 30.0
-const HALF_WID := 12.5
-const CORNER := 8.5
+static var HALF_LEN := 30.0                # these six are smaller in Mini (fit)
+static var HALF_WID := 12.5
+static var CORNER := 8.5
 const BOARD_H := 1.1
 const GLASS_TOP := 3.2
-const GOAL_X := 27.0
-const BLUE := 9.0                         # the blue lines
+static var GOAL_X := 27.0
+static var BLUE := 9.0                         # the blue lines
 const GOAL_HALF := 1.05
 const GOAL_H := 1.5
 const GOAL_DEPTH := 1.0
@@ -17,7 +17,31 @@ const POST_R := 0.032
 const CREASE_R := 1.8
 const BOX_GATE := Vector2(2.64, 3.56)      # the door of each penalty box, from and to along the boards. Same as in tools/blender/arena.py
 const BOX_DOOR := 3.10                     # where they walk through it: the open door takes up some room
-const BOX_OUT := 11.75                     # and where they're on the ice again
+static var BOX_OUT := 11.75                     # and where they're on the ice again
+
+
+const FULL := {"half_len": 30.0, "half_wid": 12.5, "corner": 8.5, "goal_x": 27.0, "blue": 9.0}
+static var size: Dictionary = FULL         # the one in use now
+
+
+## How big the rink is from here on: FULL, or a small one from data/silly.json. Every game and every practice starts with this.
+static func fit(to: Dictionary) -> void:
+	size = to
+	HALF_LEN = to.half_len
+	HALF_WID = to.half_wid
+	CORNER = to.corner
+	GOAL_X = to.goal_x
+	BLUE = to.blue
+	BOX_OUT = HALF_WID - 0.75
+
+
+static func small() -> bool:
+	return HALF_LEN < 30.0
+
+
+## How much closer to the middle the goal lines are than on a full rink.
+static func cut() -> float:
+	return 27.0 - GOAL_X
 
 
 ## Just inside the boards at a team's penalty box.

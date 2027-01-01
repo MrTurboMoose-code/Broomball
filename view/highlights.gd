@@ -32,7 +32,7 @@ func note(kind: String, who: int, power: float) -> void:
 				c.team = g.won_by
 		"save":                              # who is whoever shot it
 			c.team = 1 - w.runners[who].team
-			c.x = 27.0 * g.att[w.runners[who].team]
+			c.x = Rink.GOAL_X * g.att[w.runners[who].team]
 			for k in w.goalies.size():
 				if w.goalies[k].team == c.team:
 					c.keeper = k
@@ -189,7 +189,7 @@ func keep(c: Dictionary) -> bool:
 	var date := Time.get_date_string_from_system()
 	f.store_32(MARK)
 	f.store_var({"v": FORMAT, "name": w.name, "line": w.line, "date": date, "goal": c.kind == "goal", "colour": main._shirts_on()[c.team][0]})
-	f.store_var({"clip": c, "home": g.teams[0], "away": g.teams[1], "final": g.score, "place": g.r.place, "rink": g.r.rink})
+	f.store_var({"clip": c, "home": g.teams[0], "away": g.teams[1], "final": g.score, "place": g.r.place, "rink": g.r.rink, "silly": g.r.get("silly", {}).get("id", "")})
 	var ok := f.get_error() == OK
 	f.close()
 	if ok:

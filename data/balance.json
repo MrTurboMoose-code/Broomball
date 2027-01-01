@@ -311,6 +311,8 @@
   "over_climb": 0.95,
   "over_in": 12.0,
   "hit_stumble": 3.2,
+  "_silly": "hit_fling = how far a hit sends somebody. The next seven are only for the silly modes (silly.json): bounce_mad = how crooked the ball comes off things, mad_top = its top speed then (m/s), goalie_slip = how often goalies lose their feet when they move, fall_any = how often anybody does, at more than a walk (times a second), full_now = 1: every shot is a full swing, also a quick tap, shot_low = how many shots stay along the ice (1 = all), 0 = never. hit_more = how many times as eager computer players are to hit somebody",
+  "hit_fling": 0.4, "bounce_mad": 0, "mad_top": 45, "goalie_slip": 0, "fall_any": 0, "full_now": 0, "shot_low": 0, "hit_more": 1,
   "hit_down": 5.3,
   "_hit_big": "This many times harder than it takes to put them down: they leave the ice (only how it looks)",
   "hit_big": 1.3,
