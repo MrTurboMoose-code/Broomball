@@ -108,6 +108,8 @@ var pad := 0
 var mouse_blocked := false       # mouse is over the slider panel
 var easy: Easy                  # simple controls, or null
 var side_pref := 1.0             # +1 = the ball on your forehand, -1 = on your backhand
+var without := 9.0               # how long they haven't had the ball (s)
+var ball_at := 0.0               # how far to the right of them the ball is right now (m), 0 = not theirs
 
 var _prev := {}
 var _hold := {}
@@ -328,6 +330,8 @@ func read(dt: float, mouse_point: Vector3, flip := 1.0, has := true, game := fal
 	_went = _pressed("draw_shot", _on("shoot") or _finger("shoot")) or _went
 	_mouse_shot(i, dt)
 	i.side = side_pref * hand
+	if absf(ball_at) > 0.15 and (_lmb > 0.0 or float(_hold.get("pass", 0.0)) > 0.0 or float(_hold.get("flip", 0.0)) > 0.0):      # the button is down: it stays where it is until it's hit
+		i.side = signf(ball_at)
 	if by_touch():
 		if touch.skip:
 			i.wrist = true

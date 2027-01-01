@@ -1,0 +1,5 @@
+{
+  "_about": "playtest's picks from sound_samples/listen.html (2026-12-30). use.py puts them in assets/sounds; gen_sounds.py leaves these names alone. No to: hand rink 1 to 5. Not here = the generated one stays.",
+  "strike": ["mixed_1", "mixed_2", "mixed_4"], "tap": ["made_2", "made_3"], "bounce": ["made_1"], "board": ["rink_1", "rink_2"], "glass": ["rink_1", "rink_2"], "post": ["rink_2", "rink_3"],
+  "kick": ["made_2"], "hit": ["made_3"], "whiff": ["real_3"], "whistle": ["low_1"], "crowd": ["made_1"], "cheer": ["made_4"], "ooh": ["made_3"], "groan": ["made_1"], "clap": ["made_4", "real_2"], "arena": ["made_1", "made_3"]
+}

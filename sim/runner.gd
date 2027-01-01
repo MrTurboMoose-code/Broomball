@@ -9,9 +9,11 @@ const STATE := {
 	"swing_power": "u", "swing_aim": "f2", "trap_t": "z", "poke_t": "z", "poke_cool": "z", "fed_t": "z", "dived": "b", "dive_hold": "b",
 	"knee_side": "z", "knee_struck": "b", "knee_was": "b", "push_cool": "z", "boost_t": "z", "recover_t": "z", "hop_t": "z",
 	"hit_t": "z", "hit_cool": "z", "hit_dir": "f2", "crease_early": "b", "was_in_crease": "b", "out": "b", "who": "i", "since_ball": "f",
-	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b", "go_t": "z", "go_at": "i", "over": "z"}
+	"winded": "b", "back_face": "a", "fall_a": "a", "on_t": "u", "hit_on": "i", "rest_t": "z", "hurried": "b", "nudge_t": "z", "fell": "i", "dive_try": "b", "dive_past": "b", "for_hit": "b", "go_t": "z", "go_at": "i", "over": "z",
+	"weave_t": "f", "weave_len": "z", "weave_to": "z", "legs_t": "z", "legs_by": "z", "legs_way": "z", "legs_sent": "b", "legs_rest": "z", "moved_t": "u", "ran_t": "u"}
 enum Fell { FALL, TRIP, HIT, BIG, SLIP, BOARDS, PUNCH }      # what put them down: it looks different (data/falls.json)
 const SHOTS: Array[String] = ["wrist", "half", "full", "golf"]
+const SWUNG: Array[String] = ["wrist", "half", "full", "golf", "pass", "flip"]
 const HOP_TIME := 0.55
 const EDGE := 0.32                     # as close as somebody on their feet gets to the boards
 const HALF := 0.34                     # and how much room they need on both sides, lying down
@@ -44,6 +46,16 @@ var side := 0.6
 var has_ball := false
 var since_ball := 9.0
 var tap_t := 0.0
+var weave_t := 0.0                     # since the last tap across. Below 0: not now, and for how much longer
+var weave_len := 0.0                   # and how long until the next one. 0 = not doing it
+var weave_to := 0.0                    # how far to their right the ball is going
+var legs_t := 0.0                      # turning right round with the ball between their own feet: how much longer
+var legs_by := 0.0                     # how far they turn for it (radians, + = right)
+var legs_way := 0.0                    # and which way they end up facing
+var legs_sent := false                 # the ball is on its way through
+var legs_rest := 0.0                   # until they can do it again
+var moved_t := 1.2                     # since they last walked or ran
+var ran_t := 1.2                       # since they last sprinted
 var lost_t := 0.0
 var windup_t := 0.0
 var swing_kind := ""
@@ -246,6 +258,7 @@ func step_body(w: Sim, i: SimInput) -> void:
 				_lunge(w)
 			else:
 				_push_off(w, mv)
+				_legs(w, i, mv)
 				_run(w, i, mv, scale)
 				if i.dive and st == Sim.St.RUN and hop_t <= 0.0:
 					_start_dive(w, mv)
@@ -272,7 +285,55 @@ static func smoothness(w: Sim, speed: float) -> float:
 	return clampf((speed - w.n("slide_from")) / (w.n("sprint_speed") - w.n("slide_from")), 0.0, 1.1)
 
 
+## Walking, or just out of a jog, and turning right round with the ball: it goes between their own feet, and they turn after it (playtest, R47).
+func _legs(w: Sim, i: SimInput, mv: Vector2) -> void:
+	moved_t = 0.0 if vel.length() > w.n("weave_from") else minf(moved_t + Sim.DT, 1.2)      # longer than that is all the same, and it goes online in one byte
+	ran_t = 0.0 if i.sprint and vel.length() > w.n("legs_speed") else minf(ran_t + Sim.DT, 1.2)
+	legs_rest = maxf(legs_rest - Sim.DT, 0.0)
+	if legs_t > 0.0:
+		legs_t = maxf(legs_t - Sim.DT, 0.0) if has_ball else 0.0
+		return
+	if not has_ball or w.m != null and w.n("legs_games") <= 0.0 or st != Sim.St.RUN or legs_rest > 0.0 or i.sprint or i.shield or i.windup or windup_t > 0.0 or swing_kind != "" or hop_t > 0.0 or w.bpos.y > 0.25:
+		return
+	if vel.length() > w.n("legs_speed") or moved_t > w.n("legs_since") or ran_t < w.n("legs_since") or mv.length() < 0.3:
+		return
+	var by := angle_difference(face, mv.angle())
+	var at := w.ball2() - pos
+	if absf(by) < deg_to_rad(w.n("legs_turn")) or at.dot(fwd()) < 0.35 or not in_reach(w):
+		return
+	if absf(by) > 2.9:                                 # right behind them: round the side their broom is on
+		by = absf(by) * hand
+	legs_by = by
+	legs_way = wrapf(face + by, -PI, PI)                  # face goes on counting when they keep turning, and a big number is rounded online
+	legs_t = w.n("legs_time")
+	legs_rest = legs_t + w.n("legs_rest")
+	legs_sent = false
+	weave_len = 0.0
+
+
+## The ball's part of that: a moment for the broom to get over it, and then back between their feet to where they'll be facing.
+func _through_legs(w: Sim) -> void:
+	if legs_t > w.n("legs_time") - w.n("legs_wait"):
+		w.bvel = Vector3(vel.x, minf(w.bvel.y, 0.0), vel.y)
+		return
+	if legs_sent:
+		return
+	legs_sent = true
+	var way := Vector2.from_angle(legs_way)
+	var at := pos
+	var v := vel
+	for _n in int(legs_t / Sim.DT):
+		v = v.move_toward(way * w.n("legs_walk"), w.n("brake") * Sim.DT)
+		at += v * Sim.DT
+	_send(w, at + way * w.n("tap_lead_stand") + way.orthogonal() * side * -w.n("weave_mid"), legs_t)
+	tap_t = legs_t
+
+
 func _run(w: Sim, i: SimInput, mv: Vector2, scale: float) -> void:
+	if legs_t > 0.0 and has_ball:
+		vel = vel.move_toward(Vector2.from_angle(legs_way) * w.n("legs_walk"), w.n("brake") * Sim.DT)
+		face = wrapf(legs_way - legs_by * smoothstep(0.0, 1.0, legs_t / w.n("legs_time")), -PI, PI)
+		return
 	var speed := vel.length()
 	var want := mv * top_speed(w, i)
 	var dv := want - vel
@@ -821,8 +882,8 @@ func step_hands(w: Sim, i: SimInput) -> void:
 	rest_t = maxf(rest_t - Sim.DT, 0.0)
 	nudge_t = maxf(nudge_t - Sim.DT, 0.0)
 	lean = i.move
-	if windup_t > 0.0:
-		side = move_toward(side, hand * 0.75, 5.0 * Sim.DT)        # nobody takes a big swing on their backhand
+	if windup_t > 0.0 or has_ball and swing_kind in SWUNG:
+		side = move_toward(side, (signf(side) if side != 0.0 else hand) * 0.75, 5.0 * Sim.DT)      # the ball stays on the side it was on, also the backhand (playtest, R48)
 	elif i.side != 0.0:
 		side = move_toward(side, i.side * 0.75, 5.0 * Sim.DT)
 	var knee_now := i.knee and not knee_was
@@ -992,7 +1053,10 @@ func _keep(w: Sim, i: SimInput, low: bool) -> void:
 		drop_ball(w)
 		w.say("lost", 1.0, self)
 		return
-	# the ball goes round you, never through your legs
+	if legs_t > 0.0:
+		_through_legs(w)
+		return
+	# the ball goes round you, and only through your legs when you mean it
 	var off := w.ball2() - pos
 	if off.length() < w.n("ball_body_gap") and w.bpos.y < 0.9:
 		var pushed := pos + (off.normalized() if off.length() > 0.01 else fwd()) * w.n("ball_body_gap")
@@ -1001,7 +1065,7 @@ func _keep(w: Sim, i: SimInput, low: bool) -> void:
 			w.bpos = to
 	tap_t -= Sim.DT
 	if windup_t > w.n("windup_settle") or swing_kind in ["half", "full", "golf"]:
-		_roll_along(w)
+		_roll_along(w, i)
 		return
 	# at a jog you touch the ball round with you; at a sprint it's too far ahead
 	var speed := vel.length()
@@ -1015,15 +1079,52 @@ func _keep(w: Sim, i: SimInput, low: bool) -> void:
 	# about to roll out of reach: get a touch on it now
 	if low and in_reach(w, extra) and not in_reach(w, extra, w.n("tap_foresight")):
 		tap_t = 0.0
+	if _weaves(w, i, low):
+		_weave(w, i)
+		return
+	weave_len = 0.0
 	if tap_t <= 0.0 and low and in_reach(w, extra):
 		_tap(w, i)
 	elif low and not (i.sprint and not winded) and _getting_away(w):
 		_gather(w, i)
 
 
+## Walking or running along with it, with nothing else going on: tapping it from side to side.
+func _weaves(w: Sim, i: SimInput, low: bool) -> bool:
+	weave_t = minf(weave_t + Sim.DT, 9.0)
+	var speed := vel.length()
+	return weave_t >= 0.0 and (w.m == null or w.n("weave_games") > 0.0) and low and windup_t <= 0.0 and swing_kind == "" and not i.shield and not i.windup \
+		and speed > w.n("weave_from") and speed < w.n("jog_speed") + 0.3 and not (i.sprint and not winded) and in_reach(w)
+
+
+func _weave(w: Sim, i: SimInput) -> void:
+	var run := clampf((vel.length() - 2.0) / (w.n("jog_speed") - 2.0), 0.0, 1.0)
+	var lead := lerpf(w.n("tap_lead_stand"), w.n("tap_lead_jog"), run)
+	var mid := side * w.n("weave_mid")
+	var going := vel.lerp(i.move.limit_length(1.0) * maxf(vel.length(), 1.0), 0.35)
+	var left := weave_len - weave_t
+	if weave_len > 0.0:                                # still coming to where the broom waits for it?
+		var there := w.ball2() + w.ballv2() * maxf(left, 0.0) - pos - going * maxf(left, 0.0)
+		if Vector2(there.dot(fwd()) - lead, there.dot(right()) - weave_to).length() > w.n("weave_slack"):
+			weave_len = 0.0
+			weave_t = -w.n("weave_rest")
+			tap_t = 0.0
+			_tap(w, i)
+			return
+	tap_t = maxf(left, 0.0)
+	if weave_len > 0.0 and left > 0.0:
+		return
+	var at := (w.ball2() - pos).dot(right())
+	weave_len = lerpf(w.n("weave_time"), w.n("weave_time_run"), run)
+	weave_t = 0.0
+	weave_to = mid - signf(at - mid + 0.001) * lerpf(w.n("weave_wide"), w.n("weave_wide_run"), run)
+	_send(w, pos + going * weave_len + fwd() * lead + right() * weave_to, weave_len)
+
+
 ## The broom is up behind them for a big swing, so nothing touches the ball: it just rolls along to where the swing comes down.
-func _roll_along(w: Sim) -> void:
-	var target := pos + fwd() * w.n("windup_lead") + right() * side * w.n("windup_across")
+func _roll_along(w: Sim, i: SimInput) -> void:
+	var way := _shot_way(w, i)
+	var target := pos + way * w.n("windup_lead") + Vector2(-way.y, way.x) * side * w.n("windup_across")
 	var over := Rink.edge(target) + 0.12
 	if over > 0.0:
 		target -= Rink.edge_normal(target) * over
@@ -1036,7 +1137,7 @@ func _roll_along(w: Sim) -> void:
 func _getting_away(w: Sim) -> bool:
 	var off := w.ball2() - pos
 	var gap := off.length()
-	if gap < w.n("gather_from") or gap > w.n("gather_reach") or (w.ballv2() - vel).dot(off) < -gap * w.n("gather_slow"):
+	if gap < w.n("gather_from") or gap > w.n("gather_reach") or off.dot(fwd()) < -w.n("gather_back") or (w.ballv2() - vel).dot(off) < -gap * w.n("gather_slow"):
 		return false
 	for q: Runner in w.runners:
 		if q.team != team and not q.out and not q.lying() and w.ball2().distance_to(q.pos) < gap - 0.35:
@@ -1055,9 +1156,10 @@ func _gather(w: Sim, i: SimInput) -> void:
 	w.say("tap", 0.5, self)
 
 
-## E on a ball that's up out of reach: jump for it.
+## E on a ball that's up out of reach: jump for it. A person always jumps (playtest, R48), unless there's a ball to knock down or at their feet.
 func _maybe_jump(w: Sim) -> void:
-	if would_jump(w):
+	var there := w.carrier < 0 and (w.bpos.y > 0.3 and w.bpos.y < 2.35 and w.ball2().distance_to(pos) < 1.25 or w.bpos.y < 1.5 and in_reach(w, 0.3))
+	if would_jump(w) or w.person(idx) and hop_t <= 0.0 and not there:
 		hop_t = HOP_TIME
 		trap_t = HOP_TIME
 		w.say("jump", 1.0, self)
@@ -1172,6 +1274,11 @@ func _gain(w: Sim, how: String) -> void:
 	has_ball = true
 	w.carrier = idx
 	tap_t = 0.1
+	weave_len = 0.0
+	weave_t = -w.n("weave_rest")
+	var at := (w.ball2() - pos).dot(right())
+	if absf(at) > w.n("gain_side"):                     # it starts on the side it came in on
+		side = signf(at) * clampf(absf(at) / w.n("tap_across"), 0.2, 0.75)
 	w.touch(self, how)
 	w.shot_live = false
 	w.say("tap", 0.8, self)
@@ -1195,8 +1302,15 @@ func _tap(w: Sim, i: SimInput) -> void:
 		time = 0.13
 		lead = 0.6
 	var going := vel.lerp(i.move.limit_length(1.0) * maxf(speed, 1.0), 0.35)     # lead it into the turn
-	var target := pos + going * time + fwd() * lead + right() * side * across
+	var way := _shot_way(w, i) if windup_t > 0.0 else fwd()
+	var target := pos + going * time + way * lead + Vector2(-way.y, way.x) * side * across
 	target += Vector2(w.spread(), w.spread()) * w.n("tap_noise") * clampf(speed / jog, 0.0, 1.5) * skill("control", -0.15) / gear("control")
+	_send(w, target, time)
+
+
+## A tap that has the ball there in that many seconds.
+func _send(w: Sim, target: Vector2, time: float) -> void:
+	var speed := vel.length()
 	var over := Rink.edge(target) + 0.12               # beside the boards: next to them, not into them, or it rattles to and fro
 	if over > 0.0:
 		target -= Rink.edge_normal(target) * over
@@ -1239,6 +1353,21 @@ func _at_their_net(w: Sim, i: SimInput) -> Vector3:
 	return Vector3(gx, 0.3, clampf(z, -0.88, 0.88))
 
 
+## Where they face once they've turned to where the swing goes. They're still on their way there when the ball has to know.
+func _shot_way(w: Sim, i: SimInput) -> Vector2:
+	var to := aim_target(w, i, "half") if swing_kind == "" else swing_target
+	return (Vector2(to.x, to.z) - pos).normalized()
+
+
+## Which side of them the ball is on, or comes in on, once they face where they're shooting. Not the way they were running: somebody cutting across to
+## their backhand has it a metre out there when they've turned to the net, and it used to roll all the way round to the other side (playtest, R48).
+func _side_now(w: Sim, to: Vector3) -> void:
+	var way := (Vector2(to.x, to.z) - pos).normalized()
+	var at := (w.ball2() - pos).dot(Vector2(-way.y, way.x))
+	if in_reach(w, 0.6) and absf(at) > w.n("swing_side"):
+		side = signf(at) * clampf(absf(at) / w.n("windup_across"), 0.2, 0.75)
+
+
 func step_swing(w: Sim, i: SimInput) -> void:
 	if not can_play(w):
 		windup_t = 0.0
@@ -1248,7 +1377,7 @@ func step_swing(w: Sim, i: SimInput) -> void:
 		var kind := ""
 		if i.release_shot:
 			kind = "full" if windup_t >= w.n("full_windup_time") else "half"
-			if golf_style and windup_t >= w.n("golf_windup_time"):
+			if golf_style and windup_t >= w.n("golf_windup_time") and side * hand >= 0.0:      # nobody swings right round on their backhand
 				kind = "golf"
 		elif i.wrist:
 			kind = "wrist"
@@ -1279,11 +1408,15 @@ func step_swing(w: Sim, i: SimInput) -> void:
 			if kind == "pass" or kind == "kick":
 				swing_point = Vector2(i.point.x, i.point.z) if i.has_point else Vector2.INF
 				_find_mate(w)
+			if windup_t == 0.0 and kind in SWUNG:
+				_side_now(w, swing_target)
 			windup_t = 0.0
 		elif i.windup and recover_t <= 0.0:
 			if windup_t == 0.0:
 				w.say("windup", 1.0, self)
 				tap_t = 0.0
+			if windup_t == 0.0 or not has_ball:
+				_side_now(w, aim_target(w, i, "half"))
 			windup_t += Sim.DT
 		else:
 			windup_t = 0.0
@@ -1509,7 +1642,8 @@ func _strike(w: Sim, kind: String) -> void:
 			w.say("shot_speed", w.last_shot_kmh, self)
 	var weak := kind in ["wrist", "half", "full", "golf", "pass"] and (w.ball2() - pos).dot(right()) * hand < -0.12
 	if weak and round_boards == Vector2.ZERO:         # on the backhand
-		v = Vector3(v.x * w.n("backhand_power"), v.y, v.z * w.n("backhand_power"))
+		var less := w.n("backhand_power" if kind in ["wrist", "pass"] else "backhand_big")
+		v = Vector3(v.x * less, v.y, v.z * less)
 		w.say("backhand", 1.0, self)
 	var off := w.n(kind + "_noise") + w.n("run_noise") * clampf(vel.length() / 7.0, 0.0, 1.0) * (0.4 if kind == "pass" else 1.0)
 	if air:
@@ -1523,7 +1657,7 @@ func _strike(w: Sim, kind: String) -> void:
 	if round_boards != Vector2.ZERO:
 		v.y = 0.0
 	elif kind in ["half", "full", "golf"]:
-		v = _mishit(w, v, kind, air)
+		v = _mishit(w, v, kind, air, weak)
 	if sent_to != KEEPER and (kind != "pass" or sent_to < 0):      # only a pass to somebody standing there goes that way
 		var clear := _wide_of_ours(w, Vector2(v.x, v.z))
 		v = Vector3(clear.x, v.y, clear.y)
@@ -1563,12 +1697,14 @@ func _rim(w: Sim) -> Vector2:
 
 
 ## Big swings don't always come off, and everyone has their own way of missing.
-func _mishit(w: Sim, v: Vector3, kind: String, air: bool) -> Vector3:
+func _mishit(w: Sim, v: Vector3, kind: String, air: bool, weak := false) -> Vector3:
 	var bad := (1.0 - float(shooter.clean)) * w.n("mishit_" + kind)
 	if vel.length() > w.n("jog_speed"):
 		bad += w.n("mishit_running")
 	if air:
 		bad += w.n("mishit_air")
+	if weak:
+		bad += w.n("mishit_backhand")
 	if shooter.clean >= 1.0 or w.rnd() > bad:
 		return v
 	var pick := w.rnd() * (float(shooter.high) + float(shooter.wide) + float(shooter.low))

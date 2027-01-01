@@ -66,6 +66,13 @@ const THUMB_SURE := 0.15
 var _ball_was := Vector3.INF
 var _step_was: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
 var _lifts := false          # scooping
+var _one_knee := 0.0         # a hand pass: that much on one knee, the other foot stays flat (playtest, R47)
+var _knee_bend := 0.0        # and bent over the broom while they are
+var _knee_up := 0.0          # a golf swing: the front knee comes up, and they step into it
+var _scoops := 0.0           # bent right over to get the broom under the ball
+var _sweeps := 0.0           # bent down to a wrist shot or a pass, and staying down as the broom goes after it (playtest, R47)
+var _low_grip := 0.5         # how far down the handle this person takes hold for those
+var _draws := 0.0            # over the dot for a face-off: feet wide, low hand well down the handle
 var _thumb_t := 0.0          # how long the other way has been better
 var _thumb_at := Vector3.UP  # and where it points now, seen from the chest
 var _plant := 0.0            # feet set for a big swing: one ahead, one behind
@@ -237,7 +244,9 @@ func _dress() -> void:
 	scale = Vector3.ONE * _size
 	var b: Dictionary = Teams.gear().broom
 	_long = lerpf(b.short, b.long, smoothstep(float(b.from), float(b.to), float(person.get("height", 178)))) / _size - BELOW
-	_wide = lerpf(b.hands[0], b.hands[1], fposmod(number * 0.37 + called.length() * 0.21, 1.0))
+	var way := fposmod(number * 0.37 + called.length() * 0.21, 1.0)      # everybody has their own way of holding it
+	_wide = lerpf(b.hands[0], b.hands[1], way)
+	_low_grip = lerpf(b.sweep[0], b.sweep[1], way) * _long
 	_easy = fposmod(number * 0.61 + called.length() * 0.17, 1.0)
 	var own_way := func(k: int) -> float: return fposmod(sin(number * 12.9898 + called.length() * 7.13 + k * 78.233) * 43758.5453, 1.0) * 2.0 - 1.0
 	_gait = {"pace": 1.0 + 0.09 * own_way.call(1), "bob": 1.0 + 0.45 * own_way.call(2), "hips": 1.0 + 0.55 * own_way.call(3), "arms": 1.0 + 0.30 * own_way.call(4),
@@ -658,7 +667,7 @@ const SENT := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01", "head", 
 func start_over() -> void:
 	_first = true
 	placed += 1
-	for k: String in ["_flat", "_fall", "_down", "_around", "_charge", "_skid", "_go", "_stretch", "_knees", "_dive", "_cover", "_kick", "_head_go", "_plant", "_press", "_pushed", "_low"]:
+	for k: String in ["_flat", "_fall", "_down", "_around", "_charge", "_skid", "_go", "_stretch", "_knees", "_dive", "_cover", "_kick", "_head_go", "_plant", "_press", "_pushed", "_low", "_draws", "_one_knee", "_knee_bend", "_knee_up", "_scoops", "_sweeps"]:
 		set(k, 0.0)
 	_tumble = {}
 	limp = null
@@ -779,6 +788,16 @@ func pose(raw: Dictionary, dt: float) -> void:
 	var trip_k: float = d.get("trip_k", 0.0)
 	if trips == "round":
 		ready += 0.35
+	_one_knee = 1.0 if d.st == 4 and d.get("party", "") != "knees" else 0.0 if _down <= 0.0 else _one_knee
+	_knee_bend = move_toward(_knee_bend, _one_knee * smoothstep(0.35, 1.0, _down) * (1.0 - _low), dt * 3.5)
+	_scoops = move_toward(_scoops, 1.0 if d.swing == "flip" and d.age < d.delay + 0.10 and up and not is_goalie else 0.0, dt * (12.0 if d.swing == "flip" and d.age < d.delay else 4.0))
+	var knee_to := 0.0
+	if d.golf and d.windup > 0.0 and up and not is_goalie:      # up while the broom goes over, and only the toes on the ice if they wait long
+		knee_to = smoothstep(60.0, 190.0, _around) * lerpf(1.0, 0.3, smoothstep(1.0, 1.5, d.windup))
+	_knee_up = move_toward(_knee_up, knee_to * (1.0 - _go), dt * (4.5 if d.windup > 0.0 else 11.0))
+	_draws = move_toward(_draws, 1.0 if d.has("draw") or d.has("legs") else 0.0, dt * (9.0 if d.has("legs") else 4.0)) if not _first else float(d.has("draw"))
+	_sweeps = move_toward(_sweeps, 1.0 if d.swing in ["wrist", "pass"] and d.age < d.delay + 0.26 and up and not is_goalie else 0.0, dt * (11.0 if d.swing in ["wrist", "pass"] and d.age < d.delay + 0.26 else 3.2))
+	ready = lerpf(ready, 0.85, _draws) + 0.10 * _sweeps * (1.0 - _go) + 0.25 * _scoops * (1.0 - _go)
 	_crouch = lerpf(_crouch, ready, 1.0 - exp(-dt * (8.0 if not d.has("box") else 20.0)))
 	_go = lerpf(_go, smoothstep(0.25, 1.3, speed) * (1.0 - _skid) if up else 0.0, 1.0 - exp(-dt * 12.0))
 	if d.st == 4 and d.rise and d.has("up"):                 # off their knees in their own time
@@ -800,6 +819,8 @@ func pose(raw: Dictionary, dt: float) -> void:
 	_cheer = move_toward(_cheer, float(d.get("cheer", 0.0)), dt * 3.5)
 	var big: bool = d.windup > 0.0 or d.swing in ["half", "full", "golf"]
 	var after_shot := smoothstep(d.delay + 0.10, d.delay + 0.34, d.age) if d.swing in ["full", "golf"] and d.windup <= 0.0 else 0.0      # they stand up out of it and the back foot comes along
+	if big:
+		_other_way = d.get("back", false)
 	_plant = move_toward(_plant, 1.0 - 0.8 * after_shot if big and up else 0.0, dt * (6.0 if big else 3.0))
 	if _first:
 		_last_v = vel
@@ -852,6 +873,8 @@ func pose(raw: Dictionary, dt: float) -> void:
 	var aloft := sin(PI * smoothstep(0.05, LAND, _fall_t)) if _diving and rises <= 0.0 else 0.0
 	var rock := sin(since * 15.0) * exp(-since * 4.5) if _diving and since > 0.0 else 0.0      # it takes a moment to settle
 	_open_up(d, dt)
+	var lead_to := LEAD_MOST * _go * smoothstep(1.12, 1.38, float(d.ball.x)) if d.ball != null and d.has and _way == Hold.CARRY and d.st == 0 and d.windup <= 0.0 and d.swing == "" else 0.0
+	_lead_with = lead_to if _first else move_toward(_lead_with, lead_to, dt * (3.0 if d.has and d.windup <= 0.0 and d.swing == "" else 12.0))
 	_turn = lerpf(_turn, _twist(d), 1.0 - exp(-dt * 40.0))
 	_look_for_walls(p)
 	if not vault.is_empty() or d.has("gate"):
@@ -863,6 +886,8 @@ func pose(raw: Dictionary, dt: float) -> void:
 	if not flung:
 		_lean.x = minf(_lean.x, lerpf(0.02, 0.8, _room))
 	var stoop := _crouch * 0.62 * (1.0 - 0.6 * after_shot) * (1.0 - _down) * (1.0 - _fall) * lerpf(0.15, 1.0, _room)
+	stoop += 0.24 * _sweeps * (1.0 - 0.6 * _go) * lerpf(0.15, 1.0, _room)
+	stoop += 0.34 * _scoops * (1.0 - _go) * lerpf(0.15, 1.0, _room)
 	stoop *= 1.0 - 0.8 * _press                              # flat up against them
 	var flat := smoothstep(0.0, 1.0, _fall)
 	var air := 0.0                                            # how far off the ice
@@ -995,7 +1020,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 	elif rises > 0.0:                                     # curls up to sit, then leans in over the front foot
 		bow += 0.62 * sin(PI * smoothstep(0.15, 1.0, rises)) + (0.45 * sin(PI * clampf(rises * 2.2, 0.0, 1.0)) if on_back else 0.0)
 	bow += _ache * (0.34 + 0.16 * sin(_ache_t * 2.7))          # curls up and lets go again
-	bow += 0.45 * _down + 0.60 * _low + _knees * (0.18 + 0.75 * _cover) * (1.0 - side_on)
+	bow += 0.45 * _down + 0.60 * _low + 0.55 * _knee_bend + _knees * (0.18 + 0.75 * _cover) * (1.0 - side_on)
 	var shoulders := sin(_phase * TAU) * float(_gait.roll) * (1.0 + _slack) * _go * _m * float(d.ball == null)      # they rock from side to side a little
 	var last := "pelvis"
 	for k in 3:
@@ -1071,7 +1096,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 		var s := "l" if k == 0 else "r"
 		var sg := -1.0 if k == 0 else 1.0
 		var hip := hips + hip_turn * (_at0("thigh_" + s) - mid0)
-		var wide := (0.16 + _crouch * 0.12) if not is_goalie else 0.26
+		var wide := (0.16 + _crouch * 0.12 + 0.13 * _draws) if not is_goalie else 0.26
 		var foot := Vector3((0.10 if k == 0 else -0.10) * (0.0 if is_goalie or role != "player" else 1.0) - 0.02, _ankle, sg * (wide if role == "player" else 0.13))
 		var pitch := 0.0                                      # heel up is negative
 		if _go > 0.01:
@@ -1100,8 +1125,14 @@ func pose(raw: Dictionary, dt: float) -> void:
 		if _plant > 0.0 and not is_goalie:                    # side-on for a big swing, and onto the front foot as it comes through
 			var set_by := smoothstep(0.0, 1.0, _plant) * (1.0 - _go)
 			var went := 0.0 if d.windup > 0.0 else 1.0
-			foot += (Vector3(0.12 + 0.18 * went, 0, 0) if k == 0 else Vector3(-0.18 - 0.06 * went, 0.05 * went, 0)) * set_by
-			pitch -= 0.55 * went * set_by * k
+			if (k == 0) != _other_way:
+				foot += Vector3(0.12 + 0.18 * went + (0.20 if k == 1 else 0.0), 0, 0) * set_by
+			else:
+				foot += Vector3(-0.18 - 0.06 * went - (0.20 if k == 0 else 0.0), 0.05 * went, 0) * set_by
+				pitch -= 0.55 * went * set_by
+			if k == 0 and _knee_up > 0.0:
+				foot += Vector3(-0.30, 0.20, 0.03) * smoothstep(0.0, 1.0, _knee_up)      # the foot hangs under them, toes down
+				pitch -= 0.55 * _knee_up
 		if _skid > 0.01:                                      # both feet dug in ahead of them, one further than the other
 			var along := Vector2(ahead, across) / maxf(speed, 0.5)
 			var first := sg * along.y > 0.15 or absf(along.y) <= 0.15 and k == _fall_no % 2
@@ -1137,9 +1168,11 @@ func pose(raw: Dictionary, dt: float) -> void:
 		if air > 0.0 or kicks > 0.0:                          # off the ice, legs going where they like
 			foot += (Vector3(-down_way.x, 0, -down_way.z) * 0.55 + Vector3.UP * (0.55 if (k == 0) == (_fall_no < 3) else 0.30)) * kicks + Vector3.UP * air * (1.0 - flat)
 		if _down > 0.0:
-			var kd := smoothstep(0.5, 1.0, _down) if k == 0 else smoothstep(0.0, 0.5, _down)      # one foot is planted first on the way up
+			var kd := smoothstep(0.5, 1.0, _down) * (1.0 - _one_knee) if k == 0 else smoothstep(0.0, 0.5, _down)      # one foot is planted first on the way up
+			if k == 0:
+				foot = foot.lerp(Vector3(0.17, _ankle, -0.20), smoothstep(0.2, 0.8, _down) * _one_knee)
 			foot = foot.lerp(Vector3(-0.42, 0.10, sg * 0.17), kd)
-			foot.x += 0.24 * sin(PI * _down) * (1.0 - k)
+			foot.x += 0.24 * sin(PI * _down) * (1.0 - k) * (1.0 - _one_knee)
 			pitch = lerpf(pitch, -1.35, kd)
 		var lie := {}
 		var lies := flat                                      # how much this leg is lying down
@@ -1233,7 +1266,7 @@ func pose(raw: Dictionary, dt: float) -> void:
 		var toes := Vector3(1, 0, sg * (0.22 if role != "ref" else 0.3))
 		var pole := (toes + Vector3(0, 0.15, 0)).lerp((lie.knee - hip).normalized() if lies > 0.0 else Vector3.ZERO, lies) if not sit else toes.lerp(Vector3(0.5, 1, 0), _sat)
 		if _down > (0.75 if k == 0 else 0.4):
-			pole = Vector3(1, -0.4, sg * 0.1)
+			pole = Vector3(1, -0.4, sg * 0.1) if k == 1 or _one_knee <= 0.0 else Vector3(1, 0.6, -0.25)
 		if not vault.is_empty():                              # knees up in front, the second one out to the side as it comes across
 			pole = pole.lerp(Vector3(1.0, 0.7, sg * (0.1 if k == 0 else 0.9)), _vault_up(vault.k))
 		if _knees > 0.0:
@@ -1651,10 +1684,13 @@ func _own(raw: Dictionary) -> Dictionary:
 	if _m > 0.0 and is_equal_approx(_size, 1.0):
 		return raw
 	var d := raw.duplicate()
-	for k: String in ["ball", "look", "high"]:
+	for k: String in ["ball", "look", "high", "draw_at", "draw_way"]:
 		if raw.get(k) != null:
 			d[k] = _to_own(raw[k])
 	d.side = float(raw.side) * _m
+	if raw.has("weave"):
+		d.weave_to = float(raw.weave_to) * _m / _size
+		d.weave_mid = float(raw.weave_mid) * _m / _size
 	d.hop = float(raw.hop) / _size
 	if raw.has("vault"):
 		d.vault = (raw.vault as Dictionary).duplicate()
@@ -1756,8 +1792,18 @@ func _twist(d: Dictionary) -> float:
 			a = -clampf((_around - 90.0) / 120.0, 0.0, 1.0) * 1.0
 	elif d.swing in ["half", "full", "golf"]:
 		a = lerpf(-0.95, 0.8, clampf(d.age / (d.delay + 0.1), 0.0, 1.0)) * (clampf(2.2 - d.age * 5.0, 0.0, 1.0) if d.swing == "half" else clampf(3.0 - d.age * 5.0, 0.0, 1.0))
-	return a + _open
+	if d.get("back", false):                         # on the backhand it's the other shoulder that goes back
+		a = -a
+	if float(d.get("draw", -1.0)) >= 0.0:            # a won face-off: the shoulders go after the ball
+		var u := (d.draw_way as Vector3).normalized()
+		a -= u.z * (0.45 if u.z > 0.0 else 0.75) * smoothstep(0.03, 0.18, d.draw) * (1.0 - smoothstep(0.38, 0.6, d.draw))
+	return a + _open + _lead_with
 
+
+const RUN_BEND := 0.16                  # reaching for the ball at a run: no further down than this (R48: "too hunched over")
+const LEAD_MOST := 0.50                 # and the shoulder on the broom's side goes in front (radians)
+var _lead_with := 0.0
+var _pumps := [0.0, 0.0]
 
 ## Round to a ball that's beside them or behind: the shoulders go first, and the broom comes with them.
 const OPEN_FROM := 0.80                 # radians off straight ahead
@@ -1767,7 +1813,7 @@ var _open := 0.0
 
 func _open_up(d: Dictionary, dt: float) -> void:
 	var to := 0.0
-	if d.ball != null and d.st == 0 and d.windup <= 0.0 and not d.swing in ["half", "full", "golf"] and _fall <= 0.0 and not is_goalie:
+	if d.ball != null and not d.has("legs") and d.st == 0 and d.windup <= 0.0 and not d.swing in ["half", "full", "golf"] and _fall <= 0.0 and not is_goalie:
 		var at := Vector2(d.ball.x, d.ball.z)
 		to = -signf(at.y) * clampf((absf(at.angle()) - OPEN_FROM) * 0.9, 0.0, OPEN_MOST) * smoothstep(0.35, 0.7, at.length())
 		if absf(at.angle()) > 2.7 and absf(_open) > 0.2:      # right behind them: not from one side to the other
@@ -1776,8 +1822,8 @@ func _open_up(d: Dictionary, dt: float) -> void:
 
 
 ## Where the broom goes back to and follows through to, in degrees. 0 is straight down, + is forward and up.
-const ARCS := {"wrist": [-28.0, 50.0], "half": [-82.0, 80.0], "full": [-150.0, 168.0], "golf": [215.0, 500.0],
-	"pass": [-35.0, 40.0], "flip": [-14.0, 95.0], "air": [-60.0, 80.0]}
+const ARCS := {"wrist": [-28.0, 74.0], "half": [-82.0, 80.0], "full": [-150.0, 168.0], "golf": [215.0, 500.0],
+	"pass": [-35.0, 64.0], "flip": [-14.0, 82.0], "air": [-60.0, 80.0]}
 
 
 ## How far up over the shoulder the broom is: 0 up to level with the hands, 1 pointing straight up or past it.
@@ -1808,7 +1854,11 @@ func _pick_hold(d: Dictionary, dt: float, mid: Vector3) -> void:
 	if role == "player" and not is_goalie and not busy and not (_walls and Rink.edge(Vector2(position.x, position.z)) > -0.9):      # no room to swing an arm beside the boards
 		var v: float = (d.vel as Vector2).length()
 		var away: float = (d.look as Vector3).length() if d.get("look") != null else 3.0
-		if d.ball != null:
+		if d.has("legs"):
+			want = Hold.BOTH
+		elif d.has("weave"):                           # both hands. Running, the low one lets go while the broom is over on the far side (playtest, R47)
+			want = Hold.REACH if v > float(b.weave_one) and (d.weave_to < d.weave_mid) == (d.weave > 0.4) else Hold.BOTH
+		elif d.ball != null:
 			var far := Vector2(d.ball.x - mid.x, d.ball.z - mid.z).length()
 			var from := lerpf(b.reach_from, b.reach_run, smoothstep(2.5, 5.0, v))      # running, one long arm pushes it along and they stay upright
 			if d.get("alone", false):                # all the time in the world: the hand on the ball's side has the broom, the other arm swings
@@ -1824,7 +1874,7 @@ func _pick_hold(d: Dictionary, dt: float, mid: Vector3) -> void:
 		if _first or _way_t > 0.7:
 			_way_t = 9.0
 	_way_t += dt
-	if want != _way and (busy or _first or _way_t > (1.8 if want == Hold.CARRY and d.ball == null else 0.12 if d.get("meets", false) else 0.6 if Hold.REACH in [want, _way] and d.ball != null else 0.7 if _way == Hold.CARRY and d.ball == null else 0.3)):      # nobody keeps changing their mind
+	if want != _way and (busy or _first or _way_t > (1.8 if want == Hold.CARRY and d.ball == null else 0.12 if d.get("meets", false) or d.has("weave") else 0.6 if Hold.REACH in [want, _way] and d.ball != null else 0.7 if _way == Hold.CARRY and d.ball == null else 0.3)):      # nobody keeps changing their mind
 		_way = want
 		_way_t = 0.0
 
@@ -1844,6 +1894,14 @@ func _hands_to(hands: Vector3, tip: Vector3, mid: Vector3) -> Vector3:
 	return Vector3(hands.x, maxf(hands.y, _hands_up(out.length(), tip.y, mid.y - 0.27)), hands.z)
 
 
+const DRAW_LOW := 0.46                 # a face-off: how far apart the hands are, as a share of the broom
+const DRAW_OVER := 0.045               # seconds for the broom to get over the ball
+const WEAVE_OVER := Vector2(0.12, 0.66)   # stickhandling: from when to when in the time between two taps the broom is on its way over the ball
+const WEAVE_UP := 0.24                    # and how high it goes (m)
+const WEAVE_HANDS := 2.6                  # as fast as the hands go while they do that (m/s)
+var _hands_were := Vector3.ZERO
+var _weave_way := 1.0
+var _other_way := false                # the last big swing was on the backhand: the other foot is in front
 const SLANT_OUT := 0.52                # how far big swings, wrist shots and passes are tipped out (radians)
 
 ## How much of a move to make in one frame: all of a big one, a bit of a tiny one.
@@ -1868,8 +1926,9 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 	var one_low: bool = d.st == 4 and not d.rise or _fall > 0.35 and (d.st == 3 or d.get("dive", false))      # the other hand's busy: this one takes the end
 	var lifts: bool = d.swing == "flip"              # a scoop: the low hand half way down, to lift with
 	_lifts = lifts and not is_goalie
-	var want_apart: float = 0.11 if big else float(Teams.gear().broom.scoop) * _long if lifts else 0.0 if one_low or _way == Hold.REACH else lerpf(ONE_HAND[0], ONE_HAND[1], smoothstep(0.85, 1.15, Vector2(d.ball.x, d.ball.z).length())) if _way == Hold.CARRY and d.ball != null else _wide if is_goalie else lerpf(_wide, 0.25, maxf(minf(_stretch * 1.6, 1.0), 0.8 * _go if d.ball == null else 0.5))
-	_apart = want_apart if _first else move_toward(_apart, want_apart, dt * (2.4 if big else 3.4 if lifts else 1.4))
+	var sweeps: bool = d.swing in ["wrist", "pass"] and not is_goalie      # these too: about half way
+	var want_apart: float = 0.11 if big else _low_grip if sweeps else float(Teams.gear().broom.scoop) * _long if lifts else 0.0 if one_low or _way == Hold.REACH else DRAW_LOW * _long if d.has("draw") else lerpf(ONE_HAND[0], ONE_HAND[1], smoothstep(0.85, 1.15, Vector2(d.ball.x, d.ball.z).length())) if _way == Hold.CARRY and d.ball != null else _wide if is_goalie else lerpf(_wide, 0.25, maxf(minf(_stretch * 1.6, 1.0), 0.8 * _go if d.ball == null else 0.15))
+	_apart = want_apart if _first else move_toward(_apart, want_apart, dt * (2.4 if big else 3.4 if lifts or sweeps else 1.4))
 	_reach_l = _long - END - _apart * 0.5
 	var hands := mid + chest * Vector3(0.32 + fat * 1.8, -0.47 + fat * 0.5, 0.08)      # low, in front of the belt
 	var tip := Vector3(0.72, 0.1, 0.38)
@@ -1886,6 +1945,7 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 	var brace: Variant = null                        # a hand that is off the broom, holding them up
 	var wind: float = d.windup
 	var kind: String = d.swing
+	var bk := -1.0 if d.get("back", false) else 1.0  # a backhand: the same swing on the other side, with the same hands
 	var gets := _rises > 0.0 and not _diving         # getting up after a fall
 	if _fall > (0.15 if gets else 0.35) and (_flat > 0.0 or _diving or gets):                 # stretched out on the ice
 		var laid := _broom_down((_carry("spine_03", "upperarm_l") + _carry("spine_03", "upperarm_r")) * 0.5, _spin("spine_03"))
@@ -1913,7 +1973,7 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		quick = 26.0
 	elif _down > 0.05 and d.st == 4 and (not d.rise or _down > 0.3 or kind == "knee"):                 # on the knees, broom flat on the ice out to the side
 		var s: float = d.side
-		hands = Vector3(0.38, 0.2, lerpf(0.52, 0.74, _pushed) * s)
+		hands = Vector3(0.38, 0.14, lerpf(0.52, 0.74, _pushed) * s)
 		blade = Vector3(1, 0, 0)
 		if d.rise:
 			tip = Vector3(lerpf(0.4, 1.1, clampf(d.age * 9.0, 0.0, 1.0)), 0.09, 1.60 * s)
@@ -1950,8 +2010,10 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		else:
 			deg = lerpf(hit, through, 1.0 - exp(-(d.age - d.delay) * (13.0 if not kind in ["full", "golf"] else 9.0)))
 		var top := 0.5 - 0.5 * cos(deg_to_rad(deg))      # hands beside the head at the top, and up by the front shoulder at the end
-		hands = mid + chest * Vector3(0.36 + fat * 1.8 - (0.10 if d.age <= d.delay else 0.24) * _over(deg), lerpf(-0.47, 0.04, top) + 0.22 * _over(deg), 0.08 - (0.22 * _over(deg) if d.age > d.delay else 0.0))
-		tip = _arc(hands, deg, lerpf(0.1 if out > 0.0 else 0.3, -0.35, clampf((deg - hit + 6.0) / 100.0, 0.0, 1.0)), out)
+		hands = mid + chest * Vector3(0.36 + fat * 1.8 - (0.10 if d.age <= d.delay else 0.24) * _over(deg), lerpf(-0.47, 0.04, top) + 0.22 * _over(deg), (0.08 - (0.22 * _over(deg) if d.age > d.delay else 0.0)) * bk)
+		if sweeps:                                   # both arms go out after it (playtest, R47)
+			hands += chest * Vector3(0.17, 0.20, 0.02 * bk) * smoothstep(hit, hit + 40.0, deg)
+		tip = _arc(hands, deg, lerpf(0.1 if out > 0.0 else 0.3, -0.35, clampf((deg - hit + 6.0) / 100.0, 0.0, 1.0)) * bk, out * bk)
 		if w > 0.0 and d.age < d.delay + 0.03:       # step the hands out so the head lands on the ball
 			var was := [hands, tip]
 			hands = hands.lerp(_hands_to(hands, meet, mid), w)
@@ -1970,8 +2032,8 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 			deg = lerpf(16.0, 215.0, smoothstep(0.0, 1.0, clampf(wind / 0.78, 0.0, 1.0)))
 			_around = deg
 			quick = 60.0
-		hands = mid + chest * Vector3(0.36 + fat * 1.8, lerpf(-0.45, 0.13, 0.5 - 0.5 * cos(deg_to_rad(deg))) + 0.15 * _over(deg), 0.12)      # back over the shoulder, both hands at the end
-		tip = _arc(hands, deg, lerpf(0.3, 0.5, clampf((deg - 60.0) / 100.0, 0.0, 1.0)) if d.golf else 0.2, SLANT_OUT if not d.golf else 0.0)
+		hands = mid + chest * Vector3(0.36 + fat * 1.8, lerpf(-0.45, 0.13, 0.5 - 0.5 * cos(deg_to_rad(deg))) + 0.15 * _over(deg), 0.12 * bk)      # back over the shoulder, both hands at the end
+		tip = _arc(hands, deg, lerpf(0.3, 0.5, clampf((deg - 60.0) / 100.0, 0.0, 1.0)) if d.golf else 0.2 * bk, SLANT_OUT * bk if not d.golf else 0.0)
 	elif d.has("pull"):                              # too early on a face-off: over the dot, and hauled back past the feet with nothing on it
 		var k: float = d.pull
 		var s: float = d.pull_to
@@ -1982,6 +2044,50 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		tip = tip.lerp(Vector3(0.86, 0.1, 0.42), smoothstep(0.72, 1.0, k))
 		hands = _hands_to(hands - Vector3(0.10 * drag * (1.0 - smoothstep(0.72, 1.0, k)), 0, 0), tip, mid)
 		quick = 34.0
+	elif d.has("draw"):                              # over the dot: waiting beside the ball, or taking it away
+		var at := Vector3(d.draw_at.x, 0.1, d.draw_at.z)
+		var wait := at + Vector3(-0.05, 0.0, 0.21)
+		var t: float = d.draw
+		tip = wait
+		if t >= 0.0:                                 # over the ball to the far side of it, and along with it
+			var u := (d.draw_way as Vector3).normalized()
+			var from := at - u * (br + HEAD_T)
+			var over := clampf(t / DRAW_OVER, 0.0, 1.0)
+			var along := smoothstep(-0.4, 1.0, (t - DRAW_OVER) / 0.09) if t > DRAW_OVER else 0.0
+			var end := at + u * 0.62
+			if end.x < 0.40:                         # back: up to their own feet, and no further
+				end = at + u * ((at.x - 0.40) / maxf(-u.x, 0.01))
+			tip = wait.lerp(from, over).lerp(end, along) + Vector3(0, 0.17 * sin(PI * clampf(t / DRAW_OVER, 0.0, 1.0)), 0)
+			tip = tip.lerp(Vector3(0.80, 0.1, 0.40), smoothstep(0.40, 0.62, t))
+			blade = u
+		hands = _hands_to(hands + Vector3(0.05, -0.16, 0.0), tip, mid)
+		quick = 200.0 if t >= 0.0 else 20.0
+	elif d.has("legs"):                              # over the ball, back between their feet with it, and up out of the way to where it comes out again
+		var goes := smoothstep(0.0, 1.0, clampf(d.legs / float(d.legs_go), 0.0, 1.0))
+		var away := Vector3(maxf(bl.x, 0.05), 0.0, bl.z).normalized()
+		var rest := Vector3(0.62, 0.1, 0.46)
+		var gone := smoothstep(0.20, 0.55, d.legs)
+		tip = Vector3(bl.x, 0.1, bl.z) + away * (br + HEAD_T + 0.01) * lerpf(-1.0, 1.0, goes)
+		tip.y += 0.20 * sin(PI * goes)
+		tip = tip.lerp(rest, gone)
+		tip.y += 0.22 * sin(PI * gone)
+		blade = -away if goes > 0.5 else away
+		hands = _hands_to(hands - chest.z * 0.10, Vector3(tip.x, 0.1, tip.z), mid)
+		quick = 60.0
+	elif d.has("weave"):                             # tapping it from side to side: along with the ball for a moment, over it, and waiting for it on the other side
+		var u := signf(d.weave_to - bl.z) if d.weave < 0.8 else _weave_way
+		_weave_way = u
+		var gap := br + HEAD_T
+		var k := smoothstep(WEAVE_OVER.x, WEAVE_OVER.y, d.weave)
+		blade = Vector3(0.0, 0.0, u if d.weave < WEAVE_OVER.y else -u)
+		tip = Vector3(bl.x, 0.1, lerpf(bl.z - u * gap, d.weave_to + u * gap, k))
+		tip.y += WEAVE_UP * pow(sin(PI * clampf((d.weave - 0.03) / (WEAVE_OVER.y - 0.03), 0.0, 1.0)), 0.7)      # up first, then across
+		if _way == Hold.BOTH:                        # the top hand by the other hip, not up under the chin
+			hands -= chest.z * 0.20 + chest.x * 0.05
+		else:
+			hands -= chest.z * 0.12
+		hands = _hands_to(hands, Vector3(tip.x, 0.1, tip.z), mid)
+		quick = 60.0
 	elif d.ball != null:
 		on_ball = true
 		quick = 55.0 if d.has else 45.0 if d.get("meets", false) else 20.0
@@ -2051,6 +2157,12 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		var gap := (bl - _tip).dot(blade)
 		if gap < br + HEAD_T:
 			_tip -= blade * (br + HEAD_T - gap)
+	elif d.has("weave") and not busy and _tip.y < br * 2.0 + 0.05:      # and round it from behind to beside it
+		var off := Vector2(_tip.x - bl.x, _tip.z - bl.z)
+		if off.length() < br + HEAD_T + 0.01 and off.length() > 0.01:
+			off = off.normalized() * (br + HEAD_T + 0.01)
+			_tip.x = bl.x + off.x
+			_tip.z = bl.z + off.y
 	var lap: float = d.get("lap", 0.0)
 	var free := role != "player" or d.has("hands")      # nothing in their hands: refs, the bench, and whoever lifts the cup
 	var none: bool = free or d.get("no_broom", false)
@@ -2062,7 +2174,11 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 	var gap2 := (_tip - hands).length() - _reach_l
 	if gap2 > 0.0 and not free:
 		var out_to := inv * (hands + (_tip - hands).normalized() * gap2 - mid)
-		hands = mid + chest * (_ahead(out_to, arm) if not lying else out_to.limit_length(arm * 0.97))
+		if _way == Hold.CARRY and on_ball and not lying:      # one arm, so what counts is how far it is from that shoulder
+			var from := inv * (_carry("spine_03", "upperarm_r") - mid)
+			hands = mid + chest * (from + (Vector3(maxf(out_to.x, -0.05), clampf(out_to.y, -0.60, 0.42), out_to.z) - from).limit_length(arm * 0.99))
+		else:
+			hands = mid + chest * (_ahead(out_to, arm) if not lying else out_to.limit_length(arm * 0.97))
 		if on_ball or busy:
 			far = (_tip - hands).length() - _reach_l
 	var top := _apart * 0.5                          # top hand and bottom hand, along the handle
@@ -2096,6 +2212,10 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 			break
 		hands += push * 0.7
 		ax = (_tip - hands).normalized()
+	if d.has("weave") and not _first and not busy:   # one hand lets go or comes back: the other one goes along with it, it doesn't jump (R48)
+		hands = mid + chest * (_hands_were + (inv * (hands - mid) - _hands_were).limit_length(dt * WEAVE_HANDS))
+		ax = (_tip - hands).normalized()
+	_hands_were = inv * (hands - mid)
 	var len := clampf((_tip - hands).length(), 0.35, _reach_l)
 	var pinned: bool = on_ball or (busy and d.ball != null and d.age < d.delay + 0.03)
 	var all := body
@@ -2156,7 +2276,7 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		var at := inv * (hands - mid)
 		if calm:                                     # keeping the broom off their own legs must not have them trembling: small moves go gently
 			at = _held + _calmly(0, at - _held)
-		_held = at if _first or lying else _held + (at - _held).limit_length(dt * (HANDS_SWING if (busy or wind > 0.0 or d.get("jab", false)) and not (d.rise and kind == "") else HANDS_FAST))
+		_held = at if _first or lying else _held + (at - _held).limit_length(dt * (HANDS_SWING if (busy or wind > 0.0 or d.get("jab", false) or (float(d.get("draw", -1.0)) >= 0.0 or d.has("legs"))) and not (d.rise and kind == "") else HANDS_FAST))
 		hands = mid + chest * _held
 		ax = (_tip - hands).normalized()
 		len = clampf((_tip - hands).length(), 0.35, _reach_l)
@@ -2171,8 +2291,8 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		len = clampf((tip2 - hands).length(), 0.35, _reach_l)
 		tip2 = hands + ax * len
 	if not free and not is_goalie and not _first:    # the broom head only moves so fast too, and it takes a moment to get going
-		var most := HEAD_JAB if d.get("jab", false) and d.st == 0 else HEAD_GET_UP if d.rise and not busy and d.st != 4 else HEAD_SWING if busy or wind > 0.0 or _fall > 0.0 or d.st == 4 else (HEAD_ON_BALL if on_ball and after else HEAD_FAST)
-		_head_go = most if busy or d.get("jab", false) else minf(_head_go + most * dt * (30.0 if d.get("meets", false) else 14.0), most)
+		var most := HEAD_JAB if d.get("jab", false) and d.st == 0 else HEAD_GET_UP if d.rise and not busy and d.st != 4 else HEAD_SWING if busy or wind > 0.0 or _fall > 0.0 or d.st == 4 or (float(d.get("draw", -1.0)) >= 0.0 or d.has("legs")) else (HEAD_ON_BALL if on_ball and after else HEAD_FAST)
+		_head_go = most if busy or d.get("jab", false) or (float(d.get("draw", -1.0)) >= 0.0 or d.has("legs")) else minf(_head_go + most * dt * (30.0 if d.get("meets", false) else 14.0), most)
 		var to_go := tip2.distance_to(_head_at)
 		if busy and d.ball != null and d.age < d.delay + 0.03 and d.st == 0:      # whatever happens it's at the ball when that is hit
 			_head_go = maxf(_head_go, to_go / maxf(d.delay - d.age, dt))
@@ -2359,6 +2479,10 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 		var aim := (Vector3(-0.30, -0.95, -0.80 + 0.45 * _go) if k == 0 and _on[0] > 0.5 and not is_goalie else Vector3(-0.22 if held else -0.02, -1.0, sg * 0.55)).lerp(Vector3(0.15, -0.45, sg * 1.0), lift)
 		if _slack > 0.0 and role == "player" and not free:       # an arm hanging down: the elbow points back. "Down" is no direction for it there, and it bent to the front with every stride (playtest, R46)
 			aim = aim.lerp(Vector3(-1.4, -0.5, sg * 0.45), smoothstep(-0.22, -0.40, near.y) * smoothstep(0.0, 0.6, _slack))
+		# an arm that swings with the run: the elbow goes back, close by. Pointing it down as well as the hand made it flip out and in with every stride (R48)
+		var pumps := float(loose[k] and _slack <= 0.0 and role == "player" and not free and not is_goalie and _way != Hold.BOTH and d.high == null and not leans and vault.is_empty() and d.st == 0) * _go * (1.0 - _on[k])
+		_pumps[k] = pumps if _first else move_toward(_pumps[k], pumps, dt * 4.0)      # bit by bit, or it jumps when they let go or take hold
+		aim = aim.lerp(Vector3(-1.4, -0.55, sg * 0.35), _pumps[k])
 		# swing the elbow out until the arm goes round the body, not through it
 		var aim0 := aim
 		for n in 7:
@@ -2453,9 +2577,10 @@ func _pose_broom(d: Dictionary, dt: float) -> void:
 			_blocker.visible = not d.get("bare", false) and not free
 			_blocker.transform = Transform3D(Basis(board[1], board[2], board[1].cross(board[2])), board[0])
 	if lifts and d.age < d.delay + 0.02:             # down to it: with a hand that far down the handle it doesn't reach the ice otherwise
-		_stretch = minf(_stretch + dt * 8.0 * maxf(smoothstep(0.0, 0.08, touch_gap), smoothstep(0.0, 0.08, float(Teams.gear().broom.scoop) + 0.03 - low_down) * (1.0 - _go)), maxf(_stretch, lerpf(0.55, 0.36, _go)))
+		_stretch = minf(_stretch + dt * 8.0 * maxf(smoothstep(0.0, 0.08, touch_gap), smoothstep(0.0, 0.08, float(Teams.gear().broom.scoop) + 0.03 - low_down) * (1.0 - _go)), maxf(_stretch, lerpf(0.55, 0.46, _go)))
 	else:
-		_stretch = lerpf(_stretch, clampf(_stretch + far * 2.5, 0.0, 0.8) if far > -0.04 and not lifts else maxf(_stretch - 0.1, 0.0), 1.0 - exp(-dt * 14.0))
+		var most := lerpf(0.8, RUN_BEND, _go) if d.has and d.st == 0 and kind == "" and _way != Hold.BOTH else 0.8      # at a run they stay up, and it rolls on a bit between two taps
+		_stretch = lerpf(_stretch, clampf(_stretch + far * 2.5, 0.0, most) if far > -0.04 and not lifts else maxf(_stretch - 0.1, 0.0), 1.0 - exp(-dt * 14.0))
 	_first = false
 
 

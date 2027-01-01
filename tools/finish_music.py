@@ -5,12 +5,15 @@ from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
 
-PICK = {"stop_1": "c", "stop_2": "c", "stop_3": "a", "stop_4": "a", "stop_5": "b", "stop_6": "b", "stop_7": "a", "break_1": "c", "break_2": "c", "goal_1": "c"}
+PICK = {"stop_1": "c", "stop_2": "c", "stop_3": "a", "stop_4": "a", "stop_5": "b", "stop_6": "b", "stop_7": "a", "break_1": "c", "break_2": "c", "goal_1": "c",
+        "menu_1": "a", "menu_2": "a", "menu_3": "b"}
 LOUD = -17.0        # average level in dB
 OUT = Path(__file__).resolve().parent.parent / "assets" / "music"
 OUT.mkdir(parents=True, exist_ok=True)
 
 for name, take in PICK.items():
+    if not (Path(sys.argv[1]) / f"{name}_{take}.wav").exists():      # only the ones in that folder
+        continue
     raw = tempfile.mktemp(suffix=".wav")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(Path(sys.argv[1]) / f"{name}_{take}.wav"), "-c:a", "pcm_s16le", raw], check=True)
     sr, x = wavfile.read(raw)

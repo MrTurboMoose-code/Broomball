@@ -96,7 +96,7 @@ func put(one: Array, two: Array, a: float) -> void:
 		var at := one.filter(func(x: Array) -> bool: return x[0] == o.id)
 		var then := two.filter(func(x: Array) -> bool: return x[0] == o.id)
 		o.n.visible = not at.is_empty()
-		if o.lid:
+		if o.lid and is_instance_valid(o.fig):          # another figure may have come for that player since
 			o.fig.lid_shows(at.is_empty())
 		if not at.is_empty():
 			o.n.transform = (at[0][1] as Transform3D).interpolate_with(then[0][1], a) if not then.is_empty() else at[0][1]

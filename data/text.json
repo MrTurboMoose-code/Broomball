@@ -11,10 +11,14 @@
   "out": "OUT OF PLAY",
   "roof": "OFF THE ROOF",
   "high_broom": "HIGH BROOM",
+  "controls_now": "Controls:  ",
+  "controls_easy": "Simple",
+  "controls_all": "Advanced",
   "style": "Power Shot:  ",
   "style_drive": "Drive",
   "style_golf": "Golf Swing",
   "shooter": "Shot Tendency:  ",
+  "goalie_now": "Goalie:  ",
   "hint_pad": "Start: Pause     Back: New Ball     D-pad Up: High Ball     Tab: Gameplay Sliders",
   "hint_keys": "Esc: Pause     R: New Ball     T: High Ball     G: Power Shot     H: Shot Tendency     Tab: Gameplay Sliders",
   "score": "Goals {goals}    Shots on Goal {shots}",
@@ -100,8 +104,7 @@
     ["AUTOMATIC", 0, [
       ["High balls", "Jump / Knock Down"],
       ["Defending", "Poke Check, Switch Player"],
-      ["With the ball", "Forehand, Backhand, Shield"],
-      ["All buttons", "Turn Off Simple Controls"]]],
+      ["With the ball", "Forehand, Backhand, Shield"]]],
     ["BENCH", 0, [
       ["Pull Goalie", "Late Game, Trailing"]]],
     ["FACE-OFF", 1, [
@@ -297,7 +300,7 @@
     "controls": "Controls",
     "press": "Press...",
     "reset": "Reset to Default",
-    "simple": "Simple Controls",
+    "simple": "Controls",
     "saver": "Battery Saver",
     "quit": "Quit",
     "back": "Back",

@@ -61,7 +61,9 @@ var fake_pads: Array[int] = []          # for the tests
 var phone := false                      # an Android phone: on-screen controls, bigger rows, lighter graphics
 var flip := 1.0                         # which way the camera looks
 ## Everything the menus remember. Saved in settings.json.
-var opt := {"golf_swing": false, "shooter": "steady", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false, "own_keys": {}, "own_pad": {}}
+var opt := {"golf_swing": false, "shooter": "steady", "goalie": "", "team": 0, "foe": 1, "clubs": 8, "skill": "medium", "minutes": 5, "league": "men", "contact": "big", "defence": "mixed", "place": "mix", "ice": "mix", "ball": "orange", "quality": "high", "code": "", "side": "against", "camera": "normal", "replay": true, "save_replay": true, "best": true, "scenes": true, "volume": 80, "crowd": 50, "bright": 100, "stay": -1, "auto": true, "fair": false, "easy": false, "saver": false, "music": 50, "announcer": "all", "injuries": true, "hit_others": true, "fights": true, "hand_a": "keys", "hand_b": "pad1", "hand_c": "off", "hand_d": "off", "side_a": 0, "side_b": 1, "side_c": 0, "side_d": 1, "name": "", "lab": false, "own_keys": {}, "own_pad": {}}
+
+const LEVELS: Array[String] = ["easy", "medium", "hard"]
 
 var runner: Figure:                     # practice player, for the tests
 	get: return actors[0].fig
@@ -185,6 +187,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.style_pressed.connect(next_style)
 	hud.shooter_pressed.connect(next_shooter)
+	hud.goalie_pressed.connect(next_goalie)
 	hud.tuned.connect(func() -> void: _save_in = 0.5)
 	lab = Lab.new()                               # hidden: see the top of lab.gd
 	lab.main = self
@@ -218,6 +221,8 @@ func _ready() -> void:
 	film.main = self
 	add_child(film)
 	show_menu()
+	if opt.scenes and save_settings and DisplayServer.get_name() != "headless" and Filming.filming() == "" or "--intro" in OS.get_cmdline_user_args():
+		open_intro()
 	if Filming.filming() != "":                    # a second copy, off the screen, that only films one highlight
 		save_settings = false
 		opt.auto = false
@@ -629,6 +634,16 @@ func open_scene(kind: String, call := {}) -> void:
 	announcer.scene(kind)
 
 
+## The first thing you see: a shot straight at you, and then the title (playtest, R48).
+func open_intro() -> void:
+	menu.visible = false
+	hud.visible = false
+	scene = Intro.new()
+	add_child(scene)
+	hud.scene(true)
+	scene.open(self, "intro", "", false)
+
+
 func drop_scene() -> void:
 	_scene_wait = 0.0
 	if scene:
@@ -655,6 +670,10 @@ func end_scene() -> void:
 func _leave_scene() -> void:
 	var kind := scene.kind
 	drop_scene()
+	if kind == "intro":
+		hud.visible = true
+		menu.open("home")
+		return
 	drop_presses()
 	if kind != "end":
 		_remember()
@@ -718,6 +737,7 @@ func _with_own(t: Dictionary, mine: bool, friends := []) -> Dictionary:
 func begin(r: Dictionary, home: Dictionary, away: Dictionary, humans: Array, skill: String, seed_value: int, more: Array[Controls] = []) -> void:
 	lab.stop()
 	mode = "game"
+	sounds.new_hum()
 	others = more
 	if others.is_empty():
 		controls.only = ""
@@ -1190,10 +1210,19 @@ func _presses(c: Controls, at: int, team: int, dt: float) -> SimInput:
 		has = p.has_ball or p.dive_hold or sim.carrier < 0 and p.in_reach(sim, 0.3) and sim.bpos.y < 1.5
 	elif mode == "practice":
 		has = sim.runners[0].has_ball or sim.runners[0].in_reach(sim, 0.2)
-	if at != c.had:                                  # another player: the ball starts on their good side
+	if at != c.had:
 		c.had = at
 		c.side_pref = 1.0
+		c.without = 9.0
 	c.side_on = beside()
+	var mine: Runner = sim.runners[at] if at >= 0 else null
+	c.ball_at = (sim.ball2() - mine.pos).dot(mine.right()) if mine and mine.has_ball else 0.0
+	if mine and mine.has_ball:
+		if c.without > 0.4:                              # just got it: it stays on the side it came in on, until you move it over (playtest, R48)
+			c.side_pref = signf(c.ball_at) * mine.hand if absf(c.ball_at) > sim.n("gain_side") else 1.0
+		c.without = 0.0
+	else:
+		c.without += dt
 	if c.by_touch():
 		c.touch.look("none" if not has else ("have" if mode != "game" or at >= 0 and sim.runners[at].has_ball else "near"))
 	var help: bool = opt.easy
@@ -1796,7 +1825,8 @@ func _process(dt: float) -> void:
 		return
 	hud.update(self, dt)
 	_find_quality(dt)
-	if sounds.playing != "" and (mode != "game" or sim.m == null or (sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0)):      # the ball has dropped
+	sounds.behind_menu(menu.visible and mode == "demo" or scene != null and scene.kind == "intro" and (scene as Intro).slammed())
+	if not sounds.playing in ["", "menu"] and (mode != "game" or sim.m == null or (sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0)):      # the ball has dropped
 		sounds.hush()
 	sounds.duck(announcer.talking(), dt)
 	sounds.house = {"game": 0.6, "semi": 0.8, "final": 1.0}[_night] if arena.place != "lake" else 0.45
@@ -1830,7 +1860,11 @@ func _process(dt: float) -> void:
 	var a := Engine.get_physics_interpolation_fraction() if between < 0.0 else between
 	_drawn_at = _ticks - 1.0 + a
 	_ball_off *= exp(-dt * 12.0)
-	var bp := (sim.bpos if _ball_was.distance_to(sim.bpos) > 2.0 else _ball_was.lerp(sim.bpos, a)) + _ball_off
+	var bp := (sim.bpos if _ball_was.distance_to(sim.bpos) > 2.0 else _ball_was.lerp(sim.bpos, a))
+	for who in actors:                                  # a won face-off: it's seen to go when the broom takes it, and has caught up a moment later
+		if who.draw_t >= 0.0 and who.draw_t < Figure.DRAW_OVER + 0.02 and sim.m:
+			_ball_off = Vector3(sim.m.spot.x, 0.1, sim.m.spot.y) - bp
+	bp += _ball_off
 	Actor.eyes = Vector3(sim.m.fight.mid.x, 1.2, sim.m.fight.mid.y) if sim.m and (sim.m.fight.on or _fight_cam > 0.0) else null      # the ball is lying somewhere, nobody cares (playtest, R42)
 	var watched: Vector3 = Actor.eyes if Actor.eyes != null else bp
 	_neighbours()
@@ -2157,6 +2191,7 @@ func _camera(dt: float, snap: bool) -> void:
 		want.x *= flip
 	back.x *= flip
 	if fit:
+		want = _with_ball(want, back, up)
 		fov = _wide_enough(_under_roof(want + back), want + Vector3(0, up, 0), fov)
 	if snap:
 		_look = want
@@ -2170,6 +2205,7 @@ func _camera(dt: float, snap: bool) -> void:
 		_fov = lerpf(_fov, fov, 1.0 - exp(-dt * 7.0) if fit and fov > _fov else z)
 		_up = lerpf(_up, up, z)
 		if fit:                                                        # and from where it is this moment, not just where it's going
+			_look = _with_ball(_look, _back, _up)
 			var now := _wide_enough(_under_roof(_look + _back), _look + Vector3(0, _up, 0), _fov)
 			_fov = maxf(_fov, lerpf(_fov, now, 1.0 - exp(-dt * 12.0)))
 	_shake = move_toward(_shake, 0.0, dt * 0.9)
@@ -2204,18 +2240,31 @@ func _people_at() -> Array[Vector2]:
 
 
 ## Zoom out until the people here and the ball are in the picture, with a little room round them.
-func _wide_enough(eye: Vector3, to: Vector3, least: float) -> float:
+func _wide_enough(eye: Vector3, to: Vector3, least: float, people := true) -> float:
 	var see := Transform3D(Basis.looking_at(to - eye), eye).affine_inverse()
 	var s := get_viewport().get_visible_rect().size
 	var need := tan(deg_to_rad(least) * 0.5)
 	var them: Array[Vector3] = [Vector3(sim.bpos.x, 0, sim.bpos.z)]
-	for at in _people_at():
-		them.append_array([Vector3(at.x, 0, at.y), Vector3(at.x, 1.8, at.y)])
+	if people:
+		for at in _people_at():
+			them.append_array([Vector3(at.x, 0, at.y), Vector3(at.x, 1.8, at.y)])
 	for v in them:
 		var q := see * v
 		if q.z < -1.0:
 			need = maxf(need, maxf(maxf(q.y * 1.12, -q.y * 1.25), absf(q.x) * 1.1 * s.y / maxf(s.x, 1.0)) / -q.z)
-	return minf(rad_to_deg(atan(need)) * 2.0, 68.0)
+	return minf(rad_to_deg(atan(need)) * 2.0, WIDEST)
+
+
+const WIDEST := 68.0
+
+## People too far apart to fit in with the ball, however wide it gets: the ball comes first, so it looks further toward that (R48).
+func _with_ball(look: Vector3, back: Vector3, up: float) -> Vector3:
+	var b := Vector3(sim.bpos.x, look.y, sim.bpos.z)
+	for n in 60:
+		if _wide_enough(_under_roof(look + back), look + Vector3(0, up, 0), 20.0, false) < WIDEST - 2.0:
+			break
+		look = look.move_toward(b, 0.4)
+	return look
 
 
 ## Keep the camera inside the building, below the lamps. What it loses in height it gets back in distance.
@@ -2296,10 +2345,11 @@ func _big_board() -> void:
 	var g := sim.m
 	var c := ceili(g.clock)
 	var lines: Array[String] = ["", ""]
-	for p: Dictionary in g.pens:
+	for n in g.pens.size():
+		var p := g.pens[n]
 		var k: int = sim.runners[p.who].team
-		if lines[k].length() < 12:
-			lines[k] += "%d  %d:%02d   " % [int(g.teams[k].players[sim.runners[p.who].who].number), int(p.t) / 60, int(p.t) % 60]
+		if g._serving(n):
+			lines[k] += "%d  %d:%02d   " % [int(g.teams[k].players[g.man(sim, p)].number), int(p.t) / 60, int(p.t) % 60]
 	if arena.board: arena.board.show_game({"names": [g.teams[0].short, g.teams[1].short], "colours": [Color(g.teams[0].shirt as String), Color(g.teams[1].shirt as String)], "score": g.score.duplicate(),
 		"clock": "%d:%02d" % [c / 60, c % 60], "half": text.halves[mini(g.half, 3) - 1], "shots": (text.board_shots as String).format({"a": g.shots[0], "b": g.shots[1]}), "lines": lines})
 
@@ -2753,6 +2803,16 @@ func next_style() -> void:
 	_apply_choices(true)
 
 
+## How good the goalie in practice is: the same as in your games, until you pick another one there (playtest, R48).
+func drill_level() -> String:
+	return opt.goalie if opt.goalie in LEVELS else opt.skill
+
+
+func next_goalie() -> void:
+	opt.goalie = LEVELS[(LEVELS.find(drill_level()) + 1) % LEVELS.size()]
+	_apply_choices(true)
+
+
 func next_shooter() -> void:
 	opt.shooter = ids[(ids.find(opt.shooter) + 1) % ids.size()]
 	_apply_choices(true)
@@ -2761,6 +2821,8 @@ func next_shooter() -> void:
 func _apply_choices(changed: bool) -> void:
 	sim.golf_style = opt.golf_swing
 	sim.shooter = people[opt.shooter]
+	if mode == "practice":
+		sim.drill = skills[drill_level()]
 	hud.show_choices(opt.golf_swing, people[opt.shooter].name, changed)
 	if changed:
 		save_options()
@@ -2870,8 +2932,12 @@ func put_photos_back(t: Dictionary) -> void:
 	for p: Variant in (t.players if t.get("players") is Array else []) + [t.get("goalie")]:
 		if p is Dictionary:
 			p.erase("photo")
-			for q: Dictionary in mine:
-				if q.has("photo") and q.name == p.get("name") and int(q.number) == int(p.get("number", -1)):
+			var same := mine.filter(func(q: Dictionary) -> bool: return q.name == p.get("name"))
+			var exact := same.filter(func(q: Dictionary) -> bool: return int(q.number) == int(p.get("number", -1)))
+			if exact.is_empty() and same.size() == 1:      # somebody gets another number when your own player already has theirs (R48)
+				exact = same
+			for q: Dictionary in exact:
+				if q.has("photo"):
 					p.photo = q.photo.duplicate()
 
 

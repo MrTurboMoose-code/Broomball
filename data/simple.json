@@ -12,6 +12,8 @@
   "_side": "Puts the ball on the side away from an opponent this close, and leaves it there for at least this long",
   "side_from": 2.4,
   "side_again": 0.5,
+  "_side_back": "With nobody close, the ball goes back to the forehand after this long on the backhand. Never while you're shooting",
+  "side_back": 2.0,
   "_shield": "Shields the ball from an opponent this close while the stick is let go or hardly pushed",
   "shield_from": 1.7,
   "shield_stick": 0.35

@@ -67,7 +67,7 @@ func _go() -> void:
 			var begun: Sim = main.sim; var again := false; var falls := {}; var most := 0; var seen := true
 			var right: bool = main.flip == (1.0 if way == 0 else -1.0)
 			await snap("%s_%d" % [id, way])
-			for k in 60 * (18 if id in ["fight", "falls"] else 11):
+			for k in 60 * (28 if id == "falls" else 18 if id == "fight" else 11):      # falls: chance decides which, and three kinds have to come by
 				await physics_frame
 				for e: Dictionary in main.sim.events: said[e.type] = true
 				if main.sim.refs.any(func(f: Ref) -> bool: return f.down_t > 0.0): said["ref_down"] = true

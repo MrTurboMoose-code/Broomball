@@ -25,7 +25,7 @@ var _had := -1                           # who has the ball, and for how long
 var _had_t := 0.0
 var _way := {}                         # who is going round somebody, which way (1, -1) and until when: so they do not keep changing their mind
 var _stood := 0.0                       # how long the one with the ball has been standing around
-var _camp: Array[Dictionary] = [{"who": -1, "by": -1, "until": 0, "on": false}, {"who": -1, "by": -1, "until": 0, "on": false}]      # who's waiting in front of that team's net, and who goes at them
+var _camp: Array[Dictionary] = [{"who": -1, "by": -1, "until": 0, "on": false, "near": false}, {"who": -1, "by": -1, "until": 0, "on": false, "near": false}]      # who's waiting in front of that team's net, and who goes at them
 var _step: Array[Dictionary] = [{"who": -1, "cover": -1, "at": Vector2.ZERO, "until": 0, "next": 0}, {"who": -1, "cover": -1, "at": Vector2.ZERO, "until": 0, "next": 0}]      # the defender stepping up to keep it in, and who covers
 var _join: Array[int] = [-1, -1]         # the defender who has come in to help the attack
 var _ask: Array[bool] = [false, false]   # they've made up their mind about that, this time in
@@ -363,7 +363,7 @@ func _place(w: Sim, p: Runner, plan: Dictionary) -> void:
 		plan.must = true
 		return
 	# time to get off: when the ball is a long way from our net, or we have it
-	if w.m.leaving(w, p) and p.idx != _first[t] and (bx > 1.0 if p.back() else bx > -5.0 or mine and bx > -14.0):
+	if w.m.leaving(w, p) and p.idx != _first[t] and not (p.idx == _net[t] and bx > BLUE) and (bx > 1.0 if p.back() else bx > -5.0 or mine and bx > -14.0):
 		var door := Match.door(t)
 		if door.x * a > 0.0 and bx < 1.0:                    # the bench is past centre and the ball isn't: change from just this side of the line
 			door.x = -0.8 * a
@@ -434,7 +434,7 @@ func _place(w: Sim, p: Runner, plan: Dictionary) -> void:
 			return
 	if p.idx == _camp[t].by and p.idx != chaser and (not mine or w.carrier < 0):                 # out of there
 		var q: Runner = w.runners[_camp[t].who]
-		plan.to = q.pos + q.vel * 0.3 + (b - q.pos).limit_length(0.45)
+		plan.to = q.pos + q.vel * 0.3 + (b - q.pos).limit_length(0.45 if _camp[t].on else float(ways.clear.off))
 		plan.sprint = p.pos.distance_to(plan.to) > 2.5
 		plan.must = true
 		return
@@ -507,7 +507,7 @@ func _net_man(w: Sim, team: int) -> int:
 			return h
 	for k in 5:
 		var q: Runner = w.runners[team * 5 + k]
-		if _as[q.idx] > 2 or q.out or q.idx == w.carrier or w.person(q.idx):
+		if _as[q.idx] > 2 or q.out or q.idx == w.carrier or w.person(q.idx) or w.carrier < 0 and q.idx == _first[team]:      # the first one goes to the ball, the next one to the net (R48)
 			continue
 		var d := q.pos.distance_to(net) - (4.0 if _net[team] == q.idx else 0.0)
 		if d < best:
@@ -564,7 +564,7 @@ func _attack_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float) 
 			var q := p.team * 5 + k
 			if _as[q] < 3 and q != p.idx and q != _net[p.team] and not w.runners[q].out:
 				other = q
-		var slot := Vector2(clampf(bx, float(ways.front.slot[0]), float(ways.front.slot[1])), -near * 2.6)
+		var slot := Vector2(clampf(bx, float(ways.front.slot[0]), float(ways.front.slot[1])), -near * float(ways.front.wide))
 		var wall := Vector2(clampf(bx + (-4.5 if bx > 20.0 else 6.5), 14.0, 24.0), near * float(ways.wall.low))
 		if c and c.idx == other or other < 0 or p.pos.distance_to(Vector2(slot.x * a, slot.y)) < w.runners[other].pos.distance_to(Vector2(slot.x * a, slot.y)):
 			at = slot
@@ -857,7 +857,7 @@ func _defend_spot(w: Sim, p: Runner, job: int, b: Vector2, bx: float, a: float, 
 		var u: Vector2 = _step[p.team].at
 		return Vector2((u.x * a - float(ways.line.cover)) * a, u.y * 0.35)
 	if bx > float(ways.front.stay) and p.idx == _net[p.team] and not _careful(w, p.team):      # they're digging it out behind their net: he stays in front, in case it comes loose
-		return Vector2(float(ways.front.waits) * a, b.y * 0.25)
+		return Vector2(float(ways.front.waits) * a, b.y * float(ways.front.slides))
 	if bx > 2.0:                                         # they have it deep in their own end: fall back in layers
 		match job:
 			0, 5: return Vector2(clampf(bx - 5.0, 1.0, 17.0) * a, b.y * 0.4)
@@ -1148,7 +1148,7 @@ func _who_presses(w: Sim, team: int) -> void:
 			continue
 		if _too_late(q, c, a) or q.back() and q.pos.distance_to(c.pos) > float(e.defence):      # the defence has the red line
 			continue
-		var d := q.pos.distance_to(at) - (float(e.keep) if q.idx == was_one else 0.0)
+		var d := q.pos.distance_to(at) - (float(e.keep) if q.idx == was_one else 0.0) + (float(e.net) if q.idx == _net[team] else 0.0)      # the one in front of their net only goes if nobody else can (R48)
 		if w.person(q.idx) and q.pos.distance_to(c.pos) > float(e.person):      # a person only counts when they're really on them
 			continue
 		if d < best:
@@ -1160,7 +1160,7 @@ func _who_presses(w: Sim, team: int) -> void:
 	best = float(e.far)
 	for q: Runner in w.runners:
 		if q.team == team and not q.out and not q.lying() and not q.back() and q.idx != f.one and q.idx != up and not w.person(q.idx) and not _too_late(q, c, a):
-			var d := q.pos.distance_to(at) - (float(e.keep) if q.idx == was_two else 0.0)
+			var d := q.pos.distance_to(at) - (float(e.keep) if q.idx == was_two else 0.0) + (float(e.net) if q.idx == _net[team] else 0.0)
 			if d < best:
 				best = d
 				f.two = q.idx
@@ -1239,9 +1239,11 @@ func _who_camps(w: Sim, team: int) -> void:
 	if camp.who < 0:
 		return
 	if camp.who != was or w.tick >= camp.until:
-		camp.on = rng.randf() < float(skill[team].clear)
+		var luck := rng.randf()
+		camp.on = luck < float(skill[team].clear)
+		camp.near = luck < float(skill[team].clear) * float(c.near)      # not at them, but with them (R48)
 		camp.until = w.tick + int(float(c.again) * 60.0)
-	if not camp.on:
+	if not camp.near or not camp.on and style(w, team) == "man":      # man on man: he has somebody on him already
 		return
 	best = 9.0
 	for p: Runner in w.runners:
@@ -1370,7 +1372,9 @@ func _near_ball(w: Sim, p: Runner, plan: Dictionary, i: SimInput) -> void:
 		i.poke = true
 	var to := c.pos + c.vel * 0.15 - p.pos
 	var stuck := _stood > float(ways.person.shove) and to.length() < 1.3 and w.tick % 20 == 0 and c.fwd().dot(to.normalized()) < 0.8
-	if stuck and w.contact != "none" and p.hit_cool <= 0.0:
+	if stuck and p.in_reach(w) and not p._shielded(w):      # wedged in behind them, no room for a shoulder: knock it loose (R48)
+		i.poke = true
+	elif stuck and w.contact != "none" and p.hit_cool <= 0.0:
 		i.wrist = true
 		i.has_point = true
 		i.point = Vector3(p.pos.x + to.x, 0.1, p.pos.y + to.y)

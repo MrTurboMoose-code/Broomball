@@ -532,7 +532,7 @@ func knees() -> void:
 				g.step(i)
 				if g.goals > 0: res[trick] += 1; break
 	print("      from about 6 m on the run: wrist shot scores %d%%, trick shot %d%%" % [res[0] * 100 / 150, res[1] * 100 / 150])
-	check("it's worth using, but no sure thing", res[1] >= 30 and res[1] <= 120)
+	check("it's worth using, but no sure thing", res[1] >= 15 and res[1] <= 60)      # playtest, R48: it went in nearly every time
 
 
 ## The goalie moves: knees for low ones, dives for wide ones, falls on loose balls, and gets back up.

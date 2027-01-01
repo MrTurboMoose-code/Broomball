@@ -5,6 +5,7 @@ extends CanvasLayer
 signal tuned
 signal style_pressed
 signal shooter_pressed
+signal goalie_pressed
 signal leave_pressed
 signal again_pressed
 signal pause_pressed
@@ -24,6 +25,7 @@ var _rows := {}
 var _who: Label
 var _style_bt: Button
 var _shooter_bt: Button
+var _goalie_bt: Button                  # practice: how good the goalie is
 var _board: Scoreboard
 var _banner: Banner
 var _tag := ""                        # a call, in small letters under the clock
@@ -168,12 +170,15 @@ func _build_pause() -> void:
 			if b[0] == "leave":
 				_leave_bt = bt
 				bt.focus_exited.connect(_ask_leave.bind(false))
+	if main.phone:                                   # simple or all the buttons, without leaving the game (playtest, R48)
+		_easy_bt = _pause_button("", _swap_easy, col)
 	var who := VBoxContainer.new()
 	_choice_row = who
 	who.add_theme_constant_override("separation", 12)
 	col.add_child(who)
 	_style_bt = _pause_button("", func() -> void: style_pressed.emit(), who)
 	_shooter_bt = _pause_button("", func() -> void: shooter_pressed.emit(), who)
+	_goalie_bt = _pause_button("", func() -> void: goalie_pressed.emit(), who)
 	_lab_bt = _pause_button("", func() -> void: main.lab.open(), col)
 	_how = VBoxContainer.new()
 	_how.add_theme_constant_override("separation", 12)
@@ -183,6 +188,18 @@ func _build_pause() -> void:
 
 
 var _leave_bt: Button
+var _easy_bt: Button                    # phones only
+
+
+func _swap_easy() -> void:
+	main.opt.easy = not main.opt.easy
+	main.save_options()
+	show_controls(main.pad_last)
+
+
+func _show_easy() -> void:
+	if _easy_bt:
+		_easy_bt.text = text.controls_now + (text.controls_easy if main.opt.easy else text.controls_all)
 
 
 ## Main Menu in the middle of a game: once more to be sure, because the game is gone after that (playtest, R44). Practice has nothing to lose.
@@ -214,6 +231,7 @@ var _how_for := ""
 
 
 func show_controls(pad: bool) -> void:
+	_show_easy()
 	var which := "controls_pad" if pad else (("controls_simple" if main.opt.easy else "controls_touch") if touch.on else "controls_keys")
 	if which == _how_for:
 		return
@@ -282,6 +300,7 @@ func show_choices(golf: bool, who: String, _changed: bool) -> void:
 	var style: String = text.style_golf if golf else text.style_drive
 	_style_bt.text = text.style + style
 	_shooter_bt.text = text.shooter + who
+	_goalie_bt.text = text.goalie_now + main.skills[main.drill_level()].name
 	_who.text = "%s%s\n%s%s" % [text.style, style, text.shooter, who]
 
 
@@ -505,6 +524,7 @@ func _build_end() -> void:
 		row.add_child(bt)
 	_goals = ScrollContainer.new()
 	_goals.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	MoreBelow.on(_goals)
 	_goals.follow_focus = true
 	_goals.custom_minimum_size = Vector2(860, 330)
 	_goals_col = VBoxContainer.new()
@@ -890,10 +910,17 @@ class Scoreboard extends Control:
 	func show_game(sim: Sim, text: Dictionary, net: Variant, looks: Array, call: String) -> void:
 		var g := sim.m
 		var pens: Array = [[], []]
-		for p: Dictionary in g.pens:
+		var waits := [0, 0]                      # in the box, but their time hasn't started
+		for n in g.pens.size():
+			var p := g.pens[n]
 			var k: int = sim.runners[p.who].team
-			if pens[k].size() < 2:
+			if g._serving(n):
 				pens[k].append("%s  %d:%02d" % [text.penalty, int(p.t) / 60, int(p.t) % 60])
+			else:
+				waits[k] += 1
+		for k in 2:
+			if waits[k] > 0:
+				pens[k][-1] += "  +%d" % waits[k]
 		var c := ceili(g.clock)
 		d = {"names": [g.teams[0].short, g.teams[1].short], "colours": [looks[0][0], looks[1][0]], "score": g.score.duplicate(), "clock": "%d:%02d" % [c / 60, c % 60],
 			"half": (text.halves[mini(g.half, 3) - 1] as String).to_upper(), "pens": pens, "late": g.clock < 60.0, "shots": g.shots.duplicate(),

@@ -145,6 +145,7 @@ func open(which: String) -> void:
 	var rolls := _mid.find_children("*", "ScrollContainer", true, false)
 	for r: ScrollContainer in rolls:                 # nothing has its place yet, so there's nothing to scroll to
 		r.follow_focus = false
+		MoreBelow.on(r)
 	for c in _col.find_children("*", "Button", true, false):
 		if not c.has_meta("small"):
 			(c as Button).grab_focus()
@@ -436,6 +437,7 @@ func _scroll(most: float) -> VBoxContainer:
 	var s := ScrollContainer.new()
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.follow_focus = true
+	MoreBelow.on(s)
 	_col.add_child(s)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 5)
@@ -1014,7 +1016,7 @@ func _season_rules() -> void:
 func _settings() -> void:
 	_title(t.settings)
 	if main.phone:
-		_pick(t.simple, "easy", [[true, t.yes], [false, t.no]])
+		_pick(t.simple, "easy", [[true, main.text.controls_easy], [false, main.text.controls_all]])
 		_pick(t.saver, "saver", [[true, t.yes], [false, t.no]])
 	_pick(t.quality, "quality", [["high", t.quality_high], ["medium", t.quality_medium], ["low", t.quality_low]], func() -> void:
 		main.opt.auto = false

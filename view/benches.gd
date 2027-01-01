@@ -5,7 +5,8 @@ extends Node3D
 const BENCH_Z := 13.62
 const STAND_Z := 13.02
 var _seats: Array[Dictionary] = []        # {fig, team, home (Vector2), sit, who}
-var _box: Array = [[], []]
+var _box: Array = [[], []]                # {.., idx = whose spot on the ice is empty for it, who = place on the team list}
+var _looks: Array
 var _coaches: Array[Dictionary] = []
 var _turn := 0
 var _spare: Node3D                        # everybody by the benches. Slow PCs leave them out, but not whoever is in the box
@@ -26,6 +27,7 @@ func _init() -> void:
 
 
 func fill(sim: Sim, looks: Array) -> void:
+	_looks = looks
 	for team in 2:
 		var side := -1.0 if team == 0 else 1.0
 		var spare: int = (sim.m.teams[team].players as Array).size() - 5
@@ -36,11 +38,8 @@ func fill(sim: Sim, looks: Array) -> void:
 		c.fig.called = "Coach"
 		c.fig.number = team + 3
 		_coaches.append(c)
-		for k in 2:                                       # both seats are past the door, so it can swing open
-			var b := _person("bench", looks[team], sim.m.teams[team].short, team, Vector2(side * (4.2 + k * 0.85), -BENCH_Z), true, 0.0, PI * 0.5)
-			b.merge({"idx": -1, "who": -1, "doing": "", "t": 0.0, "sure": false, "pos": b.home, "vel": Vector2.ZERO, "down": 0.0})
-			b.hold.visible = false
-			_box[team].append(b)
+		for k in 2:                                       # the other places only when they're needed
+			_place(sim, team)
 	var clock := _person("coach", [Color(0.08, 0.09, 0.12), Color(0.8, 0.82, 0.85)], "", 0, Vector2(0.0, -BENCH_Z), true, 0.16, PI * 0.5)      # keeps the time
 	for team in 2:
 		var g := _person("player", looks[team], sim.m.teams[team].short, team, Vector2(0, 11), false, 0.0, PI * 0.5)
@@ -66,6 +65,16 @@ func _person(role: String, look: Array, short: String, team: int, at: Vector2, s
 	return d
 
 
+## One more place in the penalty box.
+func _place(sim: Sim, team: int) -> void:
+	var k: int = _box[team].size()
+	var at := PLACES[k]
+	var b := _person("bench", _looks[team], sim.m.teams[team].short, team, Vector2(_side(team) * at.x, at.y), k < SEATS, 0.0, PI * 0.5)
+	b.merge({"idx": -1, "who": -1, "doing": "", "t": 0.0, "sure": false, "pos": b.home, "vel": Vector2.ZERO, "down": 0.0, "k": k})
+	b.hold.visible = false
+	_box[team].append(b)
+
+
 ## Lines have changed or someone's been sent off: put the right people in the right places.
 ## later: during play, one person a frame, so nobody sees a hitch.
 var _todo: Array[Callable] = []
@@ -80,10 +89,13 @@ func refresh(sim: Sim, later := false) -> void:
 		for p: Runner in sim.runners:
 			if p.team == team and not (p.job == 5 and p.out):
 				on[p.who] = true
+		for s: Dictionary in _box[team]:
+			if s.idx >= 0:
+				on[s.who] = true
 		var list: Array = sim.m.teams[team].players
 		var spare: Array[int] = []
 		for k in list.size():
-			if not on.has(k) and not sim.m.gone(team, k):
+			if not on.has(k) and not sim.m.gone(team, k) and not sim.m._sits(sim, team, k):
 				spare.append(k)
 		var n := 0
 		for s: Dictionary in _seats:
@@ -103,27 +115,41 @@ const LANE := -12.98                      # they walk along here, between the bo
 const STAND := 0.40                       # how far in front of the seat their feet are
 const PAST := -12.91                      # sideways, back to the bench: past somebody's knees (R37)
 const WAIT_X := 3.74                      # where they wait to come out, clear of the door as it opens
+const ASIDE := 3.62                       # and where they let the door shut behind them, on their way to the corner behind it
+const SEATS := 3                          # that many can sit. The seats are past the door, so it can swing open
+const PLACES: Array[Vector2] = [Vector2(4.13, -BENCH_Z), Vector2(5.27, -BENCH_Z), Vector2(4.70, -BENCH_Z), Vector2(1.82, -13.60), Vector2(2.32, -13.60)]      # the last two stand in the corner behind the door
+const ORDER: Array[int] = [1, 0, 2, 3, 4]      # the far one first, so the next one in doesn't have to get past anybody
 var gates: Array[BoxGate] = []            # from the arena
 
 
-## Which seat is free. The far one first, so the next one in doesn't have to get past anybody. The near one if neither is.
+## Which place is free, or -1.
 func free_seat(team: int) -> int:
-	return 1 if _box[team][1].idx < 0 else 0
+	for k in ORDER:
+		if k >= _box[team].size() or _box[team][k].idx < 0:
+			return k
+	return -1
 
 
-func box_seat(team: int, k: int) -> Vector2:
-	return _box[team][k].home
+func box_seat(k: int, team: int) -> Vector2:
+	return PLACES[maxi(k, 0)] * Vector2(_side(team), 1.0)
 
 
-## In through the door. at: where they are now.
-func go_in(sim: Sim, idx: int, at: Vector2, vel := Vector2.ZERO) -> void:
+## In through the door. at: where they are now. who: who it is, if that isn't whoever has the spot now.
+func go_in(sim: Sim, idx: int, at: Vector2, vel := Vector2.ZERO, who := -1) -> void:
 	var p := sim.runners[idx]
+	if who < 0:
+		who = p.who
 	for old: Dictionary in _box[p.team]:
-		if old.idx == idx:
+		if old.idx >= 0 and old.who == who:
 			return
-	var s: Dictionary = _box[p.team][free_seat(p.team)]
-	s.merge({"idx": idx, "who": p.who, "doing": "in" if at.y > LANE + 0.1 else "along", "t": 0.0, "sure": false, "pos": at, "vel": vel, "down": 0.0, "face": -PI * 0.5}, true)
-	_wear(s, sim.m.teams[p.team].players[p.who], sim.m.teams[p.team])
+	var k := free_seat(p.team)
+	if k < 0:
+		return
+	while _box[p.team].size() <= k:
+		_place(sim, p.team)
+	var s: Dictionary = _box[p.team][k]
+	s.merge({"idx": idx, "who": who, "doing": "in" if at.y > LANE + 0.1 else "along", "t": 0.0, "sure": false, "pos": at, "vel": vel, "down": 0.0, "face": -PI * 0.5}, true)
+	_wear(s, sim.m.teams[p.team].players[who], sim.m.teams[p.team])
 
 
 ## Every frame: who has to go in or come out, and whatever they're doing in there. Only this moves them, so nothing else pulls at them.
@@ -132,10 +158,11 @@ func tend_box(sim: Sim, bp: Vector3, dt: float, scene: bool) -> void:
 	var num: Dictionary = Cutscene.num.box
 	for team in 2:
 		if not scene:
-			for k in sim.m.pens.size():
-				var idx := int(sim.m.pens[k].who)
-				if sim.m._team_of(idx) == team and idx < sim.runners.size() and sim.runners[idx].out and sim.m._serving(k):
-					go_in(sim, idx, Vector2(_side(team) * Rink.BOX_DOOR, -10.9))
+			for o: Dictionary in sim.m.pens:
+				var idx := int(o.who)
+				if sim.m._team_of(idx) == team and idx < sim.runners.size() and not sim.m._plays(sim, team, sim.m.man(sim, o)) \
+						and not _box[team].any(func(s: Dictionary) -> bool: return s.idx >= 0 and (s.doing in ["in", "aside"] or s.k >= SEATS and s.doing == "along")):      # one at a time through the door
+					go_in(sim, idx, Vector2(_side(team) * Rink.BOX_DOOR, -10.9), Vector2.ZERO, sim.m.man(sim, o))
 		for s: Dictionary in _box[team]:
 			if s.idx < 0:
 				continue
@@ -144,7 +171,7 @@ func tend_box(sim: Sim, bp: Vector3, dt: float, scene: bool) -> void:
 				s.idx = -1
 				s.hold.visible = false
 				continue
-			_in_box(s, bp, dt, num, INF if scene or not s.sure else _time_left(sim, s.idx))
+			_in_box(s, bp, dt, num, INF if scene or not s.sure else _time_left(sim, s))
 
 
 ## Sitting there already, though the game only takes them off the ice at the next face-off?
@@ -156,45 +183,68 @@ func _side(team: int) -> float:
 	return -1.0 if team == 0 else 1.0
 
 
-func _time_left(sim: Sim, idx: int) -> float:
-	for o: Dictionary in sim.m.pens:
-		if int(o.who) == idx:
+## Until they come out again. Not yet, if they have to wait for somebody else first or somebody else takes over from them.
+func _time_left(sim: Sim, s: Dictionary) -> float:
+	for k in sim.m.pens.size():
+		var o := sim.m.pens[k]
+		if sim.m._team_of(o.who) == s.team and sim.m.man(sim, o) == s.who:
+			if not sim.m._serving(k) or sim.m.next_in_line(s.team) and not sim.m.stays_out(sim, sim.runners[o.who]):
+				return INF
 			return float(o.t) / maxf(sim.m.clock_rate, 0.1)      # the clock may run faster than real time
-	return 0.0
+	return INF
 
 
-## After the cutscene it takes until the face-off before the game has them in the box too.
+## After the cutscene it takes until the face-off before the game has them in the box too. And whoever is done but can't come on yet waits for the next whistle.
 func _still_in(sim: Sim, s: Dictionary) -> bool:
-	var p := sim.runners[s.idx]
-	if p.out and sim.m.pens.any(func(o: Dictionary) -> bool: return int(o.who) == s.idx):
-		s.sure = true
-		return p.who == s.who
-	return not s.sure and s.t < 12.0
+	for o: Dictionary in sim.m.pens:
+		if sim.m._team_of(o.who) == s.team and sim.m.man(sim, o) == s.who and not sim.m._plays(sim, s.team, s.who):
+			s.sure = true
+			s.idx = int(o.who)
+			return true
+	if s.sure:
+		return sim.m.phase == Match.Ph.PLAY and sim.dead_t <= 0.0 and not sim.m._plays(sim, s.team, s.who)
+	return s.t < 12.0
 
 
 func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float) -> void:
 	var side := _side(s.team)
 	var gate: Vector2 = Vector2(side * Rink.BOX_DOOR, LANE)
-	var stand: Vector2 = s.home + Vector2(0, STAND)
-	var other: Dictionary = _box[s.team][0] if is_same(s, _box[s.team][1]) else _box[s.team][1]
-	var with: bool = other.idx >= 0 and other.hold.visible
-	var coming: bool = with and other.doing in ["in", "along", "turn", "down"]
-	var close: bool = with and absf(s.pos.x - other.pos.x) < 0.85      # getting past somebody: sideways
+	var corner: bool = s.k >= SEATS
+	var stand: Vector2 = s.home if corner else s.home + Vector2(0, STAND)
+	var with := false
+	var coming := false
+	var close := false                         # getting past somebody: sideways
+	var before := false                        # somebody else is at the door already
+	var far := 9.0                             # how far in whoever is coming has got
+	for o: Dictionary in _box[s.team]:
+		if is_same(o, s) or o.idx < 0 or not o.hold.visible:
+			continue
+		with = with or not corner and o.k < SEATS and not o.doing in ["in", "aside", "along"] or o.doing == "wait"
+		close = close or absf(s.pos.x - o.pos.x) < 0.85 and not (corner and o.k >= SEATS)
+		if o.doing in ["in", "aside", "along", "turn", "down"]:
+			coming = true
+			far = minf(far, absf(o.pos.x))
+		before = before or o.doing == "wait"
 	var lane := PAST if with else LANE
+	var shut: bool = gates.is_empty() or gates[int(side > 0.0)].open <= 0.0
 	if left < float(num.up_before) and s.doing in ["sit", "down"]:
 		s.doing = "up"
 	match s.doing:
 		"in":
 			if _walk(s, gate, s.face, num, dt, 0.07):
+				s.doing = "aside" if corner else "along"
+		"aside":
+			if _walk(s, Vector2(side * ASIDE, lane), PI * 0.5, num, dt, 0.10) and shut:
 				s.doing = "along"
 		"along":
 			if _walk(s, Vector2(stand.x, lane), s.face, num, dt, 0.15, close):
 				s.doing = "turn"
 		"turn":
 			if _walk(s, stand, PI * 0.5, num, dt, 0.04) and absf(angle_difference(s.face, PI * 0.5)) < 0.12:
-				s.doing = "down"
+				s.doing = "down" if not corner else "sit"
+				s.t = 0.0
 		"down", "sit":
-			s.down = move_toward(s.down, 1.0, dt / float(num.sit))
+			s.down = 0.0 if corner else move_toward(s.down, 1.0, dt / float(num.sit))
 			if s.down >= 1.0 and s.doing == "down":
 				s.doing = "sit"
 				s.t = 0.0
@@ -205,16 +255,16 @@ func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float
 				s.vel = Vector2.ZERO
 				s.doing = "out"
 		"out":
-			if coming:                                 # let them by first
+			if coming or before or corner and not shut:      # let them by first
 				_walk(s, stand + Vector2(0, -0.12), PI * 0.5, num, dt, 0.0, true)
 			elif _walk(s, Vector2(stand.x, lane), PI * 0.5, num, dt, 0.10):
 				s.doing = "wait"
 		"wait":
-			if coming and absf(other.pos.x) < absf(s.home.x) + 0.6:
+			if coming and far < absf(s.home.x) + 0.6 and not corner:
 				_walk(s, stand + Vector2(0, -0.12) if absf(s.pos.x - stand.x) < 0.25 else Vector2(stand.x, lane), PI * 0.5, num, dt, 0.0, close)
 			else:
 				_walk(s, Vector2(side * WAIT_X, lane), PI * 0.5, num, dt, 0.0, close)
-	if s.doing == "in" or s.doing == "along" and absf(s.pos.x) < 3.9 or s.doing == "wait" and left < 0.4:
+	if s.doing == "in" or s.doing == "along" and absf(s.pos.x) < 3.9 and not corner or s.doing == "wait" and left < 0.4:
 		gates[int(side > 0.0)].hold()
 	var low := smoothstep(0.0, 1.0, s.down)
 	if s.down > 0.0:
@@ -230,7 +280,7 @@ func _in_box(s: Dictionary, bp: Vector3, dt: float, num: Dictionary, left: float
 	var look := Vector3(1.4, 0.15, 0.25 * sin(s.t * 0.9)) if sulks else Vector3(maxf(rel.dot(fw), 0.4), bp.y - 0.16, rel.dot(Vector2(-fw.y, fw.x)))
 	var d := {"pos": s.pos, "face": s.face, "vel": s.vel, "st": 0, "slack": true, "ball": null, "windup": 0.0, "golf": false, "swing": "", "age": 9.0, "delay": 0.0, "push": 0.0, "has": false, "side": 1.0, "rise": false, "hop": 0.0,
 		"hit": false, "high": null, "limb": Vector2.ZERO, "look": look, "sit": low, "glum": sulks, "gate": true, "floor": step_up(s.pos.y)}
-	d.hands = [Vector3(0.10, 0.86, -0.27), Vector3(0.10, 0.86, 0.27)]
+	d.hands = [Vector3(0.10, 0.86, -0.27), Vector3(0.10, 0.86, 0.27)] if not corner or not s.doing in ["sit", "out"] else [Vector3(0.20, 0.92, -0.10), Vector3(0.21, 0.92, 0.10)]
 	d.lap = smoothstep(0.25, 0.9, s.down)                       # onto their legs on the way down, and off them again getting up
 	f.pose(d, dt)
 

@@ -1,6 +1,6 @@
-"""Makes every placeholder sound from scratch. Run: python tools/gen_sounds.py
+"""Makes every sound from scratch that nobody has picked a better one for. Run: python tools/gen_sounds.py
 Sounds that come often are made three times, a little different each time (tap.wav, tap_2.wav, tap_3.wav): the game never plays the same one twice running."""
-import wave
+import json, wave
 from pathlib import Path
 import numpy as np
 from scipy.signal import butter, lfilter
@@ -12,7 +12,9 @@ def band(x, lo, hi): b, a = butter(2, [lo/(R/2), hi/(R/2)], "band"); return lfil
 def dec(s, k): return np.exp(-T(s)*k)
 P = 1.0                                              # pitch of the version being made
 def tone(f, s, k, bend=0): t = T(s); f, bend = f*P, bend*P; return np.sin(2*np.pi*(f*t + bend*(np.exp(-t*40)-1)/-40))*np.exp(-t*k)
+PICKED = {k for k in json.loads((Path(__file__).parent/"samples"/"picks.json").read_text(encoding="utf8")) if k[0] != "_"}      # playtest picked better ones: tools/samples/use.py makes those
 def save(n, x, peak=.9):
+    if n.split("_")[0] in PICKED: return
     x = x/np.max(np.abs(x))*peak; f = int(R*.004); x[-f:] *= np.linspace(1, 0, f); x[:20] *= np.linspace(0, 1, 20)
     with wave.open(str(OUT/f"{n}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes((x*32767).astype("<i2").tobytes())
 def many(n, make):

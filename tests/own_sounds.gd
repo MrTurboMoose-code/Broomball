@@ -14,6 +14,13 @@ func _go() -> void:
 	s.own_sounds(at + "/nothing here"); bad += int(s._streams.board.size() != was)
 	s.own_sounds(at)
 	bad += int(s._streams.board.size() != 2) + int(s._streams.tap.size() != tap) + int(s._streams.has("nonsense")) + int(s._crowd.stream.loop_end != 11025)
+	var fresh := Sounds.new(); root.add_child(fresh); await process_frame
+	var picks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/samples/picks.json"))
+	for nm: String in picks:                                     # everything playtest picked is really in the game
+		if nm.begins_with("_"): continue
+		var takes: int = fresh._hums.size() if nm == "arena" else 1 if nm == "crowd" else fresh._streams[nm].size()
+		if takes != (picks[nm] as Array).size(): print("FAIL  %s: %d takes, %d picked" % [nm, takes, (picks[nm] as Array).size()]); bad += 1
+	for h: AudioStreamWAV in fresh._hums: bad += int(h.loop_mode != AudioStreamWAV.LOOP_FORWARD or h.loop_end < 100000)
 	for f: String in files: DirAccess.remove_absolute(at + "/" + f)
 	DirAccess.remove_absolute(at)
 	var listed := FileAccess.get_file_as_string("res://SOUNDS.md")

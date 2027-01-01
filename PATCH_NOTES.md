@@ -1,5 +1,43 @@
 # Patch notes
 
+## 0.49.0 (2026-12-31)
+- With the ball on your backhand you now swing on your backhand. It used to jump to the other side, also when you cut across and then shot. You don't have to press anything for it. A backhand is a bit weaker and less accurate.
+- Carrying the ball by tapping it from side to side, and turning round with it between your own feet, are now in real games too, also online.
+- Goalies can handle a hand pass: they go across with it instead of diving the wrong way.
+- Goalies are a bit better in general.
+- Shots from outside the blue line hardly ever go in any more, and from the red line even less.
+- Running across in front of the goalie, turning back and shooting is no sure goal any more: he stays between the ball and the net.
+- The game starts with a shot straight at you, and the title smashing into the ball. Any press skips it, and it goes off with Cutscenes in Settings.
+- Players run upright with the ball now. They were bent right over at a full sprint, with an arm that flipped about.
+- The bottom of the jersey hangs properly: no more bits poking through it.
+- The ref's whistle is lower and longer, like a real one.
+- No more interference for a light bump: it's only a penalty when the other player stumbles or falls.
+- A picture while the game loads.
+- The computer puts somebody in front of the net a lot more often, and the defence stands with them.
+- Music behind the menus. It follows the Music setting. Your own songs work too: start the file name with `menu`.
+- Pages and lists that go on below (or above) fade out there, with an orange arrow.
+- Practice: pick how good the goalie is on the pause screen. He is now the same goalie as in games.
+- Jump always makes you jump now, also with no ball in the air.
+- Fixed: with several people on one PC the ball could be out of the picture for a while.
+- Fixed: a teammate with a photo lost it in online games when your own player had the same number.
+- Fixed: an error when a helmet had come off and that player was swapped before the replay.
+- Fixed: with a lot of penalties a team could get one player too many.
+- You can't keep the ball any more by standing still against your own goalie.
+- Phones: switch between Simple and Advanced controls on the pause screen, in the middle of a game.
+
+## 0.48.0 (2026-12-31, together with 0.49.0)
+- Win a face-off and you see the broom take the ball: pulled to one side, pushed to the other, or back between the feet. Both centres stand wide and low while they wait.
+- The hand pass is on one knee, with the broom flatter on the ice.
+- Scooping the ball up, players bend right over with the low hand further down the broom.
+- In a golf swing the front knee comes up and they step into it.
+- New sounds for shots, taps, bounces, the boards, the glass, the posts, kicks, hits, missed swings, the whistle, the crowd and the building. Some are recordings of a real ball and broom.
+- In practice, you carry the ball by tapping it from side to side: quickly when you walk, slower when you run. It stays still when you stand, and a full sprint is one-handed as before.
+- Also in practice: turn right round with the ball while you walk, or just after a jog, and it goes between your own feet.
+- Wrist shots and passes: they bend down to it, with one hand well down the broom, and the broom follows the ball further. Everybody still has their own grip.
+- Everybody with a penalty sits in the penalty box, up to five of one team. Two serve at a time, somebody from the bench plays for the others, and under the score you see how many are waiting. A team never has fewer than three on the ice.
+- Somebody with two penalties serves them one after the other.
+- Fixed: with two people playing, the computer sometimes took a face-off for you. It happened when a penalty ran out just as the ball dropped.
+
 ## 0.47.0 (2026-12-30)
 - Delay of game, two minutes, like in the rule book: hitting the ball straight out from your own end, icing it twice in a row, or a goalie holding it for more than three seconds with nobody near. Into the benches is still only out of play.
 - A net can come off its pegs when somebody crashes into it. That stops play. If their own team knocked it off, a ball that goes in right after still counts. Expect it about once in six games.

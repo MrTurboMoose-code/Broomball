@@ -221,9 +221,14 @@ func step(w: Sim) -> void:
 	var want := Vector2.ZERO
 	var guess := _reads(w, gx)
 	_may_jump(w, p, v)
-	var easy := _easy(w, Vector3(px, p.y, p.z), Vector3(vx, v.y, v.z), gx)
-	if easy != Vector3.ZERO:                       # slow enough to do it properly: right behind it, legs shut
-		spot = Vector2(gx, clampf(easy.x, -1.0, 1.0))
+	var kneels := _hand_pass(w)
+	var easy := _easy(w, Vector3(px, p.y, p.z), Vector3(vx, v.y, v.z), gx) if kneels == null else Vector3.ZERO
+	if kneels:                                     # before anything else: the ball jumps to their hand, and that's no shot to dive at
+		spot = _goes_across(w, kneels, Vector2(px, p.z), gx)
+		speed = _dash(w) * lerpf(w.n("goalie_hand_slow"), 1.0, _sees_hand(w, kneels))
+	elif easy != Vector3.ZERO:                       # slow enough to do it properly: right behind it, legs shut
+		var wide := w.n("goalie_easy_wide") if w.shot_live and w.shot_far >= 1.0 else 1.0      # from far out at an angle it crosses in front of them outside the post
+		spot = Vector2(gx, clampf(easy.x, -wide, wide))
 		speed = _dash(w)
 		want = Vector2(easy.x - pos.y, easy.y - 0.9).limit_length(w.n("goalie_limb_reach"))
 		if easy.z < w.n("goalie_easy_down"):
@@ -263,11 +268,14 @@ func step(w: Sim) -> void:
 	elif w.dead_t <= 0.0 and _use_broom(w):
 		pass
 	elif w.dead_t <= 0.0 and _block(w, px, gx, p, v):
-		spot = Vector2(gx, clampf(p.z, -0.75, 0.75))
+		var there := clampf(p.z, -0.75, 0.75)            # between the ball and the net, not right under it: then turning back leaves half the net open (playtest, R48)
+		if w.carrier >= 0 and px < gx:
+			there = lerpf(there, clampf(p.z * (Rink.GOAL_X - gx) / maxf(Rink.GOAL_X - px, 0.1), -0.75, 0.75), w.n("goalie_angle"))
+		spot = Vector2(gx, there)
 	elif w.dead_t <= 0.0 and _on_post(w, px, p.z):
 		speed = _dash(w) if st == UP else w.n("goalie_slide")
 	elif st == UP and w.dead_t <= 0.0:
-		if w.carrier >= 0 and px > Rink.GOAL_X - 3.2 and px < gx + 0.2 and absf(p.z - pos.y) > 0.85 and absf(p.z) < 1.7 and v.z * signf(p.z - pos.y) > 1.8:
+		if w.carrier >= 0 and px > Rink.GOAL_X - 3.2 and px < gx + 0.2 and absf(p.z - pos.y) > 0.85 and absf(p.z) < 1.7 and v.z * signf(p.z - pos.y) > 1.8 and _bites(w):
 			_dive(w, signf(p.z - pos.y))              # the ball's being carried past them: throw everything at it
 			return
 		var home := pos.distance_to(Vector2(Rink.GOAL_X * side, 0))
@@ -297,7 +305,7 @@ func _easy(w: Sim, b: Vector3, v: Vector3, gx: float) -> Vector3:
 	if w.dead_t > 0.0 or w.carrier >= 0 or v.x < 0.8 or b.x > gx + 0.1 or b.x < -Rink.GOAL_X:
 		return Vector3.ZERO
 	var sp := v.length()
-	if sp > w.n("goalie_easy" if not w.shot_live or w.shot_far > 0.5 else "goalie_easy_close"):
+	if sp > w.n("goalie_easy_far" if w.shot_live and w.shot_far >= 1.0 else "goalie_easy" if not w.shot_live or w.shot_far > 0.5 else "goalie_easy_close"):
 		return Vector3.ZERO
 	var z := b.z + v.z / v.x * (gx - b.x)
 	if absf(b.z + v.z / v.x * (Rink.GOAL_X - b.x)) > Rink.GOAL_HALF + 0.25:
@@ -338,8 +346,8 @@ func _reads(w: Sim, gx: float) -> Vector3:
 	if q == null or q.team == team or q.pos.distance_to(pos) > w.n("goalie_read_from"):
 		return Vector3.ZERO
 	# the same answer for as long as this shot lasts, and another one for the next, also from the same spot at the same corner
-	var nth: int = w.m.shots[q.team] + w.m.score[q.team] if w.m else 0
-	if fposmod(nth * 0.618034 + q.idx * 0.137 + q.swing_target.y * 7.3 + q.swing_target.z * 13.7, 1.0) > w.close_up(team, "read") * (1.0 if busy > 0.0 else w.close_up(team, "first")):
+	var nth := w.shot_nr(q.team)
+	if fposmod(nth * 0.618034 + q.idx * 0.137 + q.swing_target.y * 7.3 + q.swing_target.z * 13.7, 1.0) > w.close_up(team, "read") * (1.0 if busy > 0.0 or q.st == Sim.St.KNEES else w.close_up(team, "first")):      # a hand pass takes so long that they are ready for it
 		return Vector3.ZERO
 	var to := Vector3(q.swing_target.x * side, q.swing_target.y, q.swing_target.z)
 	var from := Vector3(w.bpos.x * side, w.bpos.y, w.bpos.z)
@@ -347,6 +355,34 @@ func _reads(w: Sim, gx: float) -> Vector3:
 		return Vector3.ZERO
 	var on := (gx - from.x) / maxf(to.x - from.x, 0.1)
 	return Vector3(lerpf(from.z, to.z, on), lerpf(from.y, to.y, on), (gx - from.x) / 20.0 + (0.0 if w.shot_live else maxf(q.swing_t - q.swing_len, 0.0) + Runner.swing_delay(q.swing_kind)))
+
+
+## Somebody of theirs on their knees with the ball in their hand, about to push it across to the broom (playtest, R48: they stood there as if it was a loose ball).
+func _hand_pass(w: Sim) -> Runner:
+	for q: Runner in w.runners:
+		if q.team != team and q.st == Sim.St.KNEES and not q.knee_struck and not q.out and w.dead_t <= 0.0 and q.pos.distance_to(pos) < w.n("goalie_hand_from"):
+			return q
+	return null
+
+
+## How soon they see it's going across, 0 to 1: different every time, and better goalies see it sooner.
+func _sees_hand(w: Sim, q: Runner) -> float:
+	var luck := fposmod(w.touches * 0.618034 + q.idx * 0.137, 1.0) - 0.5
+	return clampf(w.close_up(team, "hand") + luck * w.n("goalie_hand_vary"), 0.0, 1.0)
+
+
+## Along with it to where the broom will take it. Once it's there: down, with a leg out.
+func _goes_across(w: Sim, q: Runner, b: Vector2, gx: float) -> Vector2:
+	var sees := _sees_hand(w, q)
+	var end := q.pos + q.vel * 0.25 + q.fwd() * 0.52 + q.right() * q.knee_side * w.n("knee_reach")
+	var at := b.lerp(Vector2(end.x * side, end.y), sees * smoothstep(0.0, w.n("knee_set_time") + w.n("knee_push_time") * 0.5, q.st_t))
+	var spot := _angle(w, at)
+	if st in [UP, POST] and q.st_t > w.n("knee_set_time") + w.n("knee_push_time") * (1.25 - 0.5 * sees) and at.x < gx + 0.1:
+		_go(DOWN)
+	if st == DOWN:
+		st_t = minf(st_t, w.n("goalie_down_time"))
+		way = signf(at.y - pos.y) if absf(at.y - pos.y) > 0.5 else 0.0
+	return spot
 
 
 ## A rebound lying or flying about right in front, with one of theirs on it.
@@ -366,9 +402,10 @@ func _block(w: Sim, px: float, gx: float, b: Vector3, v: Vector3) -> bool:
 	if w.carrier >= 0 and w.runners[w.carrier].team != team and px < gx + 0.1:
 		var c: Runner = w.runners[w.carrier]
 		var d := Vector2(gx - px, b.z - pos.y).length()
-		close = d < w.n("goalie_block") * 0.6 or d < w.n("goalie_block") and (c.windup_t > 0.0 or c.swing_kind != "" or v.x > 2.5)
+		close = d < w.n("goalie_block") * 0.6 or d < w.n("goalie_block") and (c.windup_t > 0.0 or c.swing_kind != "" or v.x > 2.5) \
+				or st == DOWN and d < w.n("goalie_block_stay")      # no getting up with somebody that close: halfway up they can't do a thing
 	near_t = minf(near_t + Sim.DT, 1.2) if close else 0.0
-	if st == UP or st == POST:
+	if st == UP or st == POST or st == RISE and lie == 0.0 and close:      # getting up off their knees: straight back down
 		if near_t < w.n("goalie_block_wait"):
 			return false
 		_go(DOWN)
@@ -377,6 +414,12 @@ func _block(w: Sim, px: float, gx: float, b: Vector3, v: Vector3) -> bool:
 	way = signf(b.z - pos.y) if absf(b.z - pos.y) > 0.5 else 0.0       # a leg out after it
 	st_t = minf(st_t, w.n("goalie_down_time"))
 	return true
+
+
+## The ball's being carried past them. Do they throw themselves after it, or see that he can turn back? The same answer until the next shot, and better goalies fall for it less.
+func _bites(w: Sim) -> bool:
+	var nth := w.shot_nr(1 - team)
+	return fposmod(nth * 0.618034 + w.carrier * 0.137 + 0.31, 1.0) < w.close_up(team, "bite")
 
 
 ## The ball is beside or behind the net: one knee down with a shoulder on the near post.
@@ -561,7 +604,7 @@ func _use_broom(w: Sim) -> bool:
 			ours = minf(ours, q.pos.distance_to(b))
 	if w.carrier >= 0:
 		var c: Runner = w.runners[w.carrier]
-		if c.team == team or c.swing_kind != "" or w.m == null:
+		if c.team == team or c.swing_kind != "" or w.m == null and w.drill.is_empty():
 			return false
 		swing_rest = w.n("goalie_broom_rest")
 		if w.rnd() < w.close_up(team, "broom") * w.n("goalie_poke"):

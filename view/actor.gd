@@ -5,6 +5,7 @@ extends Node3D
 var fig: Figure
 var ring: MeshInstance3D
 var swing := ""
+var backhand := false                  # this swing, or the one they are winding up for
 var age := 9.0
 var push_t := 0.0
 var was_pos := Vector2.ZERO
@@ -33,6 +34,10 @@ static var eyes: Variant = null        # everybody watches this spot (a Vector3)
 var last := {}                         # what was last drawn, kept for replays
 
 var pull_t := -1.0                     # went too early on a face-off: seconds into pulling at a ball that isn't there, or -1
+var draw_t := -1.0                     # won a face-off: seconds since, or -1
+var draw_way := Vector2.ZERO           # and which way it went
+var draw_face := 0.0
+var _won := -1
 var lunge := Vector2.ZERO              # stretching for a ball while they swing at it
 var lunge_turn := 0.0
 var over_t := 0.0                      # coming over the boards
@@ -87,14 +92,41 @@ func _pull(w: Sim, p: Runner, dt: float) -> void:
 		pull_t = 0.0 if on else -1.0
 
 
+## Won a face-off: the broom takes the ball the way it goes (playtest's own ways, R47). The ball's already off: this is only the picture.
+func _won_draw(w: Sim, p: Runner, dt: float) -> void:
+	if w.m == null:
+		return
+	if draw_t >= 0.0:
+		draw_t += dt
+		if draw_t > float(w.m.r.draw_show) or p.st != Sim.St.RUN or p.swing_kind != "" or p.has_ball or w.m.phase != Match.Ph.PLAY:
+			draw_t = -1.0
+	if w.m.won_by != _won:
+		if _won < 0 and w.m.won_by == p.team and w.m.phase == Match.Ph.PLAY and p.st == Sim.St.RUN and w.m.centre(w, p.team) == p and p.pos.distance_to(w.m.spot) < 1.6:
+			draw_t = 0.0
+			draw_face = was_face
+			draw_way = w.ballv2().normalized() if w.ballv2().length() > 1.0 else -p.fwd()
+		_won = w.m.won_by
+
+
+## Lined up over the dot, waiting for it to drop?
+func _takes_draw(w: Sim, p: Runner) -> bool:
+	return w.m != null and p.st == Sim.St.RUN and not w.m.drawn and w.m.won_by < 0 and w.m.phase in [Match.Ph.DRAW, Match.Ph.PLAY] and w.m.centre(w, p.team) == p and p.pos.distance_to(w.m.spot) < 1.6
+
+
 func tick(w: Sim, p: Runner, dt: float) -> void:
 	ache_t = ache_t + dt if w.m and w.m.hurt_who == p.idx and p.lying() else 0.0
 	_pull(w, p, dt)
+	_won_draw(w, p, dt)
 	age += dt
 	push_t = maxf(push_t - dt, 0.0)
 	if cheer > 0.0:
 		party_t += dt
+	var beside := (w.ball2() - p.pos).dot(p.right()) * p.hand      # + is on their broom's side
+	if p.windup_t > 0.0:
+		backhand = p.side * p.hand < 0.0
 	if p.swing_kind != "" and (swing == "" or age > p.swing_len):
+		if w.ball2().distance_to(p.pos) < 2.4 and (absf(beside) > 0.12 or not p.swing_kind in ["half", "full", "golf"]):
+			backhand = beside < -0.12
 		swing = p.swing_kind
 		if swing != "kick" and swing != "flip" and swing != "golf" and w.bpos.y > 0.4 and w.bpos.y < 2.0 and w.ball2().distance_to(p.pos) < 3.0:
 			swing = "air"
@@ -140,6 +172,8 @@ func show_runner(w: Sim, p: Runner, bp: Vector3, a: float, dt: float) -> void:
 func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 	var rp := (was_pos.lerp(p.pos, a) if was_pos.distance_to(p.pos) < 1.0 else p.pos) + off + lunge
 	var rf := lerp_angle(was_face, p.face, a) + off_face + lunge_turn
+	if draw_t >= 0.0:                                # they take it first and turn after it
+		rf = lerp_angle(draw_face, rf, smoothstep(0.22, 0.52, draw_t + (a - 1.0) * Sim.DT))
 	var f := Vector2(cos(rf), sin(rf))
 	var rel := Vector2(bp.x, bp.z) - rp
 	var local := Vector3(rel.dot(f), bp.y, rel.dot(Vector2(-f.y, f.x)))
@@ -159,7 +193,8 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		ball = local
 	if w.m and w.m.phase == Match.Ph.DRAW:              # brooms down on the ice until it drops
 		ball = null
-	if pull_t >= 0.0:
+	var draws := draw_t >= 0.0 or _takes_draw(w, p)
+	if pull_t >= 0.0 or draws:
 		ball = null
 	var high: Variant = null
 	if (p.trap_t > 0.0 or p.hop_t > 0.0) and rel.length() < 2.4 and bp.y > 0.8:
@@ -189,7 +224,7 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 		local = Vector3(3.0, 0.6, 0.0)
 		ball = null
 		high = null
-	var d := {"pos": rp, "face": rf, "vel": was_vel.lerp(p.vel, a) if was_vel.distance_to(p.vel) < 2.5 else p.vel, "st": p.st, "fall": wrapf(p.fall_a - rf, -PI, PI) if p.st != Sim.St.DIVE and not p.dived else 0.0, "kind": fell, "dive": p.st == Sim.St.DIVE or p.dived and lying, "ball": ball, "windup": p.windup_t, "golf": p.golf_style, "swing": swing,
+	var d := {"pos": rp, "face": rf, "vel": was_vel.lerp(p.vel, a) if was_vel.distance_to(p.vel) < 2.5 else p.vel, "st": p.st, "fall": wrapf(p.fall_a - rf, -PI, PI) if p.st != Sim.St.DIVE and not p.dived else 0.0, "kind": fell, "dive": p.st == Sim.St.DIVE or p.dived and lying, "ball": ball, "windup": p.windup_t, "golf": p.golf_style and not backhand, "back": backhand and (swing != "" or p.windup_t > 0.0), "swing": swing,
 		"age": age, "delay": p.swing_delay(swing), "push": push_t, "has": p.has_ball or p.dive_hold, "side": p.knee_side, "limb": Vector2.ZERO,
 		"hop": p.hop_y(), "hit": p.hit_t > 0.0, "nudge": clampf((p.nudge_t - w.n("nudge_every") + w.n("nudge_show")) / w.n("nudge_show") * 2.0, 0.0, 1.0), "high": high,
 		"look": _sees(local, rp, rf), "cheer": cheer, "skid": p.skid, "meets": meets and ball != null, "jab": p.poke_t > 0.0 and ball != null,
@@ -203,6 +238,18 @@ func picture(w: Sim, p: Runner, bp: Vector3, a: float) -> Dictionary:
 	if pull_t >= 0.0:
 		d.pull = clampf((pull_t + (a - 1.0) * Sim.DT) / float(w.m.r.draw_pull), 0.0, 1.0)
 		d.pull_to = p.hand
+	if draws:
+		var dot := w.m.spot - rp
+		d.draw = -1.0 if draw_t < 0.0 else maxf(draw_t + (a - 1.0) * Sim.DT, 0.0)
+		d.draw_at = Vector3(dot.dot(f), 0.0, dot.dot(Vector2(-f.y, f.x)))
+		d.draw_way = Vector3(draw_way.dot(f), 0.0, draw_way.dot(Vector2(-f.y, f.x)))
+	if ball != null and p.has_ball and p.weave_len > 0.0 and p.windup_t <= 0.0 and swing == "":      # tapping it from side to side: how far along, and to where
+		d.weave = clampf((p.weave_t + (a - 1.0) * Sim.DT) / p.weave_len, 0.0, 1.0)
+		d.weave_to = p.weave_to
+		d.weave_mid = p.side * w.n("weave_mid")
+	if ball != null and p.has_ball and p.legs_t > 0.0 and swing == "":      # between their own feet: how far along
+		d.legs = clampf(1.0 - (p.legs_t + (1.0 - a) * Sim.DT) / w.n("legs_time"), 0.0, 1.0)
+		d.legs_go = w.n("legs_wait") / w.n("legs_time")
 	if over.has("vault"):
 		d.vault = over.vault
 	elif not over.is_empty():
@@ -473,7 +520,7 @@ func _cast() -> void:
 
 ## In between two moments on the tape. Things that start over (a new swing, somebody put somewhere else) don't glide.
 const GLIDES: Array[String] = ["vel", "limb", "windup", "hop", "skid", "push", "cheer", "side", "bend", "up"]
-const GLIDES_ON: Array[String] = ["age", "party_t", "ache"]
+const GLIDES_ON: Array[String] = ["age", "weave", "legs", "party_t", "ache"]
 const GLIDES_IF: Array[String] = ["ball", "look", "high"]
 
 static func between(one: Dictionary, two: Dictionary, a: float) -> Dictionary:

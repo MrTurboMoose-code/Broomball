@@ -15,14 +15,16 @@ var _last := {}
 var count := {}                         # for the tests
 var heard: Array = []                   # [name, power] since the tape last took them: a kept highlight has its sounds too
 var _hum: AudioStreamPlayer
+var _hums: Array[AudioStreamWAV] = []   # every take of the empty building
 var _crowd: AudioStreamPlayer
 var _crowd_level := 0.5
 var house := 1.0                       # how many people came: fewer make less noise
 var _crowd_now := 0.0
 
-## Arena music for stoppages, goals and breaks. Files are assets/music/<kind>_<n>.ogg
-const MUSIC := {"stop": 7, "break": 2, "goal": 1}
-var tunes := {"stop": [], "break": [], "goal": []}
+## Arena music for stoppages, goals and breaks, and what plays behind the menus. Files are assets/music/<kind>_<n>.ogg
+const MUSIC := {"stop": 7, "break": 2, "goal": 1, "menu": 3}
+const MENU_DB := -7.0                   # how much quieter it is behind the menus than in the arena
+var tunes := {"stop": [], "break": [], "goal": [], "menu": []}
 var playing := ""                       # which kind is on now
 var _song: AudioStreamPlayer
 var _horn: AudioStreamPlayer            # its own, or the next sixteen little sounds would cut it off
@@ -45,13 +47,13 @@ func _ready() -> void:
 		_players.append(p)
 	var hum := AudioStreamPlayer.new()
 	_hum = hum
-	var w: AudioStreamWAV = load("res://assets/sounds/arena.wav")
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = int(w.get_length() * w.mix_rate)
-	hum.stream = w
-	hum.volume_db = -34.0
+	for k in range(1, 10):
+		var at := "res://assets/sounds/arena%s.wav" % ("" if k == 1 else "_%d" % k)
+		if ResourceLoader.exists(at):
+			_hums.append(_round(load(at)))
+	hum.volume_db = -29.0
 	add_child(hum)
-	hum.play()
+	new_hum()
 	_song = AudioStreamPlayer.new()
 	for nm: String in ["Music", "Stands"]:                # Stands: the crowd and the horn
 		if AudioServer.get_bus_index(nm) < 0:
@@ -66,14 +68,24 @@ func _ready() -> void:
 		for k in int(MUSIC[kind]):
 			tunes[kind].append(load("res://assets/music/%s_%d.ogg" % [kind, k + 1]))
 	_crowd = AudioStreamPlayer.new()
-	var c: AudioStreamWAV = load("res://assets/sounds/crowd.wav")
-	c.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	c.loop_end = int(c.get_length() * c.mix_rate)
-	_crowd.stream = c
+	_crowd.stream = _round(load("res://assets/sounds/crowd.wav"))
 	_crowd.volume_db = -80.0
 	_crowd.bus = "Stands"
 	add_child(_crowd)
 	_crowd.play()
+
+
+## Goes round and round.
+static func _round(s: AudioStreamWAV) -> AudioStreamWAV:
+	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	s.loop_end = int(s.get_length() * s.mix_rate)
+	return s
+
+
+## The building sounds a little different from one game to the next.
+func new_hum() -> void:
+	_hum.stream = _hums.pick_random()
+	_hum.play()
 
 
 ## 0 to 100 each. The crowd has its own setting so it can be turned right off.
@@ -86,6 +98,7 @@ func set_volume(all: int, crowd: int) -> void:
 ## Your own recordings, by the names in SOUNDS.md: tap.wav, tap_2.wav... Yours take the place of all the built-in takes of that sound.
 func own_sounds(folder: String) -> void:
 	var mine := {}
+	var hums: Array[AudioStreamWAV] = []
 	for nm in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 		var s := _open(folder + "/" + nm)
 		var id := nm.get_basename().to_lower()
@@ -96,12 +109,15 @@ func own_sounds(folder: String) -> void:
 				mine[id] = [] as Array[AudioStream]
 			mine[id].append(s)
 		elif s is AudioStreamWAV and id in ["crowd", "arena"]:          # these two go round and round
-			s.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			s.loop_end = int(s.get_length() * s.mix_rate)
-			var p := _crowd if id == "crowd" else _hum
-			p.stream = s
-			p.play()
+			if id == "arena":
+				hums.append(_round(s))
+			else:
+				_crowd.stream = _round(s)
+				_crowd.play()
 	_streams.merge(mine, true)
+	if not hums.is_empty():
+		_hums = hums
+		new_hum()
 
 
 static func _open(at: String) -> AudioStream:
@@ -112,13 +128,17 @@ static func _open(at: String) -> AudioStream:
 	return null
 
 
-## Your own songs: any .mp3, .ogg or .wav in this folder. Names starting with goal or break are for those, the rest are for stoppages.
+## Your own songs: any .mp3, .ogg or .wav in this folder. Names starting with goal, break or menu are for those, the rest are for stoppages.
 func own_music(folder: String) -> void:
-	var mine := {"stop": [], "break": [], "goal": []}
+	var mine := {"stop": [], "break": [], "goal": [], "menu": []}
 	for nm in DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray():
 		var s := _open(folder + "/" + nm)
 		if s:
-			mine["goal" if nm.to_lower().begins_with("goal") else ("break" if nm.to_lower().begins_with("break") else "stop")].append(s)
+			var kind := "stop"
+			for k: String in ["goal", "break", "menu"]:
+				if nm.to_lower().begins_with(k):
+					kind = k
+			mine[kind].append(s)
 	for kind: String in mine:
 		if not (mine[kind] as Array).is_empty():
 			tunes[kind] = mine[kind]
@@ -141,7 +161,7 @@ func duck(on: bool, dt: float) -> void:
 
 
 func _song_db() -> float:
-	return linear_to_db(maxf(_song_level * 0.8, 0.0001))
+	return linear_to_db(maxf(_song_level * 0.8, 0.0001)) + (MENU_DB if playing == "menu" else 0.0)
 
 
 ## Something different from last time, straight in on the beat.
@@ -162,6 +182,14 @@ func music(kind: String, wait := 0.0) -> void:
 	_song_fade = create_tween()
 	_song_fade.tween_interval(maxf(wait, 0.01))
 	_song_fade.tween_callback(_song.play)
+
+
+## Behind the menus: starts softly, and when a song is over the next one comes.
+func behind_menu(on: bool) -> void:
+	if on and _song_level > 0.0 and (playing != "menu" or not _song.playing and (_song_fade == null or not _song_fade.is_running())):
+		music("menu")
+	elif not on and playing == "menu":
+		hush(1.2)
 
 
 func hush(seconds := 0.7) -> void:

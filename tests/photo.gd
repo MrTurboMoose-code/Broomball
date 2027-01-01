@@ -88,5 +88,6 @@ func _go() -> void:
 	var hello := spy.hello(); check("saying hello doesn't either", not '"photo"' in str(hello) and str(hello).contains("Photo Person") and str(hello).contains("Photo Team"))
 	var back: Dictionary = start[0][1].home; main.put_photos_back(back)
 	check("your own people get theirs back on your side", back.goalie.has("photo") and back.players[2].has("photo"))
+	back.players[2].number = 99; main.put_photos_back(back); check("... also with another number, because your own player has theirs", back.players[2].has("photo") and not back.players[3].has("photo"))
 	var sly: Dictionary = main.side(0, false).duplicate(true); sly.players[0].photo = p.photo.duplicate(); main.put_photos_back(sly); check("a friend can't send you one", not sly.players[0].has("photo"))
 	print("PHOTO: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

@@ -16,7 +16,10 @@ static func put(b: StreamPeerBuffer, o: Object, list: Dictionary) -> void:
 		if list[k] in ["b", "z"]:
 			bits |= int(o.get(k) != 0.0 if list[k] == "z" else o.get(k)) << n
 			n += 1
-	if n > 16:
+	if n > 32:
+		b.put_u32(bits & 0xffffffff)
+		b.put_u16(bits >> 32)
+	elif n > 16:
 		b.put_u32(bits)
 	elif n > 0:
 		b.put_u16(bits)
@@ -43,6 +46,8 @@ static func put(b: StreamPeerBuffer, o: Object, list: Dictionary) -> void:
 static func take(b: StreamPeerBuffer, o: Object, list: Dictionary) -> void:
 	var n := list.values().count("b") + list.values().count("z")
 	var bits := b.get_u32() if n > 16 else b.get_u16() if n > 0 else 0
+	if n > 32:
+		bits |= b.get_u16() << 32
 	n = 0
 	for k: String in list:
 		match list[k]:
@@ -100,6 +105,7 @@ static func put_game(b: StreamPeerBuffer, w: Sim) -> void:
 	b.put_u8(m.pens.size())
 	for p: Dictionary in m.pens:
 		b.put_u8(p.who)
+		b.put_u8(m.man(w, p))
 		b.put_float(p.t)
 	for k in 2:                            # the lines: who's on, how much they have left, who's hurt
 		b.put_u8(m.line[k] | mini(m.ref_hits[k], 15) << 4)
@@ -151,7 +157,7 @@ static func take_game(b: StreamPeerBuffer, w: Sim) -> void:
 			take(b, s, Fight.Boxer.STATE)
 	m.pens.clear()
 	for k in b.get_u8():
-		m.pens.append({"who": b.get_u8(), "t": b.get_float()})
+		m.pens.append({"who": b.get_u8(), "man": b.get_u8(), "t": b.get_float()})
 	for k in 2:
 		var on := b.get_u8()
 		m.line[k] = on & 15

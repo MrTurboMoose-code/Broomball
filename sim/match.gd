@@ -55,6 +55,7 @@ var ps := -1                               # team taking a penalty shot, or -1. 
 var ps_t := 0.0                            # how long it has been going
 var call_t := 0.0                          # someone is calling for a pass
 var pens: Array[Dictionary] = []           # {who, t}, and big = a major: a goal doesn't end it
+var moved := {}                             # spots where somebody came out of the box who belongs in another one: no running off to the bench for that
 var also: Array[Dictionary] = []           # penalties that start at the next line-up, besides foul_who's
 var dropper := -1                          # which referee is dropping the ball, or -1
 var let_go := 0.0                          # seconds since they let go of it (stops at 1)
@@ -169,6 +170,7 @@ func _sides(w: Sim) -> void:
 ## Put the right people in the right shirts.
 func _dress(w: Sim) -> void:
 	var up := [five(0, w), five(1, w)]
+	moved.clear()
 	for p: Runner in w.runners:
 		if p.job == 5:
 			p.who = _sixth(w, p.team)
@@ -178,15 +180,16 @@ func _dress(w: Sim) -> void:
 		p.energy = fresh[p.team][p.who]
 
 
-## The five for this line. Anybody hurt is covered: the same job on another line first, then whoever's fit.
+## The five for this line. Anybody hurt, or waiting in the penalty box for their turn, is covered: the same job on another line first, then whoever's fit.
 func five(team: int, w: Sim, which := -1) -> Array[int]:
 	var size := (teams[team].players as Array).size()
 	var at := (line[team] if which < 0 else which) * 5
 	var out: Array[int] = []
 	for job in 5:
-		out.append((at + job) % size)
+		var p: Runner = w.runners[team * 5 + job]
+		out.append(p.who if which < 0 and p.out and _boxed(p.idx) else (at + job) % size)      # an empty spot is whoever sits for it
 	for job in 5:
-		if hurt[team][out[job]] <= 0.0:
+		if hurt[team][out[job]] <= 0.0 and (not _sits(w, team, out[job]) or out[job] == w.runners[team * 5 + job].who and w.runners[team * 5 + job].out):
 			continue
 		var tries: Array[int] = []
 		for k in range(5, size, 5):
@@ -200,24 +203,39 @@ func five(team: int, w: Sim, which := -1) -> Array[int]:
 	return out
 
 
-## In the penalty box right now?
+## In the penalty box right now, or on their way there?
 func _sits(w: Sim, team: int, who: int) -> bool:
 	for o in pens:
-		if _team_of(o.who) == team and w.runners[o.who].who == who:
+		if _team_of(o.who) == team and man(w, o) == who:
 			return true
 	return false
 
 
+## Whose penalty it is, as a place on the team list. A spot on the ice can be somebody else's by the time they start serving.
+func man(w: Sim, o: Dictionary) -> int:
+	return o.get("man", w.runners[o.who].who)
+
+
+## Is this one on the ice, in any spot?
+func _plays(w: Sim, team: int, who: int) -> Runner:
+	for p: Runner in w.runners:
+		if p.team == team and not p.out and p.who == who:
+			return p
+	return null
+
+
 ## Who should be in this spot, now that this line is up.
 func _wanted(w: Sim, p: Runner) -> int:
-	var k := five(p.team, w)[p.job]
-	var x := w.runners[10 + p.team]
-	return p.who if not x.out and x.who == k else k      # already out there as the extra player: this one stays on
+	var up := five(p.team, w)
+	var k := up[p.job]
+	if p.who == k or moved.has(p.idx) and p.who in up:
+		return p.who
+	return p.who if _plays(w, p.team, k) else k          # already out there, as the extra player or out of the penalty box: this one stays on
 
 
 func _boxed(idx: int) -> bool:
-	for o in pens:
-		if o.who == idx:
+	for k in pens.size():
+		if pens[k].who == idx and _serving(k):
 			return true
 	return false
 
@@ -231,7 +249,7 @@ func _sixth(w: Sim, team: int) -> int:
 		if p.team == team and p.job < 5:
 			busy[p.who] = true
 	for k in list.size():
-		if not busy.has(k) and hurt[team][k] <= 0.0 and (best < 0 or float(list[k].shot) + fresh[team][k] > float(list[best].shot) + fresh[team][best]):
+		if not busy.has(k) and hurt[team][k] <= 0.0 and not _sits(w, team, k) and (best < 0 or float(list[k].shot) + fresh[team][k] > float(list[best].shot) + fresh[team][best]):
 			best = k
 	return maxi(best, 0)
 
@@ -627,10 +645,10 @@ func after(w: Sim) -> void:
 	for team in 2:
 		for k in (hurt[team] as Array).size():
 			hurt[team][k] = maxf(hurt[team][k] - tick, 0.0)
-	for k in mini(pens.size(), 4):
+	for k in pens.size():
 		if _serving(k):
 			pens[k].t -= tick
-	for k in range(pens.size() - 1, -1, -1):
+	for k in range(pens.size() - 1 if drawn else -1, -1, -1):      # nobody comes out during a face-off: they'd be the centre, and whoever is on the dot wouldn't (playtest, R47)
 		if pens[k].t <= 0.0:
 			_back_on(w, k)
 	_follow_control(w)
@@ -1002,7 +1020,7 @@ func in_net(w: Sim, s: float) -> void:
 	if foul_who >= 0 and w.runners[foul_who].team != team and not foul_kind in MAJORS:      # scoring wipes out a waiting penalty
 		foul_who = -1
 	for k in (pens.size() if ps < 0 else 0):                     # and lets one shorthanded player back on
-		if not pens[k].get("big", false) and w.runners[pens[k].who].team != team and _count_out(w, 1 - team) > _count_out(w, team):
+		if _serving(k) and not pens[k].get("big", false) and w.runners[pens[k].who].team != team and _count_out(w, 1 - team) > _count_out(w, team):
 			if pens[k].get("more", false) and pens[k].t > float(r.smack_minutes) * 60.0:      # two of them in a row: that was the first
 				pens[k].t = float(r.smack_minutes) * 60.0
 			else:
@@ -1231,7 +1249,7 @@ func judge_hit(w: Sim, p: Runner, q: Runner, dir: Vector2, power: float) -> void
 		if mad_at < 0 and r.fights and not quiet and w.person(p.idx) and w.rnd() < float(r.dirty_chance):
 			_anger(w, p, 1.0)
 		foul(w, p, "boarding" if boards else "from_behind", q)
-	elif q.since_ball > r.late_hit and w.carrier != q.idx and w.ball2().distance_to(q.pos) > 2.5:
+	elif power > w.n("hit_stumble") and q.since_ball > r.late_hit and w.carrier != q.idx and w.ball2().distance_to(q.pos) > 2.5:      # a bump that does nothing to them is let go (playtest, R48)
 		foul(w, p, "interference", q)
 	elif w.contact == "book" and power > w.n("hit_down") * 1.35:
 		foul(w, p, "roughing", q)
@@ -1361,18 +1379,34 @@ func _pen_spot(p: Runner) -> Vector2:
 func _count_out(w: Sim, team: int) -> int:
 	var c := 0
 	for k in pens.size():
-		if w.runners[pens[k].who].team == team and w.runners[pens[k].who].out:
+		if _team_of(pens[k].who) == team and _serving(k) and w.runners[pens[k].who].out:
 			c += 1
 	return c
 
 
-func _serving(k: int) -> bool:                 # at most two a side sit at once; a third waits their turn
-	var team := _team_of(pens[k].who)
-	var ahead := 0
+func _serving(k: int) -> bool:                 # at most two a side at once, a third waits their turn in the box. And somebody with two does one after the other
+	var ahead: Array[Dictionary] = []
 	for j in k:
-		if _team_of(pens[j].who) == team:
-			ahead += 1
-	return ahead < 2
+		if _team_of(pens[j].who) != _team_of(pens[k].who):
+			continue
+		if _same(pens[j], pens[k]):
+			return false
+		if not ahead.any(_same.bind(pens[j])):
+			ahead.append(pens[j])
+	return ahead.size() < 2
+
+
+## Two penalties for the same one?
+func _same(a: Dictionary, b: Dictionary) -> bool:
+	return a.man == b.man if a.has("man") and b.has("man") else a.who == b.who
+
+
+## Somebody is waiting for their turn: whoever's penalty ends now doesn't come back on, there'd be too many (playtest, R47).
+func next_in_line(team: int) -> bool:
+	for k in pens.size():
+		if _team_of(pens[k].who) == team and not _serving(k):
+			return true
+	return false
 
 
 func _team_of(idx: int) -> int:
@@ -1382,17 +1416,73 @@ func _team_of(idx: int) -> int:
 func _back_on(w: Sim, k: int) -> void:
 	if quiet:
 		return
-	var p: Runner = w.runners[pens[k].who]
+	_name_them(w)
+	var over := pens[k]
+	var p: Runner = w.runners[over.who]
+	var busy: Array[Dictionary] = []
+	for j in pens.size():
+		if _serving(j):
+			busy.append(pens[j])
 	pens.remove_at(k)
-	for o in pens:
-		if o.who == p.idx:
+	for j in pens.size():
+		var o := pens[j]
+		if _team_of(o.who) != p.team or not _serving(j) or busy.any(func(q: Dictionary) -> bool: return is_same(q, o)):
+			continue
+		if _same(o, over):                         # their next one starts
+			o.who = over.who                       # on the spot they left empty, which can be another one than when they got it (R48)
 			return
+		var on := _plays(w, p.team, o.man)
+		if on and on.job < 5:                      # nobody to play for them, so they were still out there: they go now, and this one comes back
+			o.who = on.idx
+		elif not stays_out(w, p):                  # they were in the box already, with somebody playing for them. That goes on: this one's spot stays empty instead
+			_wears(w, p, o.man)
+			o.who = p.idx
+			moved[p.idx] = true
+			return
+		else:                                      # the one position somebody plays all game comes back on, so another spot is empty
+			var q: Runner = w.runners[o.who]
+			for job in 5:
+				if q.out:
+					q = w.runners[p.team * 5 + job]
+			_send_off(w, q)
+			_wears(w, q, o.man)
+			o.who = q.idx
+			moved[q.idx] = true
 	w.say("penalty_over", 1.0, p)
 	_fill(w)
 
 
+## The spot a person has for the whole game, and it's this one?
+func stays_out(w: Sim, p: Runner) -> bool:
+	return w.human_team == [p.team] and p.job == int(r.get("stay", -1))
+
+
+func _wears(w: Sim, p: Runner, who: int) -> void:
+	fresh[p.team][p.who] = p.energy
+	p.who = who
+	wear(p)
+	p.energy = fresh[p.team][who]
+
+
+## The extra player got one: somebody else sits, the goalie is coming back anyway.
+func _for_extra(w: Sim, idx: int) -> int:
+	var team := _team_of(idx)
+	for job: int in [2, 1, 4, 3, 0]:
+		var p: Runner = w.runners[team * 5 + job]
+		if not p.out and not _sits(w, team, p.who):
+			return p.idx
+	return team * 5
+
+
+func _name_them(w: Sim) -> void:
+	for o in pens:
+		if not o.has("man"):
+			o.man = w.runners[o.who].who
+
+
 ## Who's on the ice: five a side (three in overtime), less anyone in the box, but never fewer than three (two in overtime).
 func _fill(w: Sim) -> void:
+	_name_them(w)
 	var full := 3 if half >= 3 else 5      # every overtime, not only the first (playtest, R35)
 	for team in 2:
 		var box: Array[int] = []
@@ -1417,7 +1507,7 @@ func _fill(w: Sim) -> void:
 				p.back_face = p.face
 				p.vel = Vector2.ZERO
 				p.st = Sim.St.RUN
-				if w.human_team == [team] and p.job == int(r.get("stay", -1)):      # you're back
+				if stays_out(w, p):                # you're back
 					w.set_ctrl(0, p.idx)
 			elif not on and not p.out:
 				_send_off(w, p)
@@ -1568,18 +1658,19 @@ func after_stop(w: Sim) -> void:
 		foul_who = -1
 		_start_shot(w)
 		return
-	if foul_who >= 10:                             # the extra player: somebody else sits, the goalie is coming back anyway
-		for job: int in [2, 1, 4, 3, 0]:
-			if not _boxed(_team_of(foul_who) * 5 + job):
-				foul_who = _team_of(foul_who) * 5 + job
-				break
+	if foul_who >= 10:
+		foul_who = _for_extra(w, foul_who)
 	if foul_who >= 0:
 		pens.append({"who": foul_who, "t": _sentence(), "big": foul_kind in MAJORS, "more": mood == 3})
 		foul_who = -1
 		mood = 0
 		_fill(w)
 	if not also.is_empty():
-		pens.append_array(also)
+		for o in also:
+			if o.who >= 10:
+				o.who = _for_extra(w, o.who)
+			pens.append(o)
+			_name_them(w)
 		also.clear()
 		_fill(w)
 	if next == "over":

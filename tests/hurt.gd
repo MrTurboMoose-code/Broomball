@@ -77,5 +77,5 @@ func _go() -> void:
 	check("music can be turned off", main.sounds.playing == "")
 	main.sounds.set_music(50); main.sounds.music("stop"); main.show_menu()
 	for k in 5: await process_frame
-	check("no arena music in the menus", main.sounds.playing == "")
+	check("no arena music in the menus", main.sounds.playing in ["", "menu"])
 	print("HURT: ", "ALL PASSED" if bad == 0 else "%d FAILED" % bad); quit(int(bad > 0))

@@ -1,20 +1,22 @@
 #!/bin/bash
 # Runs every test part side by side. Usage: tests/run.sh     JOBS=6 tests/run.sh = fewer at once, when the PC is busy with something else
+# SPARE=1 JOBS=4 tests/run.sh = when the PC is short of memory: the online groups (19 copies of the game) go one after the other
 cd "$(dirname "$0")/.."
 G="${GODOT:-$LOCALAPPDATA/Godot/4.8/Godot_v4.8-stable_win64_console.exe}"
 O=$(mktemp -d); pids=(); names=(); T0=$SECONDS
 # The online pairs go first, since they need each other. The rest wait for a free place, so nobody runs out of time.
 slot() { while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-10}" ]; do sleep 0.2; done; }
+spare() { while [ -n "$SPARE" ] && [ "$(jobs -rp | wc -l)" -gt 0 ]; do sleep 0.2; done; }
 # online plays like solo: switching on the same team, replays, pausing, line changes
 lk() { timeout 75 "$G" --headless --path . -s tests/like_solo.gd -- --no-settings --no-helper --port=$1 to=127.0.0.1:$1 --lag=100 --loss=3 "${@:3}" $2 > "$O/lk$1$2" 2>&1 & pids+=($!); names+=("lk$1$2"); }
-for m in host join; do lk 24821 $m side=together part=a; lk 24822 $m part=b; lk 24823 $m part=c --best; done
+for m in host join; do lk 24821 $m side=together part=a; lk 24822 $m part=b; lk 24823 $m part=c --best; done; spare
 # online: two copies play each other over a bad connection, and one leaves
 on() { timeout 70 "$G" --headless --path . -s tests/play.gd -- --no-settings --no-helper --port=$1 to=127.0.0.1:$1 "${@:3}" $2 > "$O/on$1$2" 2>&1 & pids+=($!); names+=("on$1$2"); }
-for m in host join; do on 24801 $m --lag=100 --loss=3 secs=15; on 24802 $m leave=join kind=women; on 24803 $m league=mixed secs=12; done
+for m in host join; do on 24801 $m --lag=100 --loss=3 secs=15; on 24802 $m leave=join kind=women; on 24803 $m league=mixed secs=12; done; spare
 # five people in one game: one pauses, one leaves, and they play again
-for n in 0 1 2 3 4; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24855 to=127.0.0.1:24855 --lag=60 --loss=2 busy people=5 n=$n > "$O/crowd$n" 2>&1 & pids+=($!); names+=("crowd$n"); done
+for n in 0 1 2 3 4; do timeout 100 "$G" --headless --path . -s tests/crowd.gd -- --no-settings --no-helper --port=24855 to=127.0.0.1:24855 --lag=60 --loss=2 busy people=5 n=$n > "$O/crowd$n" 2>&1 & pids+=($!); names+=("crowd$n"); done; spare
 sn() { timeout 75 "$G" --headless --path . -s tests/scenes_net.gd -- --no-settings --scenes --no-helper --port=24841 to=127.0.0.1:24841 --lag=80 --loss=2 $1 > "$O/sn$1" 2>&1 & pids+=($!); names+=("sn$1"); }
-for m in host join; do sn $m; done
+for m in host join; do sn $m; done; spare
 # the longest ones start early
 for k in a b; do slot; timeout 110 "$G" --headless --path . -s tests/test_extra.gd -- part=$k > "$O/extra_$k" 2>&1 & pids+=($!); names+=("extra_$k"); done
 for k in a b c0 c1 c2; do slot; timeout 170 "$G" --headless --path . -s tests/test_season.gd -- part=$k > "$O/season_$k" 2>&1 & pids+=($!); names+=("test_season $k"); done
@@ -46,6 +48,7 @@ slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/holds.gd > "$O
 for k in 21 22; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/mash.gd -- --no-settings 4000 $k > "$O/mash$k" 2>&1 & pids+=($!); names+=("mash$k"); done
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/touch.gd -- --no-settings seconds=30 > "$O/touch" 2>&1 & pids+=($!); names+=("touch")
 slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/touch.gd -- --no-settings seconds=30 tight > "$O/touch2" 2>&1 & pids+=($!); names+=("touch2")
+slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/pause.gd -- --no-settings --phone > "$O/pause_phone" 2>&1 & pids+=($!); names+=("pause_phone")
 for t in phone phone_aim; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings --phone > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for k in a b; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/easy.gd -- --no-settings --phone part=$k > "$O/easy_$k" 2>&1 & pids+=($!); names+=("easy_$k"); done
 nb() { timeout 75 "$G" --headless --path . -s tests/nearby.gd -- --no-settings --no-helper --near=$1 --port=$2 $3 > "$O/near_$3" 2>&1 & pids+=($!); names+=("near_$3"); }
@@ -57,6 +60,9 @@ slot; timeout 75 "$G" --headless --path . -s tests/own_sounds.gd > "$O/ownsounds
 slot; timeout 75 "$G" --headless --path . -s tests/nets.gd > "$O/nets" 2>&1 & pids+=($!); names+=("nets")
 for k in "0" "1 conceded" "2"; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/goal_show.gd -- --no-settings set=$k > "$O/goal_${k// /_}" 2>&1 & pids+=($!); names+=("goal_$k"); done
 for k in 0 1 2; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/save_show.gd -- --no-settings set=$k > "$O/save_$k" 2>&1 & pids+=($!); names+=("save_$k"); done
+slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/draw_won.gd -- --no-settings > "$O/draw_won" 2>&1 & pids+=($!); names+=("draw_won")
+slot; timeout 75 "$G" --headless --path . -s tests/weave.gd > "$O/weave" 2>&1 & pids+=($!); names+=("weave")
+for t in "seed=300" "seed=401 against"; do slot; timeout 100 "$G" --headless --path . -s tests/draw_two.gd -- games=2 fouls $t > "$O/draw_two_${t// /_}" 2>&1 & pids+=($!); names+=("draw_two $t"); done
 slot; timeout 75 "$G" --headless --path . -s tests/heads.gd > "$O/heads" 2>&1 & pids+=($!); names+=("heads")
 slot; timeout 75 "$G" --headless --path . -s tests/slide.gd > "$O/slide" 2>&1 & pids+=($!); names+=("slide")
 slot; timeout 75 "$G" --headless --path . -s tests/mates_rules.gd > "$O/mates_rules" 2>&1 & pids+=($!); names+=("mates_rules")
@@ -79,8 +85,11 @@ slot; timeout 90 "$G" --headless --fixed-fps 60 --path . -s tests/rinks.gd -- --
 slot; timeout 150 "$G" --headless --path . -s tests/slips.gd > "$O/slips" 2>&1 & pids+=($!); names+=("slips")
 for k in a b c; do slot; timeout 130 "$G" --headless --path . -s tests/net_front.gd -- part=$k > "$O/net_front_$k" 2>&1 & pids+=($!); names+=("net_front_$k"); done
 for k in a b c; do slot; timeout 100 "$G" --headless --path . -s tests/holding.gd -- part=$k > "$O/holding_$k" 2>&1 & pids+=($!); names+=("holding_$k"); done
-for k in 0 1 2 3; do slot; timeout 130 "$G" --headless --path . -s tests/own_end.gd -- n=20 part=$k > "$O/own_end_$k" 2>&1 & pids+=($!); names+=("own_end_$k"); done
+for k in 0 1 2 3; do slot; timeout 280 "$G" --headless --path . -s tests/own_end.gd -- n=40 part=$k > "$O/own_end_$k" 2>&1 & pids+=($!); names+=("own_end_$k"); done
 for k in medium hard; do slot; timeout 130 "$G" --headless --path . -s tests/standoff.gd -- foe=$k > "$O/standoff_$k" 2>&1 & pids+=($!); names+=("standoff_$k"); done
+for t in "only=rules" "only=games seed=1" "only=games seed=3" "only=games seed=5"; do slot; timeout 110 "$G" --headless --path . -s tests/box_all.gd -- --no-settings $t > "$O/box_all_${t// /_}" 2>&1 & pids+=($!); names+=("box_all $t"); done
+for t in 0 1; do slot; timeout 120 "$G" --headless --fixed-fps 60 --path . -s tests/box_five.gd -- --no-settings team=$t > "$O/box_five_$t" 2>&1 & pids+=($!); names+=("box_five $t"); done
+for t in legs_through flip_over; do slot; timeout 75 "$G" --headless --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 slot; timeout 75 "$G" --headless --path . -s tests/box_out.gd > "$O/box_out" 2>&1 & pids+=($!); names+=("box_out")
 for t in "box_moods.gd"; do slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$t -- --no-settings --scenes > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
 for t in sitting deep_view leagues; do slot; timeout 100 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done
@@ -94,6 +103,16 @@ slot; timeout 75 "$G" --headless --path . -s tests/reach.gd > "$O/reach" 2>&1 & 
 for k in loose shots out size; do slot; timeout 100 "$G" --headless --path . -s tests/goalie_moves.gd -- part=$k > "$O/goalie_moves_$k" 2>&1 & pids+=($!); names+=("goalie_moves_$k"); done
 for k in 0 1 2 3; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/box_two.gd -- --no-settings order=$k > "$O/box_two_$k" 2>&1 & pids+=($!); names+=("box_two_$k"); done
 slot; timeout 60 "$G" --headless --path . -s tests/grip.gd > "$O/grip" 2>&1 & pids+=($!); names+=("grip")
+slot; timeout 110 "$G" --headless --path . -s tests/pack_moves.gd > "$O/pack_moves" 2>&1 & pids+=($!); names+=("pack_moves")
+slot; timeout 60 "$G" --headless --path . -s tests/backhand.gd > "$O/backhand" 2>&1 & pids+=($!); names+=("backhand")
+slot; timeout 60 "$G" --headless --path . -s tests/jump.gd > "$O/jump" 2>&1 & pids+=($!); names+=("jump")
+slot; timeout 60 "$G" --headless --path . -s tests/backhand_play.gd > "$O/backhand_play" 2>&1 & pids+=($!); names+=("backhand_play")
+for t in "" --phone; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/backhand_run.gd -- --no-settings $t > "$O/backhand_run$t" 2>&1 & pids+=($!); names+=("backhand_run$t"); done
+for k in "level=easy part=hand" "level=medium part=hand" "level=hard part=hand" "level=medium part=far" "level=easy part=far"; do slot; timeout 170 "$G" --headless --path . -s tests/odds.gd -- $k n=60 check > "$O/odds_${k// /_}" 2>&1 & pids+=($!); names+=("odds $k"); done
+for k in easy medium hard; do slot; timeout 110 "$G" --headless --path . -s tests/odds.gd -- level=$k part=cross n=8 check > "$O/cross_$k" 2>&1 & pids+=($!); names+=("cross_$k"); done
+slot; timeout 60 "$G" --headless --path . -s tests/drill.gd > "$O/drill" 2>&1 & pids+=($!); names+=("drill")
+slot; timeout 60 "$G" --headless --path . -s tests/line_grab.gd > "$O/line_grab" 2>&1 & pids+=($!); names+=("line_grab")
+for t in "intro --intro" menu_music more_below "more_below --phone"; do set -- $t; slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$1.gd -- --no-settings $2 > "$O/$1$2" 2>&1 & pids+=($!); names+=("$t"); done
 slot; timeout 60 "$G" --headless --path . -s tests/legs.gd > "$O/legs" 2>&1 & pids+=($!); names+=("legs")
 for k in offside icing penalty; do slot; timeout 110 "$G" --headless --fixed-fps 60 --path . -s tests/arm_text.gd -- --no-settings part=$k > "$O/arm_$k" 2>&1 & pids+=($!); names+=("arm_text $k"); done
 for t in seen_show; do slot; timeout 75 "$G" --headless --fixed-fps 60 --path . -s tests/$t.gd -- --no-settings > "$O/$t" 2>&1 & pids+=($!); names+=("$t"); done

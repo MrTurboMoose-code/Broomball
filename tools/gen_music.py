@@ -18,6 +18,11 @@ TRACKS = {  # id: (what it sounds like, seconds)
     "break_1": ("Instrumental upbeat classic rock, groovy guitar riff, bass and drums, feel good intermission music, 118 BPM", 60),
     "break_2": ("Instrumental funky upbeat dance pop, slap bass, bright synths, claps, intermission show music, 115 BPM", 60),
     "goal_1": ("Instrumental goal celebration anthem, euphoric arena rock, soaring guitar lead, huge drums, triumphant, crowd party, 135 BPM", 30),
+    # behind the menus (playtest, R48): pump-up, but nothing too heavy or loud
+    "menu_1": ("Instrumental driving indie rock, palm muted electric guitar, steady punchy drums, warm bass, building excitement before the big game, confident, clean mix, 120 BPM", 100),
+    "menu_2": ("Instrumental sports broadcast theme, electronic rock, pulsing synth bass, tight drums, hopeful guitar melody, anticipation and excitement, clean mix, 124 BPM", 100),
+    "menu_3": ("Instrumental groovy hip hop rock beat, funky guitar riff, boom bap drums, deep bass, swagger, pre-game locker room hype, relaxed energy, 98 BPM", 100),
+    "menu_4": ("Instrumental upbeat garage rock, hand claps, catchy guitar hook, driving bass, energetic and fun, video game menu music, 132 BPM", 100),
 }
 
 out, takes = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 3

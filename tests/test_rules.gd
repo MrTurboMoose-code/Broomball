@@ -154,6 +154,12 @@ func _init() -> void:
 		v.face = c[1]; v.back_face = c[2]; h.pos = Vector2(-0.8, 0)
 		w.m.judge_hit(w, h, v, Vector2(1, 0), c[3])
 		check(c[0], (w.m.foul_who == 0) == c[4])
+	# --- away from the ball: only when it does something to them (playtest, R48)
+	for c: Array in [["a hit away from the ball is interference", 5.0, true], ["making them stumble too", 3.4, true], ["a light bump isn't", 3.0, false], ["hardly touching them isn't", 0.5, false]]:
+		w = flow(Vector2(12, 0)); var v2 := w.runners[5]; var h2 := w.runners[0]
+		v2.pos = Vector2(0, 0); v2.face = PI; v2.back_face = PI; v2.since_ball = 9.0; h2.pos = Vector2(-0.7, 0)
+		w.m.judge_hit(w, h2, v2, Vector2(1, 0), c[1])
+		check(c[0], (w.m.foul_who == 0 and w.m.foul_kind == "interference") == c[2])
 	# --- tips and one-timers
 	w = flow(Vector2(12, 0)); w.runners[7].pos = Vector2(16, -9); w.runners[2].pos = Vector2(23, 0.2); w.runners[2].face = PI; w.set_ctrl(0, 2); w.runners[2].lost_t = 0.0
 	w.touch(w.runners[3], "broom"); w.shot_away(w.runners[3]); w.bpos = Vector3(16, 0.2, 0.2); w.bvel = Vector3(20, 0.5, 0)

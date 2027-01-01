@@ -53,7 +53,7 @@ func broom() -> void:
 			var said := run(w, 45, "sweep"); did += int(said.has("sweep")); got += int(said.has("smother"))
 			if said.has("sweep"): run(w, 25); away += int(absf(w.bpos.z) > 1.5)
 			w = game(sd * 17 + 2, lv); g = w.goalies[1]; var c := w.runners[0]; var y := 1.0 if sd % 2 else -1.0      # carried across the front of the crease
-			c.pos = Vector2((24.0 + sd % 3 * 0.15) * g.side, 2.4 * y); c.face = -y * PI / 2; loose(w, Vector2(3.0, 1.7 * y)); c._gain(w, "broom")
+			c.pos = Vector2((24.0 + sd % 3 * 0.15) * g.side, 2.4 * y); c.face = -y * PI / 2; loose(w, Vector2(3.0, 1.7 * y)); c._gain(w, "broom"); c.side = 0.6      # half of them carry it on the goalie's side, the others away from them
 			for k in 70:
 				var i := still(w); i[0].move = Vector2(0, -0.6 * y); w.step([], i)
 				if w.events.any(func(e: Dictionary) -> bool: return e.type == "goalie_poke"): poked += 1; break

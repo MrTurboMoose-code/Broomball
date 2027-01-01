@@ -24,7 +24,12 @@ func side(w: Sim, at: int, dt: float, was: float) -> float:
 	var p := w.runners[at]
 	var foe := _foe(w, p)
 	if not p.has_ball or foe == null or foe.pos.distance_to(p.pos) > float(set_up.side_from):
+		if _long("back", p.has_ball and was < 0.0 and not hands_full and p.windup_t <= 0.0 and p.swing_kind == "", dt) > float(set_up.side_back):      # no button for it here: back to the forehand when there's time
+			_been.back = 0.0
+			did.side = true
+			return 1.0
 		return was
+	_been.back = 0.0
 	var over := (foe.pos - p.pos).dot(p.right())
 	if absf(over) < 0.35:                                # straight ahead or behind: either side will do
 		return was

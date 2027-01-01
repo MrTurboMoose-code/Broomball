@@ -58,8 +58,8 @@ void vertex() {
 	float loose = (1.0 - arm) * down * down + arm * 0.55 * smoothstep(0.25, 1.0, s) * (1.0 - smoothstep(1.45, 1.85, s));      // and at the elbows, tight at the cuffs
 	float wave = sin(UV.x * 19.0 + UV.y * 13.0 - flap.x * 13.0) + 0.6 * sin(UV.x * 31.0 - UV.y * 9.0 + flap.x * 17.0);
 	vec3 d = drape * loose;
-	float into = min(dot(d, NORMAL), 0.0);
-	VERTEX += d - NORMAL * into * 0.85 + outward * ((wave + 0.8) * flap.y * loose + (sin(fold(UV, drape)) + 0.6) * 0.0045 * (1.0 - arm) * down);              // cloth lies against the body on one side and hangs off it on the other
+	float into = min(dot(d, outward), 0.0);      // both sides of the hem by the same amount, or the inside comes through the front (R48)
+	VERTEX += d - outward * into * 0.85 + outward * ((wave + 0.8) * flap.y * loose + (sin(fold(UV, drape)) + 0.6) * 0.0045 * (1.0 - arm) * down);              // cloth lies against the body on one side and hangs off it on the other
 	NORMAL = normalize(NORMAL + drape * loose * 2.0);
 }
 void fragment() {

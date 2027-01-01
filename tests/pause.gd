@@ -56,11 +56,27 @@ func _go() -> void:
 			var ok: bool = main.hud.pause.visible and main.hud._how_for == ("controls_pad" if it else "controls_keys"); fails += int(not ok)
 			print("%s  %s with the %s: its picture" % ["ok  " if ok else "FAIL", "pausing" if k == 0 else "then a press", "gamepad" if it else "keyboard"])
 		main.hud.toggle_pause()
+	main.start_practice(); main.opt.goalie = ""; main._apply_choices(false)      # the goalie in practice: as good as in your games, or another level (playtest, R48)
+	var lv := [[main.opt.skill, main.drill_level()]]
+	for k in 3: main.hud._goalie_bt.pressed.emit(); lv.append([main.opt.goalie, main.hud._goalie_bt.text, main.sim.drill == main.skills[main.opt.goalie]])
+	var lv_ok: bool = lv[0][0] == lv[0][1] and lv.slice(1).all(func(x: Array) -> bool: return x[2] and x[1].ends_with(main.skills[x[0]].name)) and lv[1][0] != lv[2][0] and lv[2][0] != lv[3][0] and lv[1][0] != lv[3][0]
+	fails += int(not lv_ok); print("%s  the goalie in practice can be easy, medium or hard  %s" % ["ok  " if lv_ok else "FAIL", lv])
+	if main.phone:
+		main.hud.touch.on = true; main.controls.using_pad = false; main.hud.show_controls(false); main.hud.toggle_pause(); await fits("phone_practice"); main.hud.toggle_pause(); main.hud.touch.on = false
 	main.start_game()
 	for k in 20: await physics_frame
 	for easy: bool in [false, true]:                                    # a phone's
 		main.opt.easy = easy; main.hud.touch.on = true; main.controls.using_pad = false; main.pad_last = false; main.hud.show_controls(false)
 		main.hud.toggle_pause(); await fits("phone_%s" % ("simple" if easy else "all")); main.hud.toggle_pause()
+	if main.phone:                                                      # the button that goes from simple to all the buttons and back, in the middle of a game (playtest, R48)
+		main.hud.touch.on = true; main.opt.easy = true; main.hud.toggle_pause(); var bt: Button = main.hud._easy_bt; var saw := []
+		for k in 3:
+			for j in 4: await process_frame
+			saw.append([main.opt.easy, main.hud._how_for, main.hud.touch._simple, bt.text]); await fits("phone_switch_%d" % k); bt.pressed.emit()
+		var right: bool = saw[0].slice(0, 2) == [true, "controls_simple"] and saw[1].slice(0, 2) == [false, "controls_touch"] and saw[2].slice(0, 2) == [true, "controls_simple"] and saw[0][3] != saw[1][3] and saw[0][3] == saw[2][3]
+		main.hud.toggle_pause()
+		for j in 6: await process_frame
+		right = right and main.hud.touch._simple == main.opt.easy; fails += int(not right); print("%s  simple and advanced from the pause screen  %s" % ["ok  " if right else "FAIL", saw])
 	main.opt.easy = false; main.hud.touch.on = false
 	# a shot, pass or flip that was being held when the game stopped doesn't go by itself afterwards
 	main.controls.using_pad = false

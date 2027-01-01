@@ -55,14 +55,14 @@ Your lines are above your player's name. When the bar goes orange, press **L**.
 
 **Announcer:** Settings has Play-by-Play, Big Moments and Off. It's a computer voice. He knows the clubs' players and about 200 common last names; anybody else is the number on their shirt.
 
-**Your own music:** make a folder called `music` in `%LOCALAPPDATA%\BroomballGame` and put .mp3, .ogg or .wav files in it. They play at whistles. Start a file's name with `goal` or `break` to use it for goals or half time. Volume is in Settings.
+**Your own music:** make a folder called `music` in `%LOCALAPPDATA%\BroomballGame` and put .mp3, .ogg or .wav files in it. They play at whistles. Start a file's name with `menu` for behind the menus, or with `goal` or `break` to use it for goals or half time. Volume is in Settings.
 
 In practice, **G** switches the power shot (drive or golf swing), **H** switches the shot tendency (saved in `settings.json` in the same folder as the sliders).
 
 **Tab** opens the gameplay sliders. They save by themselves to `%LOCALAPPDATA%\BroomballGame\tuning.json`. Delete that file, or press "Reset to Default", to undo.
 
 ## On an Android phone
-Left thumb runs, and sprints past the ring. The buttons on the right say what they do. Simple controls are on to start with: three big buttons, and the rest happens by itself. Turn Simple Controls off in Settings to get every button (then hold Kick and let go for a hand pass). The pause button shows all the controls.
+Left thumb runs, and sprints past the ring. The buttons on the right say what they do. Simple controls are on to start with: three big buttons, and the rest happens by itself. Set Controls to Advanced, on the pause screen or in Settings, to get every button (then hold Kick and let go for a hand pass). The pause button shows all the controls.
 The season, teams and settings on the phone are its own; they don't move over from the PC. Button sizes and places: `data/phone.json`.
 
 ## Making your own players and teams

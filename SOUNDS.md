@@ -1,6 +1,6 @@
 # Sounds you can record
 
-Every sound in the game is made by a script (`tools/gen_sounds.py`). They work, but real ones will sound better. Record any you like, in any order. Anything you don't record keeps the built-in one.
+Most sounds you hear often are recordings or picked by ear (`tools/samples/picks.json`). The rest are made by a script (`tools/gen_sounds.py`): `step`, `slide`, `squeak`, `net`, `save`, `body`, `fall`, `hand` and the smaller ones. Real ones will sound better. Record any you like, in any order. Anything you don't record keeps the built-in one.
 
 **How to put one in the game (PC)**
 1. Make a folder called `sounds` in `%LOCALAPPDATA%\BroomballGame` (paste that into the address bar of a file window).

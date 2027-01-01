@@ -173,6 +173,8 @@ func _go() -> void:
 	# ---- without it
 	p = await give(false)
 	check("the buttons know you don't have it", t._state == "none")
+	tap("kick"); check("jump with no ball anywhere near: they jump", await until(func() -> bool: return p.hop_y() > 0.4, 40) >= 0)
+	await snap("jump"); await until(func() -> bool: return p.hop_t <= 0.0, 60)
 	was = g.ctrl0
 	await tap("pass"); await ticks(3)
 	check("switch", g.ctrl0 != was)

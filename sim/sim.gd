@@ -26,6 +26,7 @@ var runners: Array[Runner] = []
 var goalies: Array[Goalie] = []
 var refs: Array[Ref] = []              # none in practice
 var m: Match                           # the rules; null in practice
+var drill := {}                        # practice: which level the goalie is (from ai.json), so he's the one from the games (playtest, R48)
 var contact := "big"                   # big / book / none
 var carrier := -1                      # who has the ball, or -1
 
@@ -105,8 +106,10 @@ func ball2() -> Vector2:
 	return Vector2(bpos.x, bpos.z)
 
 
-## How good a goalie is up close: "read", "hold" or "grab". In practice nobody guesses where a shot is going.
+## How good a goalie is up close: "read", "hold" or "grab". In practice without a level nobody guesses where a shot is going.
 func close_up(team: int, what: String) -> float:
+	if m == null and not drill.is_empty():
+		return float(drill.goalie_close.get(what, n("goalie_" + what)))
 	if m == null:
 		return 0.0 if what == "read" else n("goalie_" + what)
 	return float((m.close[team] as Dictionary).get(what, n("goalie_" + what)))
@@ -259,7 +262,7 @@ func shot_away(by: Runner) -> void:
 	if last_by == by.idx or tip_try != by.idx:
 		tip_try = by.idx
 	shot_by = by.idx
-	var sharp := n("goalie_sharp") * float(m.ease[1 - by.team]) if m else 1.0
+	var sharp := n("goalie_sharp") * float(m.ease[1 - by.team] if m else drill.goalie) if m or not drill.is_empty() else 1.0
 	sharp *= 1.0 - n("goalie_light_react") * maxf(_keeper_against(by.team), 0.0)
 	shot_react = (n("goalie_react") + rnd() * n("goalie_react_vary")) * sharp
 	var far := Vector2(Rink.GOAL_X, 0).distance_to(Vector2(absf(bpos.x), bpos.z))
@@ -273,6 +276,11 @@ func _keeper_against(team: int) -> float:
 		if g.team != team:
 			return g.light
 	return 0.0
+
+
+## How many shots and goals that team has had: something that's different for every shot, and the same for as long as one lasts.
+func shot_nr(team: int) -> int:
+	return m.shots[team] + m.score[team] if m else shots + goals
 
 
 func count_shot(team: int) -> void:

@@ -12,3 +12,6 @@ tools/blender/out/
 
 # Your own photos: never in git, never in a build
 myassets/
+
+# Sounds to pick from (made and real ones), 70 MB: only the picked ones go into assets/sounds
+sound_samples/

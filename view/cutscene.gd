@@ -636,7 +636,7 @@ func _off(dt: float, k: float) -> void:
 func _set_sit() -> void:
 	var p: Runner = main.sim.runners[int(info.who)]
 	_bad.visible = false
-	_seat = main.benches.box_seat(p.team, main.benches.free_seat(p.team))
+	_seat = main.benches.box_seat(main.benches.free_seat(p.team), p.team)
 	main.benches.go_in(main.sim, p.idx, _spot[_bad].pos, _spot[_bad].vel)
 
 var _seat := Vector2.ZERO

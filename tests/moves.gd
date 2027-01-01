@@ -26,6 +26,8 @@ func _initialize() -> void:
 
 func setup(nm: String) -> void:
 	var g := Sim.new(main.balance, 5)
+	if "contact" in OS.get_cmdline_user_args():                  # as in a game: the broom stays on the ball. From side to side has its own test, weave.gd
+		g.t = g.t.duplicate(); g.t.weave_from = 99.0
 	main.sim = g
 	main._swing = ""
 	g.rpos = Vector2(4, 0); g.bpos = Vector3(4.8, 0.073, 0.3); g.golf_style = nm == "golf"

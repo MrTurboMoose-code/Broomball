@@ -1,5 +1,5 @@
 extends SceneTree
-## Film strips of one move, played by the game itself and seen from the front, the side and above. tests/g.sh film.gd what=knees|wrist|half|full|golf|pass|slam [left] [run]  -> shots/film_<what>.png
+## Film strips of one move, played by the game itself and seen from the front, the side and above. tests/g.sh film.gd what=knees|wrist|half|full|golf|pass|slam [left] [run] [back] [cross]  -> shots/film_<what>.png
 ## what=slam: somebody is hit into the boards. from=back|front|side
 const W := 300
 const H := 230
@@ -13,7 +13,7 @@ func arg(k: String, d: String) -> String:
 
 func _go() -> void:
 	await process_frame
-	var what := arg("what", "knees"); var args := OS.get_cmdline_user_args(); var left := "left" in args
+	var what := arg("what", "knees"); var args := OS.get_cmdline_user_args(); var left := "left" in args; var bk := -1.0 if "back" in args else 1.0      # back: the ball on the backhand
 	root.size = Vector2i(W * 4 / 3, H * 4 / 3)
 	var e := WorldEnvironment.new(); e.environment = Environment.new(); e.environment.background_mode = Environment.BG_COLOR; e.environment.background_color = Color(0.45, 0.52, 0.62)
 	e.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.environment.ambient_light_color = Color(0.85, 0.9, 1); e.environment.ambient_light_energy = 0.5; root.add_child(e)
@@ -25,8 +25,8 @@ func _go() -> void:
 	var at: Array = {"knees": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 50], "slam": [0, 3, 6, 9, 12, 16, 20, 25, 30, 36, 45, 60, 90]}.get(what, [-20, -8, -2, 0, 2, 4, 5, 7, 10, 14, 20, 27, 36])
 	var o := Image.create_empty(W * at.size(), H * 3, false, Image.FORMAT_RGB8)
 	for view in 3:
-		var g := Sim.new(Sim.load_balance(), 3); g.rpos = Vector2(4, 0); g.bpos = Vector3(4.8, 0.073, 0.3 * (-1.0 if left else 1.0)); g.golf_style = what == "golf"
-		var p: Runner = g.runners[0]; p.hand = -1.0 if left else 1.0; p.side = 0.6 * p.hand
+		var g := Sim.new(Sim.load_balance(), 3); g.rpos = Vector2(4, 0); g.bpos = Vector3(4.8, 0.073, 0.3 * bk * (-1.0 if left else 1.0)); g.golf_style = what == "golf"
+		var p: Runner = g.runners[0]; p.hand = -1.0 if left else 1.0; p.side = 0.6 * p.hand * bk
 		var a := Actor.new(Color("1f5fbf"), Color.WHITE, 8); a.fig.person = {"name": "A B", "number": 8, "shoots": "L" if left else "R", "height": 180, "weight": 84, "body": "m"}; a.fig.called = "A B"; a.fig.team_short = "THR"; root.add_child(a)
 		var ball := Shapes.add(fl, Shapes.ball(0.08), Shapes.mat(Color(1, 0.35, 0.05), 0.4))
 		var hitter: Runner = null; var b: Actor = null
@@ -36,8 +36,11 @@ func _go() -> void:
 			b = Actor.new(Color("c3282d"), Color.WHITE, 5); b.fig.team_short = "RCR"; root.add_child(b)
 		var hold := {"wrist": 0, "pass": 0, "half": 14, "full": 34, "golf": 56}
 		for n in range(-70, 95):
-			var i := SimInput.new(); i.aim = Vector2(1, 0)
+			var i := SimInput.new(); i.aim = Vector2(1, 0); i.side = p.hand * bk
 			if "run" in args or what == "knees" and n < 0: i.move = Vector2(0.9, 0)
+			if "cross" in args:                              # cutting across to the backhand, then shooting at the net without touching the side button
+				i.side = p.hand; i.move = Vector2(0, -p.hand); i.aim = i.move; i.has_point = true; i.point = Vector3(27, 0.4, 0)
+				if n == -70: p.pos = Vector2(14, 5.0 * p.hand); p.face = i.move.angle(); g.bpos = Vector3(14, 0.073, 4.2 * p.hand)
 			if what == "slam":
 				i = SimInput.new()
 				if n < 0: p.pos = Vector2(4, -11.7) ; p.vel = Vector2.ZERO; hitter.pos = Vector2(4.0, -10.6); hitter.vel = Vector2.ZERO; hitter.face = -PI * 0.5
@@ -65,4 +68,4 @@ func _go() -> void:
 				o.blit_rect(im, Rect2i(0, 0, W, H), Vector2i(k * W, view * H))
 		a.queue_free(); ball.queue_free()
 		if b: b.queue_free()
-	o.save_png("res://shots/film_%s%s.png" % [what, "_left" if left else ""]); quit()
+	o.save_png("res://shots/film_%s%s.png" % [what, ("_left" if left else "") + ("_cross" if "cross" in args else "")]); quit()
